@@ -1,0 +1,26 @@
+// IDLE screen (PROJECT_CONTEXT §6.1). The tap on the big button is the user gesture that
+// unlocks speechSynthesis (Chrome refuses speak() before one), so it must stay a real button.
+export default function StartScreen({ onStart }) {
+  return (
+    <section className="start" aria-labelledby="start-title">
+      <h1 id="start-title" className="start__hello">
+        <span lang="hi">नमस्ते!</span>
+      </h1>
+      <p className="start__lead">
+        <span lang="hi">बोलकर बैंक का फ़ॉर्म भरिए।</span>
+        <span lang="en" className="start__lead-en">
+          Fill your bank form by speaking.
+        </span>
+      </p>
+      <button type="button" className="btn btn--huge" onClick={onStart} autoFocus>
+        <span className="btn__mic" aria-hidden="true">
+          🎤
+        </span>
+        <span className="btn__text">
+          <span lang="hi">शुरू करने के लिए दबाइए</span>
+          <span lang="en">Tap to start</span>
+        </span>
+      </button>
+    </section>
+  );
+}

@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.gitignore
+.DS_Store
+coverage
+*.local
+.env
+.env.*
+docs
+Dockerfile
+docker-compose.yml
+.dockerignore

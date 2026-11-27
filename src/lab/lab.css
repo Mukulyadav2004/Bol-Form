@@ -1,0 +1,279 @@
+/* Speech lab: a plain developer page. Readable, not pretty. */
+:root {
+  font-family: 'Noto Sans Devanagari', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #15181d;
+  background: #f4f6f9;
+}
+
+body {
+  margin: 0;
+  padding: 0 1.2rem 3rem;
+}
+
+.lab-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding-top: 1rem;
+}
+
+.lab-head h1 {
+  margin: 0 0 0.3rem;
+  font-size: 1.6rem;
+}
+
+.lab-head p {
+  margin: 0;
+  max-width: 52rem;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+section {
+  margin-top: 1.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #d5dbe5;
+  border-radius: 10px;
+  background: #fff;
+}
+
+h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 1.2rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.banner {
+  max-width: 80rem;
+  margin: 1rem auto 0;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  background: #a4161a;
+  color: #fff;
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  margin: 0.6rem 0;
+}
+
+fieldset.row {
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #0b3d91;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b3d91;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.big {
+  padding: 0.7rem 1.6rem;
+  background: #0b3d91;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+button.danger {
+  border-color: #a4161a;
+  color: #a4161a;
+}
+
+button.icon {
+  padding: 0.1rem 0.5rem;
+  border-color: #c3c9d3;
+  color: #6b7280;
+}
+
+.env {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.env dt {
+  font-weight: 700;
+}
+
+.env dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.voices {
+  columns: 2 22rem;
+  font-size: 0.9rem;
+}
+
+.tts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem;
+}
+
+.tts-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  text-align: left;
+}
+
+.tts-item small {
+  color: #4b5563;
+}
+
+.say-card {
+  margin: 0.8rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 6px solid #ffd60a;
+  border-radius: 8px;
+  background: #fffbea;
+}
+
+.say-card__id {
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.say-card__text {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.say-card__note {
+  color: #4b5563;
+}
+
+.status {
+  color: #4b5563;
+}
+
+.status--live::before {
+  content: '';
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: #d00000;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.live {
+  min-height: 2.6rem;
+  margin: 0.4rem 0 0;
+  font-size: 1.5rem;
+}
+
+#live-interim {
+  color: #8a94a6;
+}
+
+#md-fallback {
+  width: 100%;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.45rem;
+  border-bottom: 1px solid #e3e7ee;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eef1f6;
+  white-space: nowrap;
+}
+
+td.heard {
+  font-weight: 700;
+}
+
+td.caps {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+td input {
+  width: 12rem;
+}
+
+tr.row--error td {
+  background: #fff1f1;
+}
+
+.ok {
+  min-width: 2.2rem;
+  font-weight: 700;
+}
+
+.ok--yes {
+  background: #e3f5e9;
+  border-color: #0a6b2d;
+  color: #0a6b2d;
+}
+
+.ok--no {
+  background: #fde8e8;
+  border-color: #a4161a;
+  color: #a4161a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status--live::before {
+    animation: none;
+  }
+}

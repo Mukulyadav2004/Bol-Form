@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Speech lab · Bol-Form</title>
+  </head>
+  <body>
+    <header class="lab-head">
+      <div>
+        <h1>Bol-Form speech lab</h1>
+        <p>
+          Records how this browser's Web Speech API really behaves: every alternative, event timings and error codes.
+          The test steps are in <code>docs/TEST_NOTES.md</code>. Results stay in this browser (localStorage) until you
+          press <b>Clear</b>.
+        </p>
+      </div>
+      <a href="/">← Back to the app</a>
+    </header>
+
+    <div id="no-api" class="banner" hidden>
+      This browser has no SpeechRecognition API. Use Google Chrome or Microsoft Edge.
+    </div>
+
+    <main>
+      <section>
+        <h2>Step 0 · Environment</h2>
+        <dl id="env-list" class="env"></dl>
+        <button id="env-refresh" type="button">Check again</button>
+        <details>
+          <summary>All voices (<span id="voice-count">0</span>)</summary>
+          <ul id="voice-list" class="voices"></ul>
+        </details>
+      </section>
+
+      <section>
+        <h2>Step 1 · Text-to-speech</h2>
+        <div class="row">
+          <label>Voice <select id="voice"></select></label>
+          <label>Rate <input id="rate" type="number" min="0.5" max="1.5" step="0.1" value="0.9" /></label>
+          <span id="tts-status" class="status"></span>
+        </div>
+        <div id="tts-items" class="tts-grid"></div>
+        <form id="tts-free" class="row">
+          <input id="tts-free-text" type="text" placeholder="Type anything to speak it" size="40" />
+          <button type="submit">Speak</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Steps 2–5 · Recognition</h2>
+        <fieldset class="row">
+          <legend>Speaker</legend>
+          <label>Label <input id="sp-label" type="text" size="6" /></label>
+          <label>
+            Age
+            <select id="sp-age">
+              <option>under 40</option>
+              <option>40–59</option>
+              <option>60+</option>
+            </select>
+          </label>
+          <label>
+            Gender
+            <select id="sp-gender">
+              <option>F</option>
+              <option>M</option>
+              <option>other</option>
+            </select>
+          </label>
+          <label>First language <input id="sp-l1" type="text" size="10" /></label>
+        </fieldset>
+
+        <div class="row">
+          <label>
+            Recognition language
+            <select id="lang">
+              <option value="hi-IN">hi-IN (Hindi)</option>
+              <option value="en-IN">en-IN (English, India)</option>
+            </select>
+          </label>
+          <label>Item <select id="item"></select></label>
+          <label><input id="core-only" type="checkbox" /> Core set only (Step 5)</label>
+          <label><input id="auto-next" type="checkbox" checked /> Go to the next item after each result</label>
+        </div>
+
+        <div class="say-card">
+          <div id="say-id" class="say-card__id"></div>
+          <div id="say-text" class="say-card__text" lang="hi"></div>
+          <div id="say-note" class="say-card__note"></div>
+        </div>
+
+        <div class="row">
+          <button id="listen" type="button" class="big">🎤 Listen</button>
+          <button id="stop" type="button">Stop</button>
+          <button id="abort" type="button">Abort</button>
+          <span id="rec-status" class="status">idle</span>
+        </div>
+        <p class="live" aria-live="polite"><span id="live-final"></span> <span id="live-interim"></span></p>
+      </section>
+
+      <section>
+        <h2>Results</h2>
+        <div class="row">
+          <button id="copy-md" type="button">Copy as Markdown</button>
+          <button id="dl-json" type="button">Download JSON</button>
+          <button id="clear" type="button" class="danger">Clear</button>
+          <span id="flash" class="status"></span>
+        </div>
+        <textarea id="md-fallback" rows="8" hidden readonly></textarea>
+
+        <h3>Recognition (<span id="rec-count">0</span>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Speaker</th><th>Lang</th><th>Item</th><th>Said</th><th>Heard (alt 1)</th>
+                <th>Other alts</th><th>Script</th><th>BLOCK CAPS</th><th title="speechend → final result">End→final</th>
+                <th>Total</th><th>Result</th><th>OK?</th><th>Notes</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="rec-rows"></tbody>
+          </table>
+        </div>
+
+        <h3>Text-to-speech (<span id="tts-count">0</span>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Item</th><th>Text</th><th>Voice</th><th>Ended by</th><th>Start</th><th>Total</th>
+                <th>What you heard</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tts-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/lab/lab.js"></script>
+  </body>
+</html>

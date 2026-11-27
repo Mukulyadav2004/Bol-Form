@@ -1,0 +1,9 @@
+# docker compose up  ->  open http://localhost:8080 in Google Chrome or Microsoft Edge.
+# Use localhost (not a LAN IP): browsers only allow the microphone on localhost or HTTPS.
+services:
+  bol-form:
+    build: .
+    image: bol-form:local
+    ports:
+      - "8080:80"
+    restart: unless-stopped

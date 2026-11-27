@@ -1,0 +1,174 @@
+/* Bol-Form base styles. Rules from PROJECT_CONTEXT §8: base text >= 24px, questions >= 32px,
+   buttons >= 80px tall, high contrast, one task per screen. */
+:root {
+  --ink: #111418;
+  --ink-soft: #3c4350;
+  --paper: #ffffff;
+  --wash: #f2f5fa;
+  --brand: #0b3d91;
+  --brand-ink: #ffffff;
+  --highlight: #ffd60a; /* current field on the form preview */
+  --ok: #0a6b2d;
+  --danger: #a4161a;
+  --line: #c9d1de;
+  --radius: 18px;
+  --tap: 80px; /* minimum button height */
+
+  font-family: 'Noto Sans Devanagari', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 24px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--wash);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 4px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.2rem;
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.topbar__bank {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.app__main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.2rem;
+  font-size: 18px; /* the only small text: it is for staff and judges, not the user */
+  color: var(--ink-soft);
+}
+
+.footer a {
+  color: var(--brand);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding: 0.6rem 1.6rem;
+  border: 3px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn--secondary {
+  background: var(--paper);
+  color: var(--brand);
+}
+
+.btn--huge {
+  min-height: 160px;
+  min-width: min(92vw, 560px);
+  padding: 1.2rem 2rem;
+  font-size: 36px;
+  box-shadow: 0 8px 0 #072a66;
+}
+
+.btn--huge:active {
+  box-shadow: 0 3px 0 #072a66;
+  transform: translateY(5px);
+}
+
+.btn__mic {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.btn__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.btn__text [lang='en'] {
+  font-size: 0.7em;
+  font-weight: 400;
+}
+
+/* ---------- start screen ---------- */
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  text-align: center;
+}
+
+.start__hello {
+  margin: 0;
+  font-size: 64px;
+  line-height: 1.2;
+}
+
+.start__lead {
+  margin: 0;
+  font-size: 32px;
+}
+
+.start__lead-en {
+  display: block;
+  font-size: 24px;
+  color: var(--ink-soft);
+}
+
+.placeholder {
+  max-width: 34rem;
+  padding: 2rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: center;
+}
