@@ -147,3 +147,57 @@ export function parseAmount(text) {
   if (!seen) return null;
   return Math.round((total + current) * 100) / 100; // clears float noise like 2.25 * 100
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Digit strings (mobile, PIN): digits are joined, not added. "अट्ठानवे छिहत्तर" -> "9876",
+// "नौ आठ डबल सात" -> "9877", "98765 43210" -> "9876543210".
+
+const REPEATERS = keyTable({ 'double डबल dabal': 2, 'triple ट्रिपल tripal तिहरा': 3 });
+
+/**
+ * Parse a spoken or typed digit string. Returns the digits as a string (leading zeros kept) or null if the
+ * text holds no digits. "नौ सौ अस्सी" reads as 980, the way people group phone numbers.
+ */
+export function parseDigitString(text) {
+  const chunks = [];
+  let repeat = 1;
+  let openScale = null; // index of a chunk that just took सौ/हज़ार and can still absorb "अस्सी" etc.
+
+  for (const word of words(text)) {
+    const key = wordKey(word);
+
+    if (DIGITS_TOKEN.test(word)) {
+      chunks.push(word.replace(/\D/g, '').repeat(repeat));
+      repeat = 1;
+      openScale = null;
+      continue;
+    }
+
+    const value = NUMBER_WORDS.get(key);
+    if (value !== undefined) {
+      if (openScale !== null && repeat === 1) {
+        chunks[openScale] = String(Number(chunks[openScale]) + value); // नौ सौ + अस्सी = 980
+      } else {
+        chunks.push(String(value).repeat(repeat));
+      }
+      repeat = 1;
+      openScale = null;
+      continue;
+    }
+
+    if (REPEATERS.has(key)) {
+      repeat = REPEATERS.get(key);
+      continue;
+    }
+
+    const scale = SCALES.get(key);
+    if (scale === 100 || scale === 1000) {
+      const last = chunks.length ? chunks.pop() : '1';
+      chunks.push(String(Number(last) * scale));
+      openScale = chunks.length - 1;
+    }
+    // Anything else (मेरा, नंबर, है, mobile, number…) is a filler word.
+  }
+
+  return chunks.length ? chunks.join('') : null;
+}
