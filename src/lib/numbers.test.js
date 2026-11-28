@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseDigitString,
   numberToWordsEN, amountToWordsEN, numberToWordsHI, amountToSpeech, digitsToSpeech, yearToWordsHI,
+  parseDate, parseDay, parseMonth, parseYear, formatDate, dateToSpeech, todayParts, ageOn,
 } from './numbers.js';
 
 describe('number word tables', () => {
@@ -133,4 +134,87 @@ describe('round trip: words we speak are words we can parse', () => {
   it('English', () => sample.forEach((n) => expect(parseAmount(numberToWordsEN(n)), String(n)).toBe(n)));
   it('Hindi years', () => [1930, 1958, 1999, 2001].forEach((y) => expect(parseAmount(yearToWordsHI(y))).toBe(y)));
   it('digits', () => expect(parseDigitString(digitsToSpeech('9876543210'))).toBe('9876543210'));
+});
+
+describe('parseDate', () => {
+  const today = new Date(2026, 10, 29); // 29 Nov 2026
+  const d = (day, month, year) => ({ day, month, year });
+  const cases = [
+    // day-1 test items D1–D3 and PROJECT_CONTEXT §6
+    ['पंद्रह मार्च उन्नीस सौ अट्ठावन', d(15, 3, 1958)],
+    ['fifteen March nineteen fifty-eight', d(15, 3, 1958)],
+    ['दो अगस्त साठ', d(2, 8, 1960)],
+    ['15 मार्च 1958', d(15, 3, 1958)],
+    // fillers and Hindi habits
+    ['पाँच जनवरी सन उन्नीस सौ पचास', d(5, 1, 1950)],
+    ['पहली तारीख जुलाई उन्नीस सौ पैंसठ', d(1, 7, 1965)],
+    ['मेरी जन्म तारीख पंद्रह मार्च उन्नीस सौ अट्ठावन है', d(15, 3, 1958)],
+    ['बीस सितम्बर उन्नीस अड़सठ', d(20, 9, 1968)],
+    ['२ अक्टूबर १९६९', d(2, 10, 1969)],
+    // English orders
+    ['March 15 1958', d(15, 3, 1958)],
+    ['March fifteenth nineteen fifty eight', d(15, 3, 1958)],
+    ['twenty first June nineteen sixty', d(21, 6, 1960)],
+    ['June twenty first 1960', d(21, 6, 1960)],
+    ['5th Jan 1950', d(5, 1, 1950)],
+    ['10 December nineteen oh five', d(10, 12, 1905)],
+    ['1 January two thousand five', d(1, 1, 2005)],
+    // digits only
+    ['15/03/1958', d(15, 3, 1958)], ['15-3-58', d(15, 3, 1958)], ['15.03.1958', d(15, 3, 1958)],
+    ['15031958', d(15, 3, 1958)], ['01/01/10', d(1, 1, 2010)],
+  ];
+  for (const [text, date] of cases) it(`${text}`, () => expect(parseDate(text, { today })).toEqual(date));
+
+  it('returns null for impossible or incomplete dates', () => {
+    for (const text of ['31 फरवरी 1958', 'मार्च', 'पंद्रह तीन उन्नीस सौ अट्ठावन', '15 मार्च', 'कल', '', '32/01/1958']) {
+      expect(parseDate(text, { today }), text).toBeNull();
+    }
+  });
+
+  it('accepts 29 Feb only in leap years', () => {
+    expect(parseDate('29 फरवरी 1960', { today })).toEqual(d(29, 2, 1960));
+    expect(parseDate('29 फरवरी 1961', { today })).toBeNull();
+  });
+});
+
+describe('date parts (separate-questions fallback)', () => {
+  const today = new Date(2026, 10, 29);
+  it('parseDay', () => {
+    expect(parseDay('पंद्रह')).toBe(15);
+    expect(parseDay('twenty first')).toBe(21);
+    expect(parseDay('पहली तारीख')).toBe(1);
+    expect(parseDay('बत्तीस')).toBeNull();
+  });
+  it('parseMonth', () => {
+    expect(parseMonth('मार्च')).toBe(3);
+    expect(parseMonth('सितम्बर का महीना')).toBe(9);
+    expect(parseMonth('तीन')).toBe(3);
+    expect(parseMonth('तेरह')).toBeNull();
+  });
+  it('parseYear', () => {
+    expect(parseYear('उन्नीस सौ अट्ठावन', { today })).toBe(1958);
+    expect(parseYear('nineteen fifty eight', { today })).toBe(1958);
+    expect(parseYear('साठ', { today })).toBe(1960);
+    expect(parseYear('दस', { today })).toBe(2010);
+    expect(parseYear('1958', { today })).toBe(1958);
+  });
+});
+
+describe('date output and age', () => {
+  const date = { day: 15, month: 3, year: 1958 };
+  it('formatDate', () => expect(formatDate(date)).toBe('15/03/1958'));
+  it('dateToSpeech', () => {
+    expect(dateToSpeech(date)).toBe('पंद्रह मार्च उन्नीस सौ अट्ठावन');
+    expect(dateToSpeech(date, 'en')).toBe('15 March 1958');
+  });
+  it('speech round-trips through parseDate', () => {
+    expect(parseDate(dateToSpeech(date), { today: new Date(2026, 10, 29) })).toEqual(date);
+  });
+  it('todayParts', () => expect(todayParts(new Date(2026, 10, 29))).toEqual({ day: 29, month: 11, year: 2026 }));
+  it('ageOn counts completed years', () => {
+    const today = new Date(2026, 10, 29);
+    expect(ageOn(date, today)).toBe(68);
+    expect(ageOn({ day: 29, month: 11, year: 2008 }, today)).toBe(18);
+    expect(ageOn({ day: 30, month: 11, year: 2008 }, today)).toBe(17);
+  });
 });

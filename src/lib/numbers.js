@@ -281,3 +281,173 @@ export function yearToWordsHI(year) {
   }
   return numberToWordsHI(year);
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Dates: "पंद्रह मार्च उन्नीस सौ अट्ठावन", "15 March 1958", "March 15 1958", "दो अगस्त साठ", "15/03/1958".
+// If a date isn't understood, the flow asks for day, month and year separately (parseDay/Month/Year).
+
+const MONTH_NAMES_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const MONTHS = keyTable({
+  'जनवरी january jan janvari जनुअरी जैनुअरी': 1,
+  'फ़रवरी february feb farvari फेब्रुअरी': 2,
+  'मार्च march mar': 3,
+  'अप्रैल अप्रेल april apr aprail': 4,
+  'मई may': 5, // not मे: that is also "में" (in) once the nasal is folded away
+  'जून june jun': 6,
+  'जुलाई july jul': 7,
+  'अगस्त august aug agast': 8,
+  'सितंबर september sept sep sitambar सेप्टेंबर': 9,
+  'अक्टूबर अक्तूबर october oct aktubar ऑक्टोबर': 10,
+  'नवंबर november nov navambar नोवेंबर': 11,
+  'दिसंबर december dec disambar डिसेंबर': 12,
+});
+
+// Hindi ordinals people use for the day: "पहली तारीख".
+const DAY_ORDINALS = keyTable({ 'पहली पहला pehli pahli': 1, 'दूसरी dusri': 2, 'तीसरी tisri': 3, 'चौथी chauthi': 4 });
+
+const ZERO_AS_OH = new Set(['oh', 'o']);
+
+// Small numbers in order, joining "twenty one" -> 21 and "oh five" -> 5. Digit tokens stay whole.
+function numberGroups(tokens) {
+  const groups = [];
+  let joinNext = null; // 'tens' | 'oh'
+  for (const word of tokens) {
+    if (DIGITS_TOKEN.test(word)) {
+      groups.push(parseInt(word.replace(/\D/g, ''), 10));
+      joinNext = null;
+      continue;
+    }
+    const key = wordKey(word);
+    const value = NUMBER_WORDS.get(key) ?? DAY_ORDINALS.get(key);
+    if (value === undefined) continue; // filler (सन, तारीख, the, of…)
+    if (joinNext && value >= 1 && value <= 9) {
+      groups[groups.length - 1] = joinNext === 'tens' ? groups[groups.length - 1] + value : value;
+      joinNext = null;
+      continue;
+    }
+    groups.push(value);
+    if (value >= 20 && value <= 90 && value % 10 === 0) joinNext = 'tens';
+    else if (value === 0 && ZERO_AS_OH.has(key)) joinNext = 'oh';
+    else joinNext = null;
+  }
+  return groups;
+}
+
+function resolveTwoDigitYear(yy, today) {
+  const year = 2000 + yy;
+  return year > today.getFullYear() ? 1900 + yy : year;
+}
+
+function yearFromTokens(tokens, today) {
+  if (tokens.some((w) => SCALES.has(wordKey(w)))) {
+    const value = parseAmount(tokens.join(' ')); // "उन्नीस सौ अट्ठावन", "two thousand five"
+    return Number.isInteger(value) ? value : null;
+  }
+  const groups = numberGroups(tokens);
+  if (groups.length === 1) {
+    const [value] = groups;
+    if (value >= 1000) return value;
+    if (value < 100) return resolveTwoDigitYear(value, today); // "साठ" -> 1960
+    return null;
+  }
+  // "nineteen fifty eight" / "उन्नीस अट्ठावन" -> 1958
+  if (groups.length === 2 && groups[0] >= 11 && groups[0] <= 20 && groups[1] < 100) return groups[0] * 100 + groups[1];
+  return null;
+}
+
+function isRealDate(day, month, year) {
+  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) return false;
+  if (year < 1000 || year > 2999 || month < 1 || month > 12 || day < 1) return false;
+  return day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function result(day, month, year) {
+  return isRealDate(day, month, year) ? { day, month, year } : null;
+}
+
+function digitsOnlyDate(tokens, today) {
+  if (!tokens.length || !tokens.every((w) => DIGITS_TOKEN.test(w))) return null;
+  const nums = tokens.map((w) => w.replace(/\D/g, ''));
+  if (nums.length === 3) {
+    const [d, m, y] = nums.map((n) => parseInt(n, 10));
+    return result(d, m, nums[2].length <= 2 ? resolveTwoDigitYear(y, today) : y);
+  }
+  if (nums.length === 1 && (nums[0].length === 8 || nums[0].length === 6)) {
+    const s = nums[0]; // DDMMYYYY or DDMMYY
+    const y = parseInt(s.slice(4), 10);
+    return result(parseInt(s.slice(0, 2), 10), parseInt(s.slice(2, 4), 10), s.length === 6 ? resolveTwoDigitYear(y, today) : y);
+  }
+  return null;
+}
+
+/** Parse a spoken or typed date. Returns { day, month, year } or null. */
+export function parseDate(text, { today = new Date() } = {}) {
+  const tokens = words(text);
+  const monthAt = tokens.findIndex((w) => MONTHS.has(wordKey(w)));
+  if (monthAt === -1) return digitsOnlyDate(tokens, today);
+
+  const month = MONTHS.get(wordKey(tokens[monthAt]));
+  const before = tokens.slice(0, monthAt);
+  const after = tokens.slice(monthAt + 1);
+
+  const dayBefore = numberGroups(before);
+  if (dayBefore.length === 1) return result(dayBefore[0], month, yearFromTokens(after, today)); // 15 March 1958
+  if (dayBefore.length > 1) return null;
+
+  // Month first: "March 15 1958" / "March twenty first nineteen sixty".
+  const numberAt = after.findIndex((w) => DIGITS_TOKEN.test(w) || numberGroups([w]).length);
+  if (numberAt === -1) return null;
+  let dayEnd = numberAt + 1;
+  const first = numberGroups([after[numberAt]])[0];
+  if (first >= 20 && first <= 30 && first % 10 === 0 && after[dayEnd] && numberGroups(after.slice(numberAt, dayEnd + 1)).length === 1) {
+    dayEnd += 1; // "twenty first"
+  }
+  const day = numberGroups(after.slice(numberAt, dayEnd))[0];
+  return result(day, month, yearFromTokens(after.slice(dayEnd), today));
+}
+
+/** For the separate-questions fallback: "पंद्रह" -> 15. */
+export function parseDay(text) {
+  const groups = numberGroups(words(text));
+  return groups.length === 1 && groups[0] >= 1 && groups[0] <= 31 ? groups[0] : null;
+}
+
+/** "मार्च" -> 3. A bare month number (1–12) also counts. */
+export function parseMonth(text) {
+  const tokens = words(text);
+  const named = tokens.find((w) => MONTHS.has(wordKey(w)));
+  if (named) return MONTHS.get(wordKey(named));
+  const groups = numberGroups(tokens);
+  return groups.length === 1 && groups[0] >= 1 && groups[0] <= 12 ? groups[0] : null;
+}
+
+/** "उन्नीस सौ अट्ठावन" -> 1958, "साठ" -> 1960. */
+export function parseYear(text, { today = new Date() } = {}) {
+  return yearFromTokens(words(text), today);
+}
+
+/** For the printed form: "15/03/1958". */
+export function formatDate({ day, month, year }) {
+  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+}
+
+/** Spoken read-back: "पंद्रह मार्च उन्नीस सौ अट्ठावन" / "15 March 1958". */
+export function dateToSpeech({ day, month, year }, lang = 'hi') {
+  if (lang === 'en') return `${day} ${MONTH_NAMES_EN[month - 1]} ${year}`;
+  return `${HINDI_NUMBER_WORDS[day]} ${MONTH_NAMES_HI[month - 1]} ${yearToWordsHI(year)}`;
+}
+
+/** Today's date as { day, month, year } in local time. */
+export function todayParts(now = new Date()) {
+  return { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
+}
+
+/** Completed years between a date and today. */
+export function ageOn(date, today = new Date()) {
+  const t = todayParts(today);
+  let age = t.year - date.year;
+  if (t.month < date.month || (t.month === date.month && t.day < date.day)) age -= 1;
+  return age;
+}
