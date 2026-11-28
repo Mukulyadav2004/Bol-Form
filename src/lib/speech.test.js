@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   createSpeech, pickVoice, estimateSpeechMs, splitSentences, mapRecognitionError,
-  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS,
+  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
 
@@ -162,6 +162,7 @@ describe('listen', () => {
   it('configures one short session (T4) and returns the alternatives in order', async () => {
     const { speech } = setup();
     const done = speech.listen({ lang: 'hi-IN' });
+    await flush();
     const rec = FakeRecognition.last();
     expect(rec).toMatchObject({ lang: 'hi-IN', continuous: false, interimResults: true, maxAlternatives: 3, started: true });
     expect(speech.isListening()).toBe(true);
@@ -174,6 +175,7 @@ describe('listen', () => {
   it('never reads confidence (CLAUDE.md rule 2): the fake throws if it is touched', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     FakeRecognition.last().hear(['हाँ']);
     FakeRecognition.last().end();
     await expect(done).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
@@ -183,6 +185,7 @@ describe('listen', () => {
     const { speech } = setup();
     const seen = [];
     speech.listen({ onInterim: (text, isFinal) => seen.push([text, isFinal]) });
+    await flush();
     const rec = FakeRecognition.last();
     rec.hear(['रमेश'], { isFinal: false });
     rec.hear(['रमेश कुमार']);
@@ -192,6 +195,7 @@ describe('listen', () => {
   it('maps errors', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     FakeRecognition.last().fail('not-allowed');
     FakeRecognition.last().end();
     const outcome = await done;
@@ -202,6 +206,7 @@ describe('listen', () => {
   it('treats a session that ends with nothing as silence', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     FakeRecognition.last().end();
     expect((await done).error.code).toBe('no-speech');
   });
@@ -209,6 +214,7 @@ describe('listen', () => {
   it('stops after LISTEN_MS but still returns what was said', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     const rec = FakeRecognition.last();
     await vi.advanceTimersByTimeAsync(LISTEN_MS);
     expect(rec.stopped).toBe(true);
@@ -220,6 +226,7 @@ describe('listen', () => {
   it('aborts if Chrome never ends the session', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     await vi.advanceTimersByTimeAsync(LISTEN_MS + STOP_GRACE_MS);
     expect(FakeRecognition.last().aborted).toBe(true);
     expect((await done).error.code).toBe('no-speech');
@@ -228,6 +235,7 @@ describe('listen', () => {
   it('cancelListening resolves as cancelled', async () => {
     const { speech } = setup();
     const done = speech.listen();
+    await flush();
     speech.cancelListening();
     await expect(done).resolves.toEqual({ type: 'cancelled' });
     expect(FakeRecognition.last().aborted).toBe(true);
@@ -236,7 +244,9 @@ describe('listen', () => {
   it('a new listen() cancels the previous session', async () => {
     const { speech } = setup();
     const first = speech.listen();
+    await flush();
     const second = speech.listen();
+    await flush();
     await expect(first).resolves.toEqual({ type: 'cancelled' });
     FakeRecognition.last().hear(['हाँ']);
     FakeRecognition.last().end();
@@ -255,5 +265,92 @@ describe('listen', () => {
     }
     const broken = setup({ recognition: Throws }).speech;
     expect((await broken.listen()).error.code).toBe('unknown');
+  });
+});
+
+describe('half-duplex (T5): never listen while speaking', () => {
+  it('listen() waits for speech to end plus GAP_MS', async () => {
+    const { synth, speech } = setup();
+    speech.speak('सही है?');
+    const heard = speech.listen();
+    await flush();
+    expect(FakeRecognition.instances).toHaveLength(0); // still speaking
+
+    synth.finishCurrent();
+    await vi.advanceTimersByTimeAsync(GAP_MS - 1);
+    expect(FakeRecognition.instances).toHaveLength(0); // inside the gap
+    await vi.advanceTimersByTimeAsync(1);
+    expect(FakeRecognition.instances).toHaveLength(1);
+    expect(synth.queue).toHaveLength(0);
+
+    FakeRecognition.last().hear(['हाँ']);
+    FakeRecognition.last().end();
+    await expect(heard).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('speak() closes an open mic before talking', async () => {
+    const { synth, speech } = setup();
+    const heard = speech.listen();
+    await flush();
+    const rec = FakeRecognition.last();
+    expect(rec.started).toBe(true);
+
+    speech.speak('आवाज़ नहीं आई, कृपया बोलिए।');
+    expect(rec.aborted).toBe(true);
+    await expect(heard).resolves.toEqual({ type: 'cancelled' });
+    await flush();
+    expect(synth.spoken).toHaveLength(1);
+  });
+
+  it('new speech during the gap cancels the waiting listen()', async () => {
+    const { synth, speech } = setup();
+    speech.speak('पहला सवाल।');
+    const heard = speech.listen();
+    await flush();
+    synth.finishCurrent();
+    await vi.advanceTimersByTimeAsync(GAP_MS / 2);
+
+    speech.speak('दूसरी बात।'); // the flow changed its mind: the old listen request is stale
+    await flush();
+    synth.finishCurrent();
+    await vi.advanceTimersByTimeAsync(GAP_MS);
+    await expect(heard).resolves.toEqual({ type: 'cancelled' });
+    expect(FakeRecognition.instances).toHaveLength(0);
+  });
+
+  it('ask() speaks the prompt, then listens', async () => {
+    const { synth, speech } = setup();
+    const answer = speech.ask('आपका नाम क्या है?', { lang: 'hi-IN' });
+    await flush();
+    expect(synth.spoken.map((u) => u.text)).toEqual(['आपका नाम क्या है?']);
+    expect(FakeRecognition.instances).toHaveLength(0);
+    synth.finishCurrent();
+    await vi.advanceTimersByTimeAsync(GAP_MS);
+    FakeRecognition.last().hear(['रमेश कुमार']);
+    FakeRecognition.last().end();
+    await expect(answer).resolves.toEqual({ type: 'result', alternatives: ['रमेश कुमार'], spoken: 'end' });
+  });
+
+  it('cancelAll stops both sides', async () => {
+    const { synth, speech } = setup();
+    const spoken = speech.speak('एक लंबी बात।');
+    const heard = speech.listen();
+    await flush();
+    speech.cancelAll();
+    await expect(spoken).resolves.toBe('cancelled');
+    await vi.advanceTimersByTimeAsync(GAP_MS);
+    await expect(heard).resolves.toEqual({ type: 'cancelled' });
+    expect(FakeRecognition.instances).toHaveLength(0);
+    expect(synth.cancelCount).toBeGreaterThan(0);
+  });
+
+  it('still listens when there is no voice to speak with', async () => {
+    const { speech } = setup({ voices: [] });
+    const answer = speech.ask('नमस्ते।');
+    await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS + GAP_MS);
+    expect(FakeRecognition.instances).toHaveLength(1);
+    FakeRecognition.last().hear(['हाँ']);
+    FakeRecognition.last().end();
+    await expect(answer).resolves.toMatchObject({ type: 'result', spoken: 'silent' });
   });
 });

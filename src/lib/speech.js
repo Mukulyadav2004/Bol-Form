@@ -7,6 +7,7 @@
 // Rules from PROJECT_CONTEXT §4 and CLAUDE.md:
 //   T3  `confidence` is never read; callers get the alternatives in Chrome's order and validate them
 //   T4  continuous = false, interimResults = true (live transcript only), maxAlternatives = 3, one session per question
+//   T5  strict half-duplex: speaking closes the mic; listening waits for speech to end plus GAP_MS
 //   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel()
 //   T7  voices load asynchronously: wait for 'voiceschanged', but never forever; prefer hi, then en-IN, then any
 
@@ -15,6 +16,7 @@ export const MAX_UTTERANCE_MS = 12000;
 export const DEFAULT_RATE = 0.9;
 export const LISTEN_MS = 8000; // PROJECT_CONTEXT §6: listen for up to about 8 s
 export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
+export const GAP_MS = 300; // T5: quiet gap between the end of speech and opening the mic
 
 // Recognition error codes -> what the flow should do and say (PROJECT_CONTEXT §6 "When things go wrong").
 const RECOGNITION_ERRORS = {
@@ -165,7 +167,7 @@ export function createSpeech(env) {
    *   'cancelled' cancelSpeech() was called
    *   'silent'    no synthesizer or no voices: nothing was spoken (headless, some Linux builds)
    */
-  async function speak(text, { lang = 'hi', rate = DEFAULT_RATE } = {}) {
+  async function speakSentences(text, { lang = 'hi', rate = DEFAULT_RATE } = {}) {
     const sentences = splitSentences(text);
     if (!synth || !Utterance || !sentences.length) return 'silent';
     const myGeneration = generation;
@@ -201,7 +203,7 @@ export function createSpeech(env) {
    *   { type: 'cancelled' }                         cancelListening() or a newer listen() was called
    * onInterim(text, isFinal) feeds the live transcript.
    */
-  function listen({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim } = {}) {
+  function startSession({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim } = {}) {
     if (!Recognition) return Promise.resolve({ type: 'error', error: mapRecognitionError('unsupported') });
     if (activeRecognition) activeRecognition.cancel(); // never two sessions at once
 
@@ -289,18 +291,71 @@ export function createSpeech(env) {
     });
   }
 
+  // ------------------------------------------------------------------------------------- half-duplex (T5)
+  // The app must never hear itself. These are the only public speak/listen entry points.
+
+  let speaking = 0; // speak() calls in progress (covers the voice wait and the gaps between sentences)
+  let speechTail = Promise.resolve(); // settles GAP_MS after the latest speech ends
+  let pendingListen = null; // a listen() waiting for speech to finish
+
+  /** Speak (see speakSentences for outcomes). Closes the mic first: never talk into an open mic. */
+  function speak(text, options) {
+    cancelListening();
+    speaking += 1;
+    const run = speakSentences(text, options).finally(() => {
+      speaking -= 1;
+    });
+    speechTail = run.then(() => wait(GAP_MS));
+    return run;
+  }
+
+  /**
+   * Listen once (see startSession for outcomes). Waits until all speech has ended plus GAP_MS, and keeps
+   * waiting if new speech starts during the gap. Calling speak() or cancelListening() meanwhile cancels it.
+   */
+  async function listen(options = {}) {
+    cancelListening();
+    const ticket = { cancelled: false };
+    pendingListen = ticket;
+    for (let tail = speechTail; ; tail = speechTail) {
+      await tail;
+      if (ticket.cancelled) return { type: 'cancelled' };
+      if (tail === speechTail && speaking === 0) break;
+    }
+    pendingListen = null;
+    return startSession(options);
+  }
+
+  /** Speak a prompt, then listen for the answer. Resolves to the listen outcome plus { spoken }. */
+  async function ask(prompt, { speakLang = 'hi', rate, ...listenOptions } = {}) {
+    const spoken = speak(prompt, { lang: speakLang, rate });
+    const heard = await listen(listenOptions);
+    return { ...heard, spoken: await spoken };
+  }
+
   function cancelListening() {
+    if (pendingListen) {
+      pendingListen.cancelled = true;
+      pendingListen = null;
+    }
     activeRecognition?.cancel();
+  }
+
+  function cancelAll() {
+    cancelSpeech();
+    cancelListening();
   }
 
   return {
     loadVoices,
     speak,
     cancelSpeech,
-    isSpeaking: () => Boolean(finishCurrent),
+    isSpeaking: () => speaking > 0 || Boolean(finishCurrent),
     canSpeak: () => Boolean(synth && Utterance),
     listen,
+    ask,
     cancelListening,
+    cancelAll,
     isListening: () => Boolean(activeRecognition),
     canListen: () => Boolean(Recognition),
   };
