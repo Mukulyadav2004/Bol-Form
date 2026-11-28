@@ -201,3 +201,83 @@ export function parseDigitString(text) {
 
   return chunks.length ? chunks.join('') : null;
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Values -> words. English capitals for the printed form; Hindi words for the spoken read-back, because the
+// Hindi TTS voice reads digits unpredictably ("1958", "150000").
+
+function assertWhole(n) {
+  if (!Number.isInteger(n) || n < 0) throw new RangeError(`expected a whole number >= 0, got ${n}`);
+}
+
+function belowHundredEN(n) {
+  return n < 20 ? ENGLISH_ONES[n] : ENGLISH_TENS[Math.floor(n / 10)] + (n % 10 ? ` ${ENGLISH_ONES[n % 10]}` : '');
+}
+
+/** Indian system: 150000 -> "one lakh fifty thousand". */
+export function numberToWordsEN(n) {
+  assertWhole(n);
+  if (n === 0) return 'zero';
+  const parts = [];
+  const crore = Math.floor(n / 1e7);
+  const lakh = Math.floor((n % 1e7) / 1e5);
+  const thousand = Math.floor((n % 1e5) / 1000);
+  const hundred = Math.floor((n % 1000) / 100);
+  const rest = n % 100;
+  if (crore) parts.push(`${numberToWordsEN(crore)} crore`);
+  if (lakh) parts.push(`${belowHundredEN(lakh)} lakh`);
+  if (thousand) parts.push(`${belowHundredEN(thousand)} thousand`);
+  if (hundred) parts.push(`${ENGLISH_ONES[hundred]} hundred`);
+  if (rest) parts.push(belowHundredEN(rest));
+  return parts.join(' ');
+}
+
+/** For the printed slip: 12500 -> "RUPEES TWELVE THOUSAND FIVE HUNDRED ONLY". */
+export function amountToWordsEN(n) {
+  return `RUPEES ${numberToWordsEN(n).toUpperCase()} ONLY`;
+}
+
+/** Indian system in Hindi: 150000 -> "एक लाख पचास हज़ार". */
+export function numberToWordsHI(n) {
+  assertWhole(n);
+  if (n === 0) return HINDI_NUMBER_WORDS[0];
+  const W = HINDI_NUMBER_WORDS;
+  const parts = [];
+  const crore = Math.floor(n / 1e7);
+  const lakh = Math.floor((n % 1e7) / 1e5);
+  const thousand = Math.floor((n % 1e5) / 1000);
+  const hundred = Math.floor((n % 1000) / 100);
+  const rest = n % 100;
+  if (crore) parts.push(`${numberToWordsHI(crore)} करोड़`);
+  if (lakh) parts.push(`${W[lakh]} लाख`);
+  if (thousand) parts.push(`${W[thousand]} हज़ार`);
+  if (hundred) parts.push(`${W[hundred]} सौ`);
+  if (rest) parts.push(W[rest]);
+  return parts.join(' ');
+}
+
+/** Spoken read-back of an amount: 5000 -> "पाँच हज़ार रुपये" / "five thousand rupees". */
+export function amountToSpeech(n, lang = 'hi') {
+  if (lang === 'en') return `${numberToWordsEN(n)} ${n === 1 ? 'rupee' : 'rupees'}`;
+  return `${numberToWordsHI(n)} ${n === 1 ? 'रुपया' : 'रुपये'}`;
+}
+
+/** Digit-by-digit read-back with commas, so the voice pauses: "9876" -> "नौ, आठ, सात, छह". */
+export function digitsToSpeech(digits, lang = 'hi') {
+  const names = lang === 'en' ? ENGLISH_ONES : HINDI_NUMBER_WORDS;
+  return String(digits)
+    .replace(/\D/g, '')
+    .split('')
+    .map((d) => names[Number(d)])
+    .join(', ');
+}
+
+/** Years the way people say them: 1958 -> "उन्नीस सौ अट्ठावन", 2025 -> "दो हज़ार पच्चीस". */
+export function yearToWordsHI(year) {
+  assertWhole(year);
+  if (year >= 1100 && year <= 1999) {
+    const rest = year % 100;
+    return `${HINDI_NUMBER_WORDS[Math.floor(year / 100)]} सौ${rest ? ` ${HINDI_NUMBER_WORDS[rest]}` : ''}`;
+  }
+  return numberToWordsHI(year);
+}

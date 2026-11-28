@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseDigitString } from './numbers.js';
+import {
+  HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseDigitString,
+  numberToWordsEN, amountToWordsEN, numberToWordsHI, amountToSpeech, digitsToSpeech, yearToWordsHI,
+} from './numbers.js';
 
 describe('number word tables', () => {
   it('has a Hindi word for every number 0–99', () => {
@@ -80,4 +83,54 @@ describe('parseDigitString', () => {
   it('returns null when there are no digits', () => {
     for (const text of ['', 'मेरा नंबर', 'double', 'pata nahi']) expect(parseDigitString(text), text).toBeNull();
   });
+});
+
+describe('amountToWordsEN (printed slip)', () => {
+  const cases = [
+    [12500, 'RUPEES TWELVE THOUSAND FIVE HUNDRED ONLY'], // PROJECT_CONTEXT §7
+    [5000, 'RUPEES FIVE THOUSAND ONLY'],
+    [150000, 'RUPEES ONE LAKH FIFTY THOUSAND ONLY'],
+    [9999999, 'RUPEES NINETY NINE LAKH NINETY NINE THOUSAND NINE HUNDRED NINETY NINE ONLY'],
+    [12345678, 'RUPEES ONE CRORE TWENTY THREE LAKH FORTY FIVE THOUSAND SIX HUNDRED SEVENTY EIGHT ONLY'],
+    [1001, 'RUPEES ONE THOUSAND ONE ONLY'], [100, 'RUPEES ONE HUNDRED ONLY'], [1, 'RUPEES ONE ONLY'],
+    [0, 'RUPEES ZERO ONLY'],
+  ];
+  for (const [n, words] of cases) it(`${n}`, () => expect(amountToWordsEN(n)).toBe(words));
+
+  it('rejects fractions and negatives', () => {
+    expect(() => amountToWordsEN(1.5)).toThrow(RangeError);
+    expect(() => amountToWordsEN(-1)).toThrow(RangeError);
+  });
+});
+
+describe('Hindi words for read-back', () => {
+  it('numberToWordsHI', () => {
+    expect(numberToWordsHI(150000)).toBe('एक लाख पचास हज़ार');
+    expect(numberToWordsHI(12500)).toBe('बारह हज़ार पाँच सौ');
+    expect(numberToWordsHI(20000000)).toBe('दो करोड़');
+    expect(numberToWordsHI(0)).toBe('शून्य');
+  });
+  it('amountToSpeech', () => {
+    expect(amountToSpeech(5000)).toBe('पाँच हज़ार रुपये');
+    expect(amountToSpeech(1)).toBe('एक रुपया');
+    expect(amountToSpeech(5000, 'en')).toBe('five thousand rupees');
+  });
+  it('digitsToSpeech', () => {
+    expect(digitsToSpeech('9876543210')).toBe('नौ, आठ, सात, छह, पाँच, चार, तीन, दो, एक, शून्य');
+    expect(digitsToSpeech('226001', 'en')).toBe('two, two, six, zero, zero, one');
+  });
+  it('yearToWordsHI', () => {
+    expect(yearToWordsHI(1958)).toBe('उन्नीस सौ अट्ठावन');
+    expect(yearToWordsHI(1900)).toBe('उन्नीस सौ');
+    expect(yearToWordsHI(2025)).toBe('दो हज़ार पच्चीस');
+  });
+});
+
+describe('round trip: words we speak are words we can parse', () => {
+  const sample = [0, 1, 9, 10, 19, 58, 99, 100, 101, 999, 1000, 1958, 12500, 99999, 100000, 150000, 1234567, 9999999];
+  for (let n = 0; n <= 3000; n += 37) sample.push(n);
+  it('Hindi', () => sample.forEach((n) => expect(parseAmount(numberToWordsHI(n)), String(n)).toBe(n)));
+  it('English', () => sample.forEach((n) => expect(parseAmount(numberToWordsEN(n)), String(n)).toBe(n)));
+  it('Hindi years', () => [1930, 1958, 1999, 2001].forEach((y) => expect(parseAmount(yearToWordsHI(y))).toBe(y)));
+  it('digits', () => expect(parseDigitString(digitsToSpeech('9876543210'))).toBe('9876543210'));
 });
