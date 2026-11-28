@@ -51,6 +51,48 @@ export class FakeSynth {
   }
 }
 
+export class FakeRecognition {
+  static instances = [];
+  static last() {
+    return FakeRecognition.instances.at(-1);
+  }
+  constructor() {
+    this.started = false;
+    this.stopped = false;
+    this.aborted = false;
+    FakeRecognition.instances.push(this);
+  }
+  start() {
+    if (this.started) throw new Error('InvalidStateError: recognition has already started');
+    this.started = true;
+  }
+  stop() {
+    this.stopped = true;
+  }
+  abort() {
+    this.aborted = true;
+    this.onerror?.({ error: 'aborted' });
+    this.onend?.();
+  }
+  // --- test controls
+  hear(alternatives, { isFinal = true } = {}) {
+    const trap = (transcript) =>
+      Object.defineProperty({ transcript }, 'confidence', {
+        get() {
+          throw new Error('confidence must never be read (CLAUDE.md rule 2)');
+        },
+      });
+    const result = Object.assign(alternatives.map(trap), { isFinal });
+    this.onresult?.({ resultIndex: 0, results: [result] });
+  }
+  fail(code) {
+    this.onerror?.({ error: code });
+  }
+  end() {
+    this.onend?.();
+  }
+}
+
 export const VOICES = [
   { name: 'Samantha', lang: 'en-US' },
   { name: 'Rishi', lang: 'en-IN' },

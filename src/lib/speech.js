@@ -5,12 +5,60 @@
 // use createSpeech(browserSpeechEnv()).
 //
 // Rules from PROJECT_CONTEXT §4 and CLAUDE.md:
+//   T3  `confidence` is never read; callers get the alternatives in Chrome's order and validate them
+//   T4  continuous = false, interimResults = true (live transcript only), maxAlternatives = 3, one session per question
 //   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel()
 //   T7  voices load asynchronously: wait for 'voiceschanged', but never forever; prefer hi, then en-IN, then any
 
 export const VOICE_WAIT_MS = 2000;
 export const MAX_UTTERANCE_MS = 12000;
 export const DEFAULT_RATE = 0.9;
+export const LISTEN_MS = 8000; // PROJECT_CONTEXT §6: listen for up to about 8 s
+export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
+
+// Recognition error codes -> what the flow should do and say (PROJECT_CONTEXT §6 "When things go wrong").
+const RECOGNITION_ERRORS = {
+  'no-speech': {
+    kind: 'no-speech', retry: true, typed: false,
+    hi: 'आवाज़ नहीं आई, कृपया बोलिए।', en: "I didn't hear anything, please speak.",
+  },
+  'audio-capture': {
+    kind: 'mic', retry: false, typed: true,
+    hi: 'माइक नहीं मिला, कृपया लिखकर जवाब दीजिए।', en: 'No microphone was found, please type your answer.',
+  },
+  'not-allowed': {
+    kind: 'permission', retry: false, typed: true,
+    hi: 'माइक की अनुमति नहीं है, ऊपर ताले के निशान से अनुमति दीजिए।',
+    en: 'The microphone is blocked, allow it from the lock icon in the address bar.',
+  },
+  network: {
+    kind: 'browser', retry: false, typed: true,
+    hi: 'इंटरनेट या ब्राउज़र की समस्या है, Chrome या Edge इस्तेमाल करें।',
+    en: 'Internet or browser problem, please use Chrome or Edge.',
+  },
+  'language-not-supported': {
+    kind: 'browser', retry: false, typed: true,
+    hi: 'यह ब्राउज़र यह भाषा नहीं पहचानता, कृपया लिखकर जवाब दीजिए।',
+    en: "This browser can't recognise this language, please type your answer.",
+  },
+  unsupported: {
+    kind: 'browser', retry: false, typed: true,
+    hi: 'यह ब्राउज़र आवाज़ नहीं पहचानता, Chrome या Edge इस्तेमाल करें।',
+    en: "This browser can't listen, please use Chrome or Edge.",
+  },
+  unknown: {
+    kind: 'unknown', retry: true, typed: true,
+    hi: 'कुछ गड़बड़ हुई, कृपया दोबारा बोलिए।', en: 'Something went wrong, please say it again.',
+  },
+};
+// Brave, Opera and Vivaldi expose the API but the service refuses them (PROJECT_CONTEXT T1).
+RECOGNITION_ERRORS['service-not-allowed'] = RECOGNITION_ERRORS.network;
+
+/** { code, kind, retry, typedFallback, message: { hi, en } } for a SpeechRecognition error code. */
+export function mapRecognitionError(code) {
+  const e = RECOGNITION_ERRORS[code] || RECOGNITION_ERRORS.unknown;
+  return { code, kind: e.kind, retry: e.retry, typedFallback: e.typed, message: { hi: e.hi, en: e.en } };
+}
 
 /** The real browser objects, or nulls where the browser lacks them. */
 export function browserSpeechEnv(win = globalThis) {
@@ -141,11 +189,119 @@ export function createSpeech(env) {
     if (finishCurrent) finishCurrent('cancelled');
   }
 
+  // -------------------------------------------------------------------------------------------- listening
+
+  const Recognition = env.SpeechRecognition;
+  let activeRecognition = null; // { rec, cancel }
+
+  /**
+   * One recognition session (T4). Never rejects. Resolves to:
+   *   { type: 'result', alternatives: string[] }   in Chrome's order; validate them, don't trust them
+   *   { type: 'error', error }                      see mapRecognitionError(); silence is 'no-speech'
+   *   { type: 'cancelled' }                         cancelListening() or a newer listen() was called
+   * onInterim(text, isFinal) feeds the live transcript.
+   */
+  function listen({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim } = {}) {
+    if (!Recognition) return Promise.resolve({ type: 'error', error: mapRecognitionError('unsupported') });
+    if (activeRecognition) activeRecognition.cancel(); // never two sessions at once
+
+    return new Promise((resolve) => {
+      const rec = new Recognition();
+      rec.lang = lang;
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+
+      const finals = [];
+      const timers = [];
+      let errorCode = null;
+      let cancelled = false;
+      let settled = false;
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        timers.forEach((id) => env.clearTimeout(id));
+        if (activeRecognition?.rec === rec) activeRecognition = null;
+        if (cancelled) return resolve({ type: 'cancelled' });
+        const results = finals.filter(Boolean);
+        if (results.length) {
+          // continuous=false gives one final result; if Chrome ever splits it, join the top choices.
+          const alternatives = results.length === 1 ? results[0] : [results.map((alts) => alts[0]).join(' ')];
+          return resolve({ type: 'result', alternatives });
+        }
+        const code = errorCode && errorCode !== 'aborted' ? errorCode : 'no-speech';
+        resolve({ type: 'error', error: mapRecognitionError(code) });
+      };
+
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          if (result.isFinal) {
+            const texts = Array.from(result, (alt) => String(alt.transcript ?? '').trim()).filter(Boolean);
+            finals[i] = [...new Set(texts)];
+          } else {
+            interim += result[0]?.transcript ?? '';
+          }
+        }
+        const finalText = finals.filter(Boolean).map((alts) => alts[0]).join(' ');
+        onInterim?.((finalText + ' ' + interim).trim(), !interim);
+      };
+      rec.onerror = (event) => {
+        errorCode = event?.error || 'unknown';
+      };
+      rec.onend = finish;
+
+      // stop() first, so whatever was already said still comes back as a result;
+      // abort() if Chrome doesn't end the session by itself.
+      timers.push(env.setTimeout(() => rec.stop(), maxMs));
+      timers.push(
+        env.setTimeout(() => {
+          try {
+            rec.abort();
+          } catch {
+            /* already ended */
+          }
+          finish();
+        }, maxMs + STOP_GRACE_MS),
+      );
+
+      activeRecognition = {
+        rec,
+        cancel: () => {
+          cancelled = true;
+          try {
+            rec.abort();
+          } catch {
+            /* already ended */
+          }
+          finish();
+        },
+      };
+
+      try {
+        rec.start();
+      } catch {
+        errorCode = 'unknown'; // e.g. InvalidStateError
+        finish();
+      }
+    });
+  }
+
+  function cancelListening() {
+    activeRecognition?.cancel();
+  }
+
   return {
     loadVoices,
     speak,
     cancelSpeech,
     isSpeaking: () => Boolean(finishCurrent),
     canSpeak: () => Boolean(synth && Utterance),
+    listen,
+    cancelListening,
+    isListening: () => Boolean(activeRecognition),
+    canListen: () => Boolean(Recognition),
   };
 }

@@ -1,21 +1,27 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createSpeech, pickVoice, estimateSpeechMs, splitSentences, MAX_UTTERANCE_MS, VOICE_WAIT_MS } from './speech.js';
-import { FakeSynth, FakeUtterance, VOICES } from './speech.fakes.js';
+import {
+  createSpeech, pickVoice, estimateSpeechMs, splitSentences, mapRecognitionError,
+  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS,
+} from './speech.js';
+import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
-function setup({ voices = VOICES, synth = new FakeSynth(voices) } = {}) {
+function setup({ voices = VOICES, synth = new FakeSynth(voices), recognition = FakeRecognition } = {}) {
   const env = {
     speechSynthesis: synth,
     SpeechSynthesisUtterance: FakeUtterance,
-    SpeechRecognition: null,
+    SpeechRecognition: recognition,
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id),
   };
   return { synth, speech: createSpeech(env) };
 }
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  FakeRecognition.instances = [];
+});
 afterEach(() => vi.useRealTimers());
 
 describe('pickVoice (T7)', () => {
@@ -131,5 +137,123 @@ describe('speak', () => {
     synth.finishCurrent();
     await expect(done).resolves.toBe('error');
     expect(synth.spoken).toHaveLength(2);
+  });
+});
+
+describe('mapRecognitionError (PROJECT_CONTEXT §6)', () => {
+  it('silence: retry by voice', () => {
+    expect(mapRecognitionError('no-speech')).toMatchObject({
+      kind: 'no-speech', retry: true, typedFallback: false, message: { hi: 'आवाज़ नहीं आई, कृपया बोलिए।' },
+    });
+  });
+  it('browser and permission problems offer typing', () => {
+    expect(mapRecognitionError('network')).toMatchObject({ kind: 'browser', typedFallback: true });
+    expect(mapRecognitionError('network').message.hi).toMatch(/Chrome या Edge/);
+    expect(mapRecognitionError('service-not-allowed')).toMatchObject({ kind: 'browser', typedFallback: true });
+    expect(mapRecognitionError('not-allowed')).toMatchObject({ kind: 'permission', typedFallback: true });
+    expect(mapRecognitionError('audio-capture')).toMatchObject({ kind: 'mic', typedFallback: true });
+  });
+  it('unknown codes get a generic message', () => {
+    expect(mapRecognitionError('bad-grammar')).toMatchObject({ code: 'bad-grammar', kind: 'unknown', retry: true });
+  });
+});
+
+describe('listen', () => {
+  it('configures one short session (T4) and returns the alternatives in order', async () => {
+    const { speech } = setup();
+    const done = speech.listen({ lang: 'hi-IN' });
+    const rec = FakeRecognition.last();
+    expect(rec).toMatchObject({ lang: 'hi-IN', continuous: false, interimResults: true, maxAlternatives: 3, started: true });
+    expect(speech.isListening()).toBe(true);
+    rec.hear(['रमेश कुमार', 'रमेश कुमारी', 'रमेश कुमार']);
+    rec.end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['रमेश कुमार', 'रमेश कुमारी'] });
+    expect(speech.isListening()).toBe(false);
+  });
+
+  it('never reads confidence (CLAUDE.md rule 2): the fake throws if it is touched', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    FakeRecognition.last().hear(['हाँ']);
+    FakeRecognition.last().end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('feeds the live transcript', async () => {
+    const { speech } = setup();
+    const seen = [];
+    speech.listen({ onInterim: (text, isFinal) => seen.push([text, isFinal]) });
+    const rec = FakeRecognition.last();
+    rec.hear(['रमेश'], { isFinal: false });
+    rec.hear(['रमेश कुमार']);
+    expect(seen).toEqual([['रमेश', false], ['रमेश कुमार', true]]);
+  });
+
+  it('maps errors', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    FakeRecognition.last().fail('not-allowed');
+    FakeRecognition.last().end();
+    const outcome = await done;
+    expect(outcome.type).toBe('error');
+    expect(outcome.error).toMatchObject({ code: 'not-allowed', kind: 'permission' });
+  });
+
+  it('treats a session that ends with nothing as silence', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    FakeRecognition.last().end();
+    expect((await done).error.code).toBe('no-speech');
+  });
+
+  it('stops after LISTEN_MS but still returns what was said', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    const rec = FakeRecognition.last();
+    await vi.advanceTimersByTimeAsync(LISTEN_MS);
+    expect(rec.stopped).toBe(true);
+    rec.hear(['मकान नंबर बारह']);
+    rec.end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['मकान नंबर बारह'] });
+  });
+
+  it('aborts if Chrome never ends the session', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    await vi.advanceTimersByTimeAsync(LISTEN_MS + STOP_GRACE_MS);
+    expect(FakeRecognition.last().aborted).toBe(true);
+    expect((await done).error.code).toBe('no-speech');
+  });
+
+  it('cancelListening resolves as cancelled', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    speech.cancelListening();
+    await expect(done).resolves.toEqual({ type: 'cancelled' });
+    expect(FakeRecognition.last().aborted).toBe(true);
+  });
+
+  it('a new listen() cancels the previous session', async () => {
+    const { speech } = setup();
+    const first = speech.listen();
+    const second = speech.listen();
+    await expect(first).resolves.toEqual({ type: 'cancelled' });
+    FakeRecognition.last().hear(['हाँ']);
+    FakeRecognition.last().end();
+    await expect(second).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('reports unsupported browsers and start() failures', async () => {
+    const { speech } = setup({ recognition: null });
+    expect(speech.canListen()).toBe(false);
+    expect((await speech.listen()).error).toMatchObject({ code: 'unsupported', typedFallback: true });
+
+    class Throws extends FakeRecognition {
+      start() {
+        throw new Error('InvalidStateError');
+      }
+    }
+    const broken = setup({ recognition: Throws }).speech;
+    expect((await broken.listen()).error.code).toBe('unknown');
   });
 });
