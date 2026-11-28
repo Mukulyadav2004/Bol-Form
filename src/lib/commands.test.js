@@ -1,0 +1,68 @@
+import { describe, it, expect } from 'vitest';
+import { classifyYesNo, matchCommand } from './commands.js';
+
+describe('classifyYesNo', () => {
+  // PROJECT_CONTEXT §7 lexicon
+  const yes = ['हाँ', 'हां', 'हा', 'जी', 'जी हाँ', 'सही', 'ठीक है', 'yes', 'haan', 'ha', 'correct'];
+  const no = ['नहीं', 'ना', 'गलत', 'no', 'nahi'];
+  for (const text of yes) it(`${text} -> yes`, () => expect(classifyYesNo(text)).toBe('yes'));
+  for (const text of no) it(`${text} -> no`, () => expect(classifyYesNo(text)).toBe('no'));
+
+  const cases = [
+    // negation wins over politeness and over "ok"
+    ['जी नहीं', 'no'], ['नहीं जी', 'no'], ['ठीक नहीं है', 'no'], ['सही नहीं', 'no'], ['not correct', 'no'],
+    ['हाँ, गलत है', 'no'], ['नहीं ना', 'no'], ['न', 'no'],
+    // ना as a tag question
+    ['सही है ना', 'yes'], ['हाँ ना', 'yes'], ['हाँ, ये मेरा नाम है ना', 'yes'],
+    // contradictions: ask again
+    ['गलत नहीं', null], ['not wrong', null], ['हाँ नहीं', null],
+    // English in Devanagari, and Hinglish
+    ['यस', 'yes'], ['नो', 'no'], ['ओके', 'yes'], ['ji haan', 'yes'], ['हाँ हाँ बिल्कुल सही', 'yes'], ['OK', 'yes'],
+    // not a yes/no answer
+    ['रमेश कुमार', null], ['पाँच हज़ार', null], ['', null],
+  ];
+  for (const [text, answer] of cases) it(`${JSON.stringify(text)} -> ${answer}`, () => expect(classifyYesNo(text)).toBe(answer));
+});
+
+const FIELDS = [
+  { id: 'name', label_hi: 'नाम', label_en: 'Name', aliases: ['पूरा नाम'] },
+  { id: 'account', label_hi: 'खाता संख्या', label_en: 'Account number', aliases: ['खाता', 'खाता नंबर', 'अकाउंट', 'account'] },
+  { id: 'amount', label_hi: 'रकम', label_en: 'Amount', aliases: ['राशि', 'पैसे'] },
+  { id: 'mobile', label_hi: 'मोबाइल नंबर', label_en: 'Mobile number', aliases: ['मोबाइल', 'फ़ोन', 'फ़ोन नंबर', 'mobile', 'phone'] },
+];
+
+describe('matchCommand', () => {
+  const cases = [
+    // day-1 test items C1–C6 and §6
+    ['वापस', 'back'], ['दोबारा', 'repeat'], ['छोड़ो', 'skip'], ['मदद', 'help'], ['रुको', 'pause'],
+    // polite words and verbs around the command
+    ['पीछे जाओ', 'back'], ['go back', 'back'], ['फिर से बोलिए', 'repeat'], ['please repeat', 'repeat'], ['क्या', 'repeat'],
+    ['छोड़ दो', 'skip'], ['छोड़ दीजिए', 'skip'], ['समझ नहीं आया', 'help'], ['help', 'help'], ['रुक जाओ', 'pause'],
+    ['stop', 'pause'], ['एक मिनट', 'pause'], ['स्टॉप', 'pause'],
+  ];
+  for (const [text, type] of cases) it(`${text} -> ${type}`, () => expect(matchCommand(text)).toEqual({ type }));
+
+  it('"<field> बदलो" names the field', () => {
+    expect(matchCommand('मोबाइल नंबर बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'mobile' });
+    expect(matchCommand('नाम बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'name' });
+    expect(matchCommand('change mobile number', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'mobile' });
+    expect(matchCommand('मेरा फ़ोन नंबर बदलिए', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'mobile' });
+    expect(matchCommand('रकम बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'amount' });
+    expect(matchCommand('मोबाइल वाला नंबर बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: 'mobile' });
+  });
+
+  it('a change without a recognisable field still says "change"', () => {
+    expect(matchCommand('बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: null });
+    expect(matchCommand('पता बदलो', { fields: FIELDS })).toEqual({ type: 'change', fieldId: null });
+  });
+
+  it('answers are not commands', () => {
+    for (const text of ['दो', 'रमेश कुमार', 'दोबारा पाँच हज़ार', 'वापस जाना है मुझे घर', 'हाँ', 'नहीं', '', 'पाँच हज़ार']) {
+      expect(matchCommand(text, { fields: FIELDS }), text).toBeNull();
+    }
+  });
+
+  it('long answers are never commands', () => {
+    expect(matchCommand('मकान नंबर बारह गली नंबर तीन शिवाजी नगर लखनऊ बदलो', { fields: FIELDS })).toBeNull();
+  });
+});
