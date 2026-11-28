@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HINDI_NUMBER_WORDS, numberWordValue } from './numbers.js';
+import { HINDI_NUMBER_WORDS, numberWordValue, parseAmount } from './numbers.js';
 
 describe('number word tables', () => {
   it('has a Hindi word for every number 0–99', () => {
@@ -22,5 +22,33 @@ describe('number word tables', () => {
 
   it('returns undefined for non-number words', () => {
     for (const word of ['रमेश', 'हज़ार', 'नहीं', 'mobile', '']) expect(numberWordValue(word)).toBeUndefined();
+  });
+});
+
+describe('parseAmount', () => {
+  const cases = [
+    // PROJECT_CONTEXT §7 examples
+    ['पाँच हज़ार', 5000], ['एक लाख पचास हज़ार', 150000], ['उन्नीस सौ अट्ठावन', 1958],
+    // day-1 test items A1–A6
+    ['बारह हज़ार पाँच सौ', 12500], ['डेढ़ लाख', 150000], ['साढ़े तीन हज़ार रुपये', 3500], ['five thousand rupees', 5000],
+    // fractions
+    ['ढाई हज़ार', 2500], ['डेढ़ सौ', 150], ['सवा लाख', 125000], ['सवा दो लाख', 225000], ['पौने दो लाख', 175000],
+    ['साढ़े बारह सौ', 1250], ['one and a half lakh', 150000], ['ढाई', 2.5],
+    // digits as Chrome may return them
+    ['5000', 5000], ['₹5,000', 5000], ['1,50,000 रुपए', 150000], ['1.5 लाख', 150000], ['5 हज़ार', 5000],
+    ['5000रुपये मात्र', 5000], ['१२५००', 12500], ['19 सौ 58', 1958],
+    // spelling variants and scripts
+    ['पांच हजार', 5000], ['दस करोड़', 100000000], ['एक करोड़ बीस लाख', 12000000],
+    ['twenty five thousand five hundred', 25500], ['one lakh twenty five thousand', 125000],
+    ['फाइव थाउजेंड', 5000], ['paanch hazaar', 5000], ['ek lakh', 100000],
+    // odd but valid
+    ['हज़ार', 1000], ['सौ', 100], ['पाँच सौ हज़ार', 500000], ['एक हज़ार एक', 1001], ['दो', 2],
+    // fillers around the number
+    ['जी मेरे को पाँच हज़ार रुपये चाहिए', 5000], ['amount is five thousand only', 5000],
+  ];
+  for (const [text, value] of cases) it(`${text} -> ${value}`, () => expect(parseAmount(text)).toBe(value));
+
+  it('returns null when there is no number', () => {
+    for (const text of ['', 'पता नहीं', 'रुपये', 'साढ़े', 'hello']) expect(parseAmount(text), text).toBeNull();
   });
 });

@@ -5,7 +5,7 @@
 // Four kinds of input are covered, because Chrome mixes scripts:
 //   Hindi in Devanagari (पाँच), English in Latin (five), English in Devanagari (फाइव), Hindi in Latin (paanch).
 
-import { keyTable, wordKey } from './text.js';
+import { keyTable, wordKey, words } from './text.js';
 
 // ---------------------------------------------------------------------------------------------------------
 // Number words 0–99. Hindi numbers are irregular, so this is a full table. Index = value; the first spelling
@@ -69,4 +69,81 @@ const NUMBER_WORDS = buildNumberWords();
 /** Value of one number word (0–99) in any supported script, or undefined. */
 export function numberWordValue(word) {
   return NUMBER_WORDS.get(wordKey(word));
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Amounts: "पाँच हज़ार" -> 5000, "एक लाख पचास हज़ार" -> 150000, "डेढ़ लाख" -> 150000, "₹5,000" -> 5000.
+
+const SCALES = keyTable({
+  'सौ hundred hundreds हंड्रेड sau': 100,
+  'हज़ार thousand thousands थाउजेंड थाउज़ेंड थाउसेंड hazaar hazar hajar hajaar': 1000,
+  'लाख lakh lakhs lac lacs laakh': 100000,
+  'करोड़ crore crores करोर karod karor': 10000000,
+});
+
+// Fractions that stand in for a number: "डेढ़ लाख" = 1.5 lakh, "one and a half lakh" = 1.5 lakh.
+const FRACTIONS = keyTable({ 'डेढ़ dedh derh dhedh': 1.5, 'ढाई dhai dhaai': 2.5, 'आधा aadha half': 0.5 });
+
+// Modifiers for the next number: "साढ़े तीन" = 3.5, "सवा दो" = 2.25, "पौने दो" = 1.75.
+// Straight before a scale they apply to 1: "सवा लाख" = 1.25 lakh.
+const MODIFIERS = keyTable({ 'साढ़े sadhe saadhe sade': 0.5, 'सवा sava sawa savaa': 0.25, 'पौने paune pone': -0.25 });
+
+const DIGITS_TOKEN = /^\d+(?:[.,]\d+)*$/;
+
+function digitTokenValue(word) {
+  // Indian grouping "1,50,000" -> 150000; a dot is a decimal point ("1.5 लाख").
+  return parseFloat(word.replace(/,/g, ''));
+}
+
+/**
+ * Parse a spoken or typed amount. Words that aren't numbers (रुपये, मेरा, only, and…) are ignored.
+ * Returns a number (possibly fractional, e.g. "डेढ़" alone = 1.5; the validator decides) or null if the
+ * text holds no number at all.
+ */
+export function parseAmount(text) {
+  let total = 0; // completed thousands / lakhs / crores
+  let current = 0; // the group being built (below 1000, or a multiple of 100)
+  let modifier = null;
+  let seen = false;
+
+  for (const word of words(text)) {
+    const key = wordKey(word);
+    let value = DIGITS_TOKEN.test(word) ? digitTokenValue(word) : (NUMBER_WORDS.get(key) ?? FRACTIONS.get(key));
+
+    if (value !== undefined) {
+      if (modifier !== null) {
+        value += modifier;
+        modifier = null;
+      }
+      current += value;
+      seen = true;
+      continue;
+    }
+
+    if (MODIFIERS.has(key)) {
+      modifier = MODIFIERS.get(key);
+      continue;
+    }
+
+    const scale = SCALES.get(key);
+    if (scale !== undefined) {
+      let base = current;
+      if (modifier !== null) {
+        base += 1 + modifier;
+        modifier = null;
+      }
+      if (base === 0) base = 1; // "हज़ार" alone = 1000
+      if (scale === 100) {
+        current = base * 100;
+      } else {
+        total += base * scale;
+        current = 0;
+      }
+      seen = true;
+    }
+    // Anything else is a filler word.
+  }
+
+  if (!seen) return null;
+  return Math.round((total + current) * 100) / 100; // clears float noise like 2.25 * 100
 }
