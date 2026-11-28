@@ -11,6 +11,8 @@ Goal: find out what Chrome's Web Speech API actually returns for names, numbers,
 3. Pick the **Recognition language** and an **Item**, press **Listen**, and say the text on the yellow card.
    "Go to the next item" is on by default, so you can press Space on the Listen button for each item.
 4. After each result, click **OK?** to mark it ✓ (alt 1 is what was said) or ✗, and add a note if needed.
+   The **Parsed** column shows what the app's parsers make of it, marked automatically: ✓ correct, ~ only a later
+   alternative was correct, ✗ wrong. You only judge what Chrome heard; the lab judges the parsing.
 5. When you're done, press **Copy as Markdown** and paste the result under **Results** below.
 
 ## The steps

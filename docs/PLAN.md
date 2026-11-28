@@ -33,19 +33,19 @@ If the start slips, shift the clock. The order and the 17:00 freeze matter more 
 ## Commits
 
 ### M2: libraries (pure, unit-tested)
-- [ ] `feat(text): shared tokenizer and spelling-insensitive word keys`
-- [ ] `feat(numbers): Hindi and English digit and number-word tables 0–99`
-- [ ] `feat(numbers): parse amounts with सौ/हज़ार/लाख/करोड़ and fractions (डेढ़, ढाई, साढ़े, सवा, पौने)`
-- [ ] `feat(numbers): parse digit strings for mobile and PIN (pairs, double, triple)`
-- [ ] `feat(numbers): amountToWordsEN (Indian system) and Hindi words for read-back`
-- [ ] `feat(numbers): parse dates (Hindi and English months, two-digit years)`
-- [ ] `feat(validators): mobile, PIN, DOB 18–110, amount range, name length`
-- [ ] `feat(commands): yes/no with negation rules, global commands, field aliases`
-- [ ] `feat(speech): TTS with voice-loading timeout and watchdog`
-- [ ] `feat(speech): one-shot recognition with listen timeout and error mapping`
-- [ ] `feat(speech): half-duplex controller (speak → 300 ms → listen)`
-- [ ] `feat(lab): show the parsed number, date or yes/no for each transcript`
-- [ ] `docs: M2 progress`
+- [x] `feat(text): shared tokenizer and spelling-insensitive word keys`
+- [x] `feat(numbers): Hindi and English digit and number-word tables 0–99`
+- [x] `feat(numbers): parse amounts with सौ/हज़ार/लाख/करोड़ and fractions (डेढ़, ढाई, साढ़े, सवा, पौने)`
+- [x] `feat(numbers): parse digit strings for mobile and PIN (pairs, double, triple)`
+- [x] `feat(numbers): amountToWordsEN (Indian system) and Hindi words for read-back`
+- [x] `feat(numbers): parse dates (Hindi and English months, two-digit years)`
+- [x] `feat(validators): mobile, PIN, DOB 18–110, amount range, name length`
+- [x] `feat(commands): yes/no with negation rules, global commands, field aliases`
+- [x] `feat(speech): TTS with voice-loading timeout and watchdog`
+- [x] `feat(speech): one-shot recognition with listen timeout and error mapping`
+- [x] `feat(speech): half-duplex controller (speak → 300 ms → listen)`
+- [x] `feat(lab): show the parsed number, date or yes/no for each transcript`
+- [x] `docs: M2 progress`
 
 ### M3: withdrawal slip end to end
 - [ ] `feat(forms): withdrawal slip schema`

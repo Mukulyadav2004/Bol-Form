@@ -53,14 +53,58 @@ more EXCEPTIONS for cities.
    table with `RAMESH KUMAR` under BLOCK CAPS, and the item moving on to the next one.
 4. Copy as Markdown pastes a table.
 
+## M2: libraries (done, 29 Nov, 02:00–04:00)
+
+Twelve commits, one thing each. All of `src/lib` is pure except `speech.js`, which takes the browser objects as
+arguments so it can be tested with fakes. **397 tests pass.**
+
+**What works**
+- `text.js`: one tokenizer and spelling-insensitive word keys (पांच/पाँच, हज़ार/हजार, पंद्रह/पन्द्रह, nukta forms), so
+  each word list needs one spelling per word.
+- `numbers.js`:
+  - number words 0–99 in Hindi, English, English written in Devanagari (फाइव) and romanised Hindi (paanch)
+  - amounts with सौ/हज़ार/लाख/करोड़ and the fractions people use for money: डेढ़ लाख = 1,50,000, साढ़े तीन हज़ार =
+    3,500, सवा, पौने, ढाई
+  - digit strings for mobile/PIN: pairs ("अट्ठानवे छिहत्तर" → 9876), double/triple, "oh", "+91"
+  - dates in either order, with years as "उन्नीस सौ अट्ठावन" or "nineteen fifty-eight" and two-digit years
+    ("दो अगस्त साठ" → 1960), plus day/month/year parsers for asking separately
+  - output: `amountToWordsEN` ("RUPEES TWELVE THOUSAND FIVE HUNDRED ONLY") and Hindi words for every read-back.
+    Round-trip tests check that everything we speak parses back to the same value.
+- `validators.js`: name, address/city, mobile, PIN, account number (keypad, never spoken), amount with min/max,
+  DOB 18–110, choices, FD period (months or years). Each returns value, display text and read-back phrase, or an error
+  that `explainError` speaks as one short sentence. `pickValid` uses the first alternative that validates
+  (decision B). An answer cut off after "मेरा नाम" is rejected.
+- `commands.js`: yes/no with negation rules ("जी नहीं" = no, "सही है ना" = yes, "गलत नहीं" = ask again), and back,
+  repeat, skip, help, pause and "<field> बदलो" only when the whole answer is the command.
+- `speech.js`:
+  - TTS speaks one sentence per utterance, waits at most 2 s for voices and is silent without them, with a 12 s
+    watchdog
+  - recognition runs one 8 s session per question and maps every error to a short message
+  - **half-duplex is enforced inside the module**: `speak()` closes the mic; `listen()` waits for speech to end plus
+    300 ms
+  - the test fake throws if `confidence` is ever read
+- Speech lab: a **Parsed** column runs the real parsers on every alternative and marks ✓ / ~ (only a later
+  alternative was right) / ✗ against each item's expected value.
+
+**Bugs the tests caught on the way**
+- The TTS watchdog called `cancel()` before settling, so Chrome's `interrupted` error made a stuck sentence look like
+  a user cancel and dropped the rest of the prompt.
+- "मेरा नाम" on its own (Chrome cutting off at a pause) was accepted as the name "MERA NAM".
+
+**Check by hand in Chrome**
+1. Open http://localhost:8080/lab.html, say A4 "डेढ़ लाख" in hi-IN: the Parsed column should show `150000 ✓`.
+2. Say M2 in pairs: `9876543210 ✓`. Say Y3 "जी नहीं": `no ✓`.
+3. B2 (pause after "मेरा नाम"): if Chrome cuts it off you'll see `✗ name_short`, which is what the app will reject.
+
 ## Next
 
-1. **Owner:** run the day-1 test in `docs/TEST_NOTES.md` and paste the results there.
-2. **M2:** `speech.js`, `numbers.js`, `validators.js` and `commands.js`, with unit tests. The word lists will come
-   from the test results.
+1. **Owner:** run the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a test case.
+2. **M3:** withdrawal slip end to end.
 
 ## Limitations found
 
-- Headless Chrome has no TTS voices and never fires `voiceschanged`, so `speech.js` needs a timeout and a silent path.
+- Headless Chrome has no TTS voices and never fires `voiceschanged`. `speech.js` now waits 2 s and continues silently.
 - Chrome 158 (headless) says on-device recognition is "downloadable" for en-IN as well as hi-IN. This contradicts
   PROJECT_CONTEXT T2; check it in a normal window.
+- Romanised Hindi number words cover only common spellings (0–20, the tens, a few others). If en-IN returns many more,
+  the test results will show it.
