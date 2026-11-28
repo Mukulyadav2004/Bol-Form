@@ -8,6 +8,7 @@ import '@fontsource/noto-sans-devanagari/700.css';
 import './lab.css';
 import { toBlockCapitals } from '../lib/translit.js';
 import { REC_ITEMS, TTS_ITEMS } from './items.js';
+import { parseRow } from './parse.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -476,8 +477,9 @@ function deleteButton(list, row, render) {
 function renderRec() {
   $('rec-count').textContent = state.rec.length;
   $('rec-rows').replaceChildren(
-    ...[...state.rec].reverse().map((row) =>
-      el(
+    ...[...state.rec].reverse().map((row) => {
+      const parsed = parseRow(row, REC_ITEMS);
+      return el(
         'tr',
         { class: row.error ? 'row--error' : '' },
         el('td', {}, row.n),
@@ -489,6 +491,8 @@ function renderRec() {
         el('td', { lang: 'hi' }, row.alts.slice(1).join(' | ')),
         el('td', {}, scriptOf(row.alts[0])),
         el('td', { class: 'caps' }, row.alts[0] ? toBlockCapitals(row.alts[0]) : ''),
+        el('td', { class: 'caps' }, parsed.text),
+        el('td', { class: `parse-ok parse-ok--${{ '✓': 'yes', '~': 'later', '✗': 'no' }[parsed.ok] || 'none'}` }, parsed.ok),
         el('td', {}, ms(speechEndToFinal(row))),
         el('td', {}, ms(row.t.end)),
         el('td', {}, resultText(row)),
@@ -512,8 +516,8 @@ function renderRec() {
         ),
         el('td', {}, notesInput(row)),
         el('td', {}, deleteButton(state.rec, row, renderRec)),
-      ),
-    ),
+      );
+    }),
   );
 }
 
@@ -562,13 +566,14 @@ function toMarkdown() {
     lines.push(
       '#### Recognition',
       '',
-      '| # | Speaker | Lang | Item | Said | Heard (alt 1) | Other alts | Script | BLOCK CAPS | End→final | Total | Result | OK | Notes |',
-      '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+      '| # | Speaker | Lang | Item | Said | Heard (alt 1) | Other alts | Script | BLOCK CAPS | Parsed | Parse OK | End→final | Total | Result | OK | Notes |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
     );
     for (const r of state.rec) {
       const who = `${r.speaker.label} (${r.speaker.age}, ${r.speaker.gender}, ${r.speaker.l1})`;
+      const parsed = parseRow(r, REC_ITEMS);
       lines.push(
-        `| ${r.n} | ${cell(who)} | ${r.lang} | ${r.item} | ${cell(r.say)} | ${cell(r.alts[0])} | ${cell(r.alts.slice(1).join(' / '))} | ${scriptOf(r.alts[0])} | ${cell(r.alts[0] ? toBlockCapitals(r.alts[0]) : '')} | ${ms(speechEndToFinal(r))} | ${ms(r.t.end)} | ${resultText(r)} | ${r.ok} | ${cell(r.notes)} |`,
+        `| ${r.n} | ${cell(who)} | ${r.lang} | ${r.item} | ${cell(r.say)} | ${cell(r.alts[0])} | ${cell(r.alts.slice(1).join(' / '))} | ${scriptOf(r.alts[0])} | ${cell(r.alts[0] ? toBlockCapitals(r.alts[0]) : '')} | ${cell(parsed.text)} | ${parsed.ok} | ${ms(speechEndToFinal(r))} | ${ms(r.t.end)} | ${resultText(r)} | ${r.ok} | ${cell(r.notes)} |`,
       );
     }
   }
