@@ -1,0 +1,72 @@
+// Spoken numbers -> values, and values -> words for the printed form and the spoken read-back.
+// Pure functions, no browser APIs. Every lookup goes through wordKey() (text.js), so पांच/पाँच,
+// हज़ार/हजार etc. need only one spelling here.
+//
+// Four kinds of input are covered, because Chrome mixes scripts:
+//   Hindi in Devanagari (पाँच), English in Latin (five), English in Devanagari (फाइव), Hindi in Latin (paanch).
+
+import { keyTable, wordKey } from './text.js';
+
+// ---------------------------------------------------------------------------------------------------------
+// Number words 0–99. Hindi numbers are irregular, so this is a full table. Index = value; the first spelling
+// on each line is the one we speak back, the rest are variants Chrome or a typist may use.
+
+const HINDI_0_99 = [
+  'शून्य सुन्न', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह छः छै', 'सात', 'आठ', 'नौ',
+  'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह', 'सोलह', 'सत्रह', 'अठारह', 'उन्नीस',
+  'बीस', 'इक्कीस', 'बाईस', 'तेईस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस', 'अट्ठाईस अठाईस', 'उनतीस',
+  'तीस', 'इकतीस इकत्तीस', 'बत्तीस', 'तैंतीस', 'चौंतीस', 'पैंतीस', 'छत्तीस', 'सैंतीस', 'अड़तीस', 'उनतालीस',
+  'चालीस', 'इकतालीस', 'बयालीस', 'तैंतालीस', 'चवालीस चौवालीस', 'पैंतालीस', 'छियालीस', 'सैंतालीस', 'अड़तालीस', 'उनचास',
+  'पचास पच्चास', 'इक्यावन', 'बावन', 'तिरपन', 'चौवन चौव्वन', 'पचपन', 'छप्पन', 'सत्तावन', 'अट्ठावन अठावन', 'उनसठ',
+  'साठ', 'इकसठ', 'बासठ', 'तिरसठ', 'चौंसठ', 'पैंसठ', 'छियासठ', 'सड़सठ सरसठ', 'अड़सठ', 'उनहत्तर',
+  'सत्तर', 'इकहत्तर', 'बहत्तर', 'तिहत्तर', 'चौहत्तर', 'पचहत्तर', 'छिहत्तर', 'सतहत्तर', 'अठहत्तर', 'उन्यासी उनासी',
+  'अस्सी', 'इक्यासी', 'बयासी', 'तिरासी', 'चौरासी', 'पचासी', 'छियासी', 'सत्तासी सतासी', 'अट्ठासी', 'नवासी',
+  'नब्बे', 'इक्यानवे', 'बानवे', 'तिरानवे', 'चौरानवे', 'पचानवे', 'छियानवे', 'सत्तानवे', 'अट्ठानवे', 'निन्यानवे',
+];
+
+/** Canonical Hindi spelling for 0–99, used when speaking numbers back. */
+export const HINDI_NUMBER_WORDS = HINDI_0_99.map((line) => line.split(' ')[0]);
+
+const ENGLISH_ONES = [
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+];
+const ENGLISH_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+const OTHER_WORDS = {
+  // English extras: "oh" in phone numbers, ordinals for dates ("fifteenth March")
+  'oh o nil': 0,
+  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+  eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17,
+  eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30, fourty: 40,
+
+  // English written in Devanagari (Chrome hi-IN does this for English words)
+  'ज़ीरो जीरो': 0, 'वन': 1, 'टू': 2, 'थ्री': 3, 'फोर': 4, 'फाइव फाईव': 5, 'सिक्स': 6, 'सेवन': 7, 'एट एइट': 8,
+  'नाइन': 9, 'टेन': 10, 'इलेवन': 11, 'ट्वेल्व': 12, 'थर्टीन': 13, 'फोर्टीन': 14, 'फिफ्टीन': 15, 'सिक्सटीन': 16,
+  'सेवनटीन': 17, 'एटीन': 18, 'नाइनटीन': 19, 'ट्वेंटी ट्वेंटि': 20, 'थर्टी': 30, 'फोर्टी': 40, 'फिफ्टी': 50,
+  'सिक्सटी': 60, 'सेवंटी सेवेंटी': 70, 'एटी': 80, 'नाइंटी नाइनटी': 90,
+
+  // Hindi in Latin script (en-IN recognition or typing). Common forms only; spellings vary a lot.
+  'shunya shoonya sunya': 0, ek: 1, do: 2, 'teen tin': 3, 'char chaar': 4, 'panch paanch paach': 5,
+  'chhah chhe chhai chah che': 6, 'saat sat': 7, 'aath ath': 8, nau: 9, 'das dus': 10, 'gyarah gyara': 11,
+  'barah bara baarah': 12, 'terah tera': 13, 'chaudah chauda': 14, 'pandrah pandra': 15, 'solah sola': 16,
+  'satrah satra': 17, 'atharah athara': 18, 'unnis unees': 19, 'bees bis': 20, 'pachchis pachis': 25,
+  'tees tis': 30, 'chalis chaalis': 40, 'pachas pachaas': 50, saath: 60, sattar: 70, 'pachattar pachhattar': 75,
+  'assi': 80, nabbe: 90,
+};
+
+function buildNumberWords() {
+  const entries = {};
+  HINDI_0_99.forEach((spellings, value) => (entries[spellings] = value));
+  ENGLISH_ONES.forEach((word, value) => (entries[word] = value));
+  ENGLISH_TENS.forEach((word, i) => word && (entries[word] = i * 10));
+  // keyTable() throws if two different values ever share a key, so collisions can't creep in silently.
+  return keyTable({ ...entries, ...OTHER_WORDS });
+}
+
+const NUMBER_WORDS = buildNumberWords();
+
+/** Value of one number word (0–99) in any supported script, or undefined. */
+export function numberWordValue(word) {
+  return NUMBER_WORDS.get(wordKey(word));
+}
