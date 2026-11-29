@@ -202,6 +202,13 @@ export function parseDigitString(text) {
   return chunks.length ? chunks.join('') : null;
 }
 
+/** Is this word part of a spoken number: digits, a number word (0–99), सौ / हज़ार, or डबल / ट्रिपल? */
+export function isNumberWord(word) {
+  const key = wordKey(word);
+  const scale = SCALES.get(key);
+  return DIGITS_TOKEN.test(word) || NUMBER_WORDS.has(key) || scale === 100 || scale === 1000 || REPEATERS.has(key);
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Values -> words. English capitals for the printed form; Hindi words for the spoken read-back, because the
 // Hindi TTS voice reads digits unpredictably ("1958", "150000").
