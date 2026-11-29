@@ -1,0 +1,60 @@
+// Connects the reducer to speech.js. For each new turn: print if asked, speak, then listen once and
+// dispatch what was heard. A newer turn (or stop()) cancels everything the previous one was doing, so a
+// button tap or typed answer always wins over an open mic.
+//
+// Half-duplex (T5) is enforced inside speech.js as well: listen() waits for speech to end plus 300 ms.
+// The runner itself has no React in it; useFlowRunner in App wires it to the reducer.
+
+/**
+ * @param {object} deps
+ * @param {ReturnType<import('../lib/speech.js').createSpeech>} deps.speech
+ * @param {(action: object) => void} deps.dispatch
+ * @param {() => void} [deps.print] window.print in the app; it blocks until the print dialog closes
+ * @param {(status: { mode: 'idle' | 'speaking' | 'listening', interim: string }) => void} [deps.onStatus]
+ */
+export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {} }) {
+  let current = 0;
+
+  async function run(turn, lang = 'hi') {
+    const id = ++current;
+    const live = () => id === current;
+    speech.cancelAll();
+    onStatus({ mode: 'idle', interim: '' });
+    if (!turn) return;
+
+    if (turn.print) {
+      print(); // before speaking: Chrome pauses the page while the print dialog is open
+      if (!live()) return;
+    }
+
+    const text = turn.say?.[lang] ?? turn.say?.hi;
+    if (text) {
+      onStatus({ mode: 'speaking', interim: '' });
+      await speech.speak(text, { lang });
+      if (!live()) return;
+    }
+
+    if (!turn.listen) {
+      onStatus({ mode: 'idle', interim: '' });
+      return;
+    }
+
+    onStatus({ mode: 'listening', interim: '' });
+    const heard = await speech.listen({
+      lang: turn.recogLang,
+      onInterim: (interim) => live() && onStatus({ mode: 'listening', interim }),
+    });
+    if (!live() || heard.type === 'cancelled') return;
+    onStatus({ mode: 'idle', interim: '' });
+    if (heard.type === 'result') dispatch({ type: 'ANSWER', alternatives: heard.alternatives, via: 'voice' });
+    else dispatch({ type: 'RECOG_ERROR', error: heard.error });
+  }
+
+  function stop() {
+    current += 1;
+    speech.cancelAll();
+    onStatus({ mode: 'idle', interim: '' });
+  }
+
+  return { run, stop };
+}
