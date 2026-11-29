@@ -164,6 +164,26 @@ body {
   margin-top: 1.4rem;
 }
 
+.voice-test {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.voice-test__result {
+  max-width: 44rem;
+  margin: 0;
+  font-size: 22px;
+}
+
+.voice-test__voice {
+  display: block;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
 /* ?debug=1 only */
 .voice-debug {
   margin: 0;

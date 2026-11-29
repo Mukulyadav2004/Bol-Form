@@ -55,7 +55,11 @@ export default function App() {
   // Without the API, or off localhost/HTTPS, don't even try the mic: start with typing open. (In Brave or Opera
   // it is tried anyway: the banner warns, and the 'network' error then switches to typing.)
   const canListen = speech.canListen() && browser.problem !== 'insecure';
-  const start = () => dispatch({ type: 'START', now: Date.now(), canListen });
+  // Every session starts by clearing a stuck or paused synthesizer (speech.prime()).
+  const start = () => {
+    speech.prime();
+    dispatch({ type: 'START', now: Date.now(), canListen });
+  };
 
   // Demo mode: the same START, with every answer coming from the script (the mic is never opened).
   const [demo, setDemo] = useState(null); // { id, index, total, note }
@@ -65,6 +69,7 @@ export default function App() {
       onEnd: () => setDemo(null),
     });
     setDemo({ id, index: 0, total: getDemo(id).steps.length, note: null });
+    speech.prime();
     dispatch({ type: 'START', now: Date.now(), canListen: true });
   };
   const stopDemo = () => {
@@ -102,7 +107,7 @@ export default function App() {
   let screen;
   switch (state.phase) {
     case 'idle':
-      screen = <StartScreen onStart={start} onDemo={startDemo} />;
+      screen = <StartScreen onStart={start} onDemo={startDemo} speech={speech} />;
       break;
     case 'language':
     case 'consent':
