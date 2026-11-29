@@ -2,7 +2,8 @@
 // adding a JSON file here, with no engine changes (PROJECT_CONTEXT §7). Pure: no browser APIs.
 //
 // Field types are the ones validate() knows (name, text, address, mobile, pin, keypad, amount, date, choice,
-// months), plus `derived`: filled in automatically, never asked (amount in words, today's date).
+// months, address_part), plus `derived`: filled in automatically, never asked (amount in words, today's date,
+// the address line). A field with "screen": false is printed but not shown in the on-screen preview.
 
 import withdrawal from './withdrawal.json';
 import fd from './fd.json';
@@ -22,6 +23,14 @@ const DERIVE = {
     return Number.isInteger(amount) ? amountToWordsEN(amount) : '';
   },
   today: (field, values, startedAt) => formatDate(todayParts(new Date(startedAt))),
+  // The address parts joined for the printed form: "HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR".
+  addressLine: (field, values) =>
+    field.from
+      .map((id) => values[id])
+      .filter((entry) => entry && entry.value !== null && entry.value !== undefined)
+      .map((entry) => entry.part || entry.display)
+      .filter(Boolean)
+      .join(', '),
 };
 
 export const DERIVE_KINDS = Object.keys(DERIVE);

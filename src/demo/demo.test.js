@@ -58,7 +58,7 @@ it('fd: a below-minimum amount is rejected, and the whole form is filled in capi
   const values = Object.fromEntries(Object.entries(review.values).map(([id, v]) => [id, v.display]));
   expect(values).toEqual({
     name: 'SUNITA DEVI SHARMA', dob: '15/03/1958', gender: 'FEMALE', mobile: '98765 43210',
-    address: 'MAKAN NUMBER 12, GALI NUMBER 3, SHIVAJI NAGAR', city: 'LUCKNOW', pin: '226001',
+    house: '12', gali: 'GALI NO 3', village: 'SHIVAJI NAGAR', district: 'LUCKNOW', pin: '226001',
     account: '1234 5678 9012', amount: '₹50,000', period: '24 MONTHS', nominee: 'SITA DEVI', relation: 'DAUGHTER',
   });
 });

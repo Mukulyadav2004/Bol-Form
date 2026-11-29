@@ -10,6 +10,7 @@
 
 import { toBlockCapitals } from './translit.js';
 import { matchChoice } from './commands.js';
+import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
   parseAmount, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
@@ -182,7 +183,8 @@ export function validateMonths(text, { allowed = [12, 24, 36, 60] } = {}) {
 // ---------------------------------------------------------------------------------------------------------
 // Dispatch by field type (src/forms/*.json), and picking among recognition alternatives.
 
-export function validate(field, text, { today = new Date() } = {}) {
+export function validate(field, text, options = {}) {
+  const { today = new Date() } = options;
   if (!String(text ?? '').trim()) return fail('empty');
   switch (field.type) {
     case 'name':
@@ -205,9 +207,56 @@ export function validate(field, text, { today = new Date() } = {}) {
       return validateChoice(text, field.choices);
     case 'months':
       return validateMonths(text, { allowed: field.allowed });
+    case 'address_part':
+      return validateAddressPart(field, text, options);
     default:
       throw new Error(`validate: unknown field type "${field.type}"`);
   }
+}
+
+/**
+ * One part of an address (field.slot: house, gali, village, district). One answer can fill several parts:
+ * "हमारा गांव बलेवा है, घर नंबर 414" at the house question fills the house and the village (src/lib/address.js).
+ * `fields` are the form's fields (the ones with a `slot` can be filled); `answered` are field ids already
+ * confirmed, which another answer never overwrites. Returns, besides value/display/speech for the read-back of
+ * every part found, `entries`: { fieldId: { value, display, speech, part } }, and { none: true } for an
+ * optional part said to be empty. Errors: 'address_none' (this part is empty, nothing else said),
+ * 'address_unclear' (nothing usable, only fillers).
+ */
+export function validateAddressPart(field, text, { fields = [], answered = [] } = {}) {
+  const { slots, none } = extractAddress(text, { current: field.slot });
+  const done = new Set(answered);
+  const bySlot = new Map(fields.filter((f) => f.slot).map((f) => [f.slot, f]));
+  bySlot.set(field.slot, field);
+  const entries = {};
+  const parts = [];
+  for (const slot of SLOT_ORDER) {
+    const target = bySlot.get(slot);
+    if (!target || (target.id !== field.id && done.has(target.id))) continue;
+    if (slots[slot]) {
+      let entry = formatPart(slot, slots[slot]);
+      if (slot === 'pin') {
+        const pin = validatePin(slots[slot].number);
+        if (!pin.ok) continue;
+        entry = { value: pin.value, display: pin.display, speech: { hi: `पिन कोड ${pin.speech.hi}`, en: `PIN code ${pin.speech.en}` }, part: '' };
+      }
+      entries[target.id] = entry;
+      parts.push(entry);
+    } else if (none.has(slot) && !target.required) {
+      entries[target.id] = { value: null, display: '', speech: null, part: '', none: true };
+    }
+  }
+  if (!parts.length) {
+    if (none.has(field.slot)) return fail('address_none');
+    return fail('address_unclear');
+  }
+  return {
+    ok: true,
+    value: entries[field.id] ? entries[field.id].value : undefined,
+    display: parts.map((p) => p.part || p.display).join(', '),
+    speech: { hi: parts.map((p) => p.speech.hi).join(', '), en: parts.map((p) => p.speech.en).join(', ') },
+    entries,
+  };
 }
 
 /**
@@ -255,6 +304,8 @@ const MESSAGES = {
   name_digits: { hi: () => 'नाम में अंक नहीं हो सकते।', en: () => "A name can't contain numbers." },
   text_short: { hi: () => 'कुछ समझ नहीं आया।', en: () => "I didn't catch that." },
   text_long: { hi: () => 'यह बहुत लंबा है, थोड़ा छोटा बोलिए।', en: () => "That's too long, please say it shorter." },
+  address_unclear: { hi: () => 'पता समझ नहीं आया, फिर से बताइए।', en: "I didn't catch the address, please say it again." },
+  address_none: { hi: () => 'यह भरना ज़रूरी है।', en: 'This one has to be filled.' },
   choice_unclear: { hi: (e) => `कृपया बोलिए: ${join(e.options.hi, 'hi')}।`, en: (e) => `Please say ${join(e.options.en, 'en')}.` },
   months_unclear: { hi: (e) => `कृपया बोलिए: ${join(e.options.hi, 'hi')}।`, en: (e) => `Please say ${join(e.options.en, 'en')}.` },
   months_not_allowed: { hi: (e) => `इनमें से चुनिए: ${join(e.options.hi, 'hi')}।`, en: (e) => `Please choose ${join(e.options.en, 'en')}.` },

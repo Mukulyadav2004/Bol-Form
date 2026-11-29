@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { initialState, reduce, P, join, nextTimeout, openingQuestion, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS } from './flow.js';
 import { mapRecognitionError } from '../lib/speech.js';
-import { FORMS } from '../forms/index.js';
+import { FORMS, getForm } from '../forms/index.js';
+import { printRows, assertPrintable } from '../print/layout.js';
 
 const NOW = new Date(2026, 10, 29, 10, 0).getTime();
 
@@ -545,5 +546,71 @@ describe('after printing and inactivity (decision D)', () => {
 
   it('has no timer on the start screen', () => {
     expect(nextTimeout(initialState({ forms: FORMS }))).toBeNull();
+  });
+});
+
+describe('the FD address in parts', () => {
+  const toHouse = [START, 'हिंदी', 'हाँ', 'एफडी', 'सुनीता देवी', 'हाँ', '15 मार्च 1958', 'हाँ', 'महिला', 'हाँ', '9876543210', 'हाँ'];
+  const SAID = 'गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है';
+
+  it('the real test sentence: house and village filled, gali empty, read back together, then the district', () => {
+    expect(play(...toHouse).fieldId).toBe('house');
+    const confirm = play(...toHouse, SAID);
+    expect(confirm).toMatchObject({ step: 'confirm', pending: { display: 'HOUSE NO 414, VILLAGE BALEVA' } });
+    expect(confirm.turn.say.hi).toBe('आपने कहा: मकान नंबर 414, गाँव बलेवा। सही है?');
+    const next = play(...toHouse, SAID, 'हाँ');
+    expect(next.fieldId).toBe('district'); // gali and village are not asked
+    expect(next.values).toMatchObject({
+      house: { value: '414', part: 'HOUSE NO 414', via: 'voice' },
+      gali: { value: null, via: 'skip' },
+      village: { value: 'BALEVA', part: 'VILLAGE BALEVA' },
+    });
+    expect(next.values.house.text).toBe(SAID); // what was heard is kept only as the heard text, never as the value
+  });
+
+  it('"नहीं है" at the optional gali question skips it; at a required one it asks again', () => {
+    const atGali = [...toHouse, '414', 'हाँ'];
+    expect(play(...atGali).fieldId).toBe('gali');
+    const skipped = play(...atGali, 'नहीं है');
+    expect(skipped).toMatchObject({ fieldId: 'village', values: { gali: { value: null, via: 'skip' } } });
+    const required = play(...toHouse, 'घर नंबर नहीं है');
+    expect(required).toMatchObject({ fieldId: 'house', step: 'ask', notice: P.required });
+  });
+
+  it('only the village said at the house question: the village is kept and the house asked again', () => {
+    const confirm = play(...toHouse, 'हम बलेवा गांव में रहते हैं');
+    expect(confirm.turn.say.hi).toBe('आपने कहा: गाँव बलेवा। सही है?');
+    const next = play(...toHouse, 'हम बलेवा गांव में रहते हैं', 'हाँ');
+    expect(next).toMatchObject({ fieldId: 'house', step: 'ask', values: { village: { value: 'BALEVA' } } });
+    expect(next.values.house).toBeUndefined();
+  });
+
+  it('"नहीं" to the combined read-back keeps none of it', () => {
+    const state = play(...toHouse, SAID, 'नहीं');
+    expect(state).toMatchObject({ fieldId: 'house', step: 'ask', attempts: 1 });
+    expect(['house', 'gali', 'village'].some((id) => id in state.values)).toBe(false);
+  });
+
+  it('a part already confirmed is never overwritten by a later answer', () => {
+    const atDistrict = [...toHouse, SAID, 'हाँ'];
+    const state = play(...atDistrict, 'जिला सीतापुर गांव रामपुर', 'हाँ');
+    expect(state.values.village.value).toBe('BALEVA');
+    expect(state.values.district.value).toBe('SITAPUR');
+    expect(state.fieldId).toBe('pin');
+  });
+
+  it('the PIN can come in the same answer; only the part not mentioned is asked; the address prints joined', () => {
+    const said = 'घर नंबर 414 गांव बलेवा जिला सीतापुर पिन कोड दो छह एक शून्य शून्य एक';
+    const filled = play(...toHouse, said, 'हाँ');
+    expect(filled.fieldId).toBe('gali'); // not mentioned: still asked
+    expect(filled.values).toMatchObject({ house: { value: '414' }, village: { value: 'BALEVA' }, district: { value: 'SITAPUR' }, pin: { value: '261001' } });
+    const next = play(...toHouse, said, 'हाँ', 'नहीं है');
+    expect(next.fieldId).toBe('account'); // the PIN is already there
+
+    const fd = getForm(FORMS, 'fd');
+    const rows = assertPrintable(printRows(fd, next.values, NOW));
+    const cell = (id) => rows.flat().find((c) => c.id === id);
+    expect(cell('address_line').text).toBe('HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR');
+    expect(cell('pin').boxes.join('')).toBe('261001');
   });
 });

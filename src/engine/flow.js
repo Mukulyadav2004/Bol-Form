@@ -264,12 +264,26 @@ function decline(state) {
 // ---------------------------------------------------------------------------------------------------------
 // The field loop: ASK → LISTEN → (validate) → CONFIRM → next field
 
-const validateOptions = (state) => ({ today: new Date(state.startedAt) });
+// What validation needs besides the answer: today (age checks) and, for addresses, which other parts the
+// answer may fill (the form's fields) and which are already confirmed (never overwritten).
+const validateOptions = (state) => ({
+  today: new Date(state.startedAt),
+  fields: askableFields(currentForm(state)),
+  answered: Object.keys(state.values),
+});
 
 function answerField(state, alternatives, via) {
   const field = currentField(state);
   const command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state)) });
   if (command) return fieldCommand(state, command);
+  // An address part: one answer can fill several parts, so it is read before any yes/no
+  // ("गली नहीं है, गाँव बलेवा" skips the gali and fills the village).
+  if (state.step === 'ask' && field.type === 'address_part') {
+    const result = pickValid(field, alternatives, validateOptions(state));
+    if (result.ok) return toConfirm(state, result, via);
+    if (result.error.code === 'address_none') return field.required ? reask(state, P.required) : fieldCommand(state, { type: 'skip' });
+    return failAttempt(state, result.error);
+  }
   // "नहीं है" / "no" to an optional question means skip it.
   if (state.step === 'ask' && !field.required && yesNoOf(alternatives) === 'no') return fieldCommand(state, { type: 'skip' });
   if (state.step === 'confirm') {
@@ -289,13 +303,20 @@ function answerField(state, alternatives, via) {
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
 function toConfirm(state, result, via) {
   const pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
+  if (result.entries) pending.entries = result.entries; // an address answer that fills several fields
   const hint = state.readBacks < YES_NO_HINTS || state.attempts > 0;
   return withTurn({ ...state, step: 'confirm', pending, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
 }
 
 function acceptPending(state) {
-  const values = { ...state.values, [state.fieldId]: state.pending };
-  return goNext({ ...state, values, pending: null }, P.ok);
+  const { pending } = state;
+  // An address answer stores every part it filled; the questions for those parts are then skipped (goNext).
+  const filled = pending.entries
+    ? Object.fromEntries(
+        Object.entries(pending.entries).map(([id, entry]) => [id, { ...entry, text: pending.text, via: entry.none ? 'skip' : pending.via }]),
+      )
+    : { [state.fieldId]: pending };
+  return goNext({ ...state, values: { ...state.values, ...filled }, pending: null }, P.ok);
 }
 
 /** "No" to the read-back counts as a failed attempt: it was misheard. */

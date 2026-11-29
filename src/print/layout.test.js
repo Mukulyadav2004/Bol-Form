@@ -61,8 +61,10 @@ describe('FD form print layout', () => {
     dob: { value: { day: 15, month: 3, year: 1958 }, display: '15/03/1958' },
     gender: { value: 'female', display: 'FEMALE' },
     mobile: { value: '9876543210', display: '98765 43210' },
-    address: { value: 'HOUSE 12, LANE 3, SHIVAJI NAGAR', display: 'HOUSE 12, LANE 3, SHIVAJI NAGAR' },
-    city: { value: 'LUCKNOW', display: 'LUCKNOW' },
+    house: { value: '414', display: '414', part: 'HOUSE NO 414' },
+    gali: { value: null, display: '', part: '', via: 'skip' },
+    village: { value: 'BALEVA', display: 'BALEVA', part: 'VILLAGE BALEVA' },
+    district: { value: 'SITAPUR', display: 'SITAPUR', part: 'DISTRICT SITAPUR' },
     pin: { value: '226001', display: '226001' },
     account: { value: '123456789012', display: '1234 5678 9012' },
     amount: { value: 50000, display: '₹50,000' },
@@ -74,8 +76,10 @@ describe('FD form print layout', () => {
   const cell = (id) => rows.flat().find((c) => c.id === id);
 
   it('prints every question of the form, in BLOCK CAPITALS and digits only', () => {
-    const printed = new Set(rows.flat().map((c) => c.id));
+    // Printed directly, or as part of a derived line (the address parts are in the address line).
+    const printed = new Set(rows.flat().flatMap((c) => [c.id, ...(fd.fields.find((f) => f.id === c.id).from || [])]));
     for (const field of fd.fields) expect(printed.has(field.id), field.id).toBe(true);
+    assertPrintable(rows);
     for (const c of rows.flat()) expect(c.text).toMatch(/^[A-Z0-9 ,/.'-]*$/);
     for (const c of rows.flat().filter((x) => x.options)) for (const o of c.options) expect(o.label).toMatch(/^[A-Z0-9 ]+$/);
   });
@@ -90,7 +94,8 @@ describe('FD form print layout', () => {
     expect(cell('dob')).toMatchObject({ style: 'date', groups: [['1', '5'], ['0', '3'], ['1', '9', '5', '8']] });
     expect(cell('pin').boxes.join('')).toBe('226001');
     expect(cell('amount_words').text).toBe('RUPEES FIFTY THOUSAND ONLY');
-    expect(cell('address')).toMatchObject({ style: 'line', text: 'HOUSE 12, LANE 3, SHIVAJI NAGAR' });
+    // The address parts joined with commas; the skipped gali leaves no gap.
+    expect(cell('address_line')).toMatchObject({ style: 'line', text: 'HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR' });
   });
 
   it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {

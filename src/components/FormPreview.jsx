@@ -10,7 +10,7 @@ export default function FormPreview({ form, values, startedAt, currentId = null,
         <span lang="en">{form.title_en}</span>
       </h2>
       <ol className="preview__rows">
-        {form.fields.map((field) => {
+        {form.fields.filter((field) => field.screen !== false).map((field) => {
           const text = displayText(field, values, startedAt);
           const skipped = values[field.id]?.via === 'skip';
           const current = field.id === currentId;
