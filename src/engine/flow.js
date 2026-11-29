@@ -8,9 +8,12 @@
 //
 // Phases: idle → language → consent → choose_form → field (ask ⇄ confirm)* → review → printed → idle
 
-import { matchChoice } from '../lib/validators.js';
+import { matchChoice, pickValid, explainError } from '../lib/validators.js';
 import { classifyYesNo, matchCommand } from '../lib/commands.js';
 import { askableFields, getForm } from '../forms/index.js';
+
+export const MAX_ATTEMPTS = 3; // the same field failing this often hands over to staff and typing (§6)
+export const MAX_SILENCES = 2; // this many silences in a row stops the mic and opens the typed box (§6)
 
 export const LANGUAGES = [
   { id: 'hi', label_hi: 'हिंदी', label_en: 'Hindi', synonyms: ['हिन्दी', 'hindi'] },
@@ -48,6 +51,20 @@ export const P = {
     ),
   sayYesNo: say('कृपया हाँ या नहीं बोलिए।', 'Please say yes or no.'),
   notUnderstood: say('माफ़ कीजिए, समझ नहीं आया।', "Sorry, I didn't understand."),
+  confirm: (pending) => {
+    if (!pending.speech) return say('स्क्रीन पर लिखा नंबर देखिए। सही है?', 'Please check the number on the screen. Is it right?');
+    const typed = pending.via === 'typed';
+    return say(
+      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है?`,
+      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right?`,
+    );
+  },
+  ok: say('ठीक है।', 'OK.'),
+  again: say('ठीक है, फिर से बताइए।', 'All right, please tell me again.'),
+  slowly: say('कृपया धीरे-धीरे बोलिए।', 'Please speak slowly.'),
+  staff: say('कृपया स्टाफ़ की मदद लें, या नीचे लिखकर भरें।', 'Please ask the staff for help, or type it below.'),
+  typeOrTap: say('कृपया बटन दबाइए, या नीचे लिखिए।', 'Please press a button, or type below.'),
+  filled: say('फ़ॉर्म भर गया।', 'The form is filled.'),
 };
 
 // ---------------------------------------------------------------------------------------------------------
@@ -91,6 +108,8 @@ function withTurn(state, text, { listen = true, print = false } = {}) {
   };
 }
 
+const questionOf = (field) => say(field.question_hi, field.question_en);
+const listensFor = (field) => field.type !== 'keypad'; // the account number is typed on the keypad, never spoken (T15)
 const firstAlt = (alternatives) => String(alternatives?.[0] ?? '').trim();
 
 /** The first alternative that reads as yes or no (Chrome's order; never confidence). */
@@ -128,7 +147,7 @@ function chooseForm(state, formId) {
 function enterField(state, fieldId, prefix = null) {
   const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, attempts: 0, silences: 0, typedOpen: state.micOff };
   const field = currentField(next);
-  return withTurn(next, join(prefix, say(field.question_hi, field.question_en)), { listen: field.type !== 'keypad' });
+  return withTurn(next, join(prefix, questionOf(field)), { listen: listensFor(field) });
 }
 
 /** Say the current phase's question again (after silence, "repeat", an unclear answer…). */
@@ -142,8 +161,11 @@ export function reask(state, prefix = null) {
       return enterChooseForm(state, prefix);
     case 'field': {
       const field = currentField(state);
-      return withTurn(state, join(prefix, say(field.question_hi, field.question_en)), { listen: field.type !== 'keypad' });
+      if (state.step === 'confirm') return withTurn(state, join(prefix, P.confirm(state.pending)));
+      return withTurn(state, join(prefix, questionOf(field)), { listen: listensFor(field) });
     }
+    case 'review':
+      return withTurn(state, join(prefix, P.filled), { listen: false });
     default:
       return state;
   }
@@ -179,6 +201,79 @@ function decline(state) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// The field loop: ASK → LISTEN → (validate) → CONFIRM → next field
+
+const validateOptions = (state) => ({ today: new Date(state.startedAt) });
+
+function answerField(state, alternatives, via) {
+  const field = currentField(state);
+  if (state.step === 'confirm') {
+    const answer = yesNoOf(alternatives);
+    if (answer === 'yes') return acceptPending(state);
+    if (answer === 'no') return rejectPending(state);
+    // Not a yes or no: maybe the corrected value straight away ("नहीं" left out). Otherwise ask for yes/no.
+    const result = pickValid(field, alternatives, validateOptions(state));
+    return result.ok ? toConfirm(state, result, via) : reask(state, P.sayYesNo);
+  }
+  const result = pickValid(field, alternatives, validateOptions(state));
+  return result.ok ? toConfirm(state, result, via) : failAttempt(state, result.error);
+}
+
+/** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
+function toConfirm(state, result, via) {
+  const pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
+  return withTurn({ ...state, step: 'confirm', pending }, P.confirm(pending));
+}
+
+function acceptPending(state) {
+  const values = { ...state.values, [state.fieldId]: state.pending };
+  return goNext({ ...state, values, pending: null }, P.ok);
+}
+
+/** "No" to the read-back counts as a failed attempt: it was misheard. */
+function rejectPending(state) {
+  return retryField({ ...state, step: 'ask', pending: null }, P.again);
+}
+
+function failAttempt(state, error) {
+  return retryField(state, say(explainError(error, 'hi'), explainError(error, 'en')));
+}
+
+/** Ask again after a failure; slow down on the second, hand over to staff and typing on the third (§6, T14). */
+function retryField(state, reason) {
+  const attempts = state.attempts + 1;
+  const next = { ...state, step: 'ask', pending: null, attempts };
+  if (attempts >= MAX_ATTEMPTS) return withTurn({ ...next, typedOpen: true }, join(reason, P.staff), { listen: false });
+  return reask(next, join(reason, attempts === MAX_ATTEMPTS - 1 ? P.slowly : null));
+}
+
+/** The next field without a value (so "back" and "change" return to where the user left off), or review. */
+function goNext(state, prefix = null) {
+  const next = askableFields(currentForm(state)).find((f) => !(f.id in state.values));
+  return next ? enterField(state, next.id, prefix) : enterReview(state, prefix);
+}
+
+function enterReview(state, prefix = null) {
+  return withTurn({ ...state, phase: 'review', fieldId: null, step: 'ask', pending: null }, join(prefix, P.filled), { listen: false });
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Recognition errors (PROJECT_CONTEXT §6 "When things go wrong")
+
+function recognitionError(state, error) {
+  const message = error?.message || say('कुछ गड़बड़ हुई।', 'Something went wrong.');
+  if (error?.retry) {
+    const silences = state.silences + 1;
+    if (silences >= MAX_SILENCES) {
+      return withTurn({ ...state, silences, typedOpen: true }, join(message, P.typeOrTap), { listen: false });
+    }
+    return reask({ ...state, silences }, message);
+  }
+  // The mic can't work here (blocked, missing, network, unsupported): keep talking, take typed answers.
+  return withTurn({ ...state, micOff: true, typedOpen: true }, message, { listen: false });
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // The reducer
 
 export function reduce(state, action) {
@@ -196,18 +291,32 @@ export function reduce(state, action) {
       if (!alternatives.length) return state;
       const heard = { ...state, heard: alternatives[0], silences: 0 };
       if (['language', 'consent', 'choose_form'].includes(state.phase)) return answerOpening(heard, alternatives);
+      if (state.phase === 'field') return answerField(heard, alternatives, action.via || 'voice');
       return state;
     }
+
+    case 'RECOG_ERROR':
+      return state.phase === 'idle' ? state : recognitionError(state, action.error);
+
+    case 'LISTEN':
+      // The mic button: try the mic again (even after it was blocked), without repeating the question.
+      return state.phase === 'idle' ? state : withTurn({ ...state, micOff: false, silences: 0 }, null);
+
+    case 'OPEN_TYPED':
+      // Typing: close the mic so it doesn't time out and talk over the person typing.
+      return state.phase === 'idle' ? state : withTurn({ ...state, typedOpen: true }, null, { listen: false });
 
     case 'SET_LANG':
       return state.phase === 'language' ? enterConsent({ ...state, lang: action.lang === 'en' ? 'en' : 'hi' }) : state;
 
     case 'YES':
       if (state.phase === 'consent') return enterChooseForm(state);
+      if (state.phase === 'field' && state.step === 'confirm') return acceptPending(state);
       return state;
 
     case 'NO':
       if (state.phase === 'consent') return decline(state);
+      if (state.phase === 'field' && state.step === 'confirm') return rejectPending(state);
       return state;
 
     case 'CHOOSE_FORM':
