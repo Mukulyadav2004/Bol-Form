@@ -53,8 +53,12 @@ const TAGS = new Set(['ना', 'न']);
 const doubleNegative = (tokens) =>
   tokens.some((t, i) => (t === 'गलत' && ['नहीं', 'ना', 'न'].includes(tokens[i + 1])) || (t === 'not' && tokens[i + 1] === 'गलत'));
 
-/** 'yes' | 'no' | null (not a yes/no answer, or contradictory: ask again). */
-export function classifyYesNo(text) {
+/**
+ * 'yes' | 'no' | 'unclear' | null.
+ *   unclear  yes/no words that contradict each other ("हाँ नहीं", "गलत नहीं"): ask again
+ *   null     no yes/no words at all: not a yes/no answer (in a read-back it may be the corrected value)
+ */
+export function yesNoIntent(text) {
   let tokens = answerTokens(text);
   if (!tokens.length) return null;
 
@@ -63,12 +67,18 @@ export function classifyYesNo(text) {
     tokens = tokens.slice(0, -1);
   }
 
-  if (doubleNegative(tokens)) return null;
+  if (doubleNegative(tokens)) return 'unclear';
   const negated = tokens.some(isNegation);
-  if (negated && tokens.some((t) => CLEAR_YES.has(t)) && !tokens.includes('गलत')) return null;
+  if (negated && tokens.some((t) => CLEAR_YES.has(t)) && !tokens.includes('गलत')) return 'unclear';
   if (negated) return 'no';
   if (tokens.some((t) => YES_WORDS.has(t))) return 'yes';
   return null;
+}
+
+/** 'yes' | 'no' | null (not a yes/no answer, or contradictory: ask again). */
+export function classifyYesNo(text) {
+  const intent = yesNoIntent(text);
+  return intent === 'unclear' ? null : intent;
 }
 
 // ---------------------------------------------------------------------------------------------------------

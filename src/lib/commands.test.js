@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { answerTokens, classifyYesNo, matchChoice, matchCommand } from './commands.js';
+import { answerTokens, classifyYesNo, yesNoIntent, matchChoice, matchCommand } from './commands.js';
 import { LANGUAGES } from '../engine/flow.js';
 import { FORMS } from '../forms/index.js';
 
@@ -38,6 +38,17 @@ describe('classifyYesNo', () => {
     ['ok नहीं', 'no'], ['yes no', null], ['हाँ मत करो', null],
   ];
   for (const [text, answer] of byIntent) it(`${JSON.stringify(text)} -> ${answer}`, () => expect(classifyYesNo(text)).toBe(answer));
+});
+
+describe('yesNoIntent', () => {
+  it('tells a contradiction apart from an answer with no yes/no words', () => {
+    expect(yesNoIntent('हाँ नहीं')).toBe('unclear');
+    expect(yesNoIntent('गलत नहीं')).toBe('unclear');
+    expect(yesNoIntent('yes no')).toBe('unclear');
+    expect(yesNoIntent('रमेश कुमार शर्मा')).toBeNull();
+    expect(yesNoIntent('आगे बढ़े और हाँ')).toBe('yes');
+    expect(yesNoIntent('नहीं मत बढ़ो')).toBe('no');
+  });
 });
 
 describe('answerTokens', () => {

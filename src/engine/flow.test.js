@@ -232,6 +232,22 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(state).toMatchObject({ step: 'confirm', attempts: 0 });
     expect(state.turn.say.hi).toBe('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं। आपने कहा: पाँच हज़ार रुपये। सही है? हाँ या नहीं बोलिए।');
   });
+
+  it('never takes a contradictory "हाँ नहीं" as the corrected name (found driving the app on :8080)', () => {
+    const confirming = play(...atName, 'रमेश कुमार शर्मा');
+    const state = play(...atName, 'रमेश कुमार शर्मा', 'हाँ नहीं');
+    expect(state).toMatchObject({ step: 'confirm', pending: confirming.pending, attempts: 0 });
+    expect(state.turn.say.hi).toBe('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं। आपने कहा: रमेश कुमार शर्मा। सही है? हाँ या नहीं बोलिए।');
+    expect(play(...atName, 'रमेश कुमार शर्मा', 'हाँ नहीं', 'हां जी').values.name.value).toBe('RAMESH KUMAR SHARMA');
+    // A later alternative doesn't overrule the contradiction in the first one.
+    const twoAlternatives = { type: 'ANSWER', alternatives: ['हाँ नहीं', 'हाँ'], via: 'voice' };
+    expect(play(...atName, 'रमेश कुमार शर्मा', twoAlternatives)).toMatchObject({ step: 'confirm', notice: P.unclear, values: {} });
+  });
+
+  it('still takes a corrected value said without "नहीं" in the read-back', () => {
+    const state = play(...atName, 'रमेश कुमार', 'रमेश कुमार शर्मा');
+    expect(state).toMatchObject({ step: 'confirm', pending: { value: 'RAMESH KUMAR SHARMA' } });
+  });
 });
 
 describe('silence and recognition errors', () => {

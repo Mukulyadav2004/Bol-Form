@@ -9,7 +9,7 @@
 // Phases: idle → language → consent → choose_form → field (ask ⇄ confirm)* → review → printed → idle
 
 import { pickValid, explainError } from '../lib/validators.js';
-import { classifyYesNo, matchCommand, matchChoice } from '../lib/commands.js';
+import { yesNoIntent, matchCommand, matchChoice } from '../lib/commands.js';
 import { wordKeys } from '../lib/text.js';
 import { askableFields, getForm } from '../forms/index.js';
 
@@ -153,11 +153,14 @@ const questionOf = (field) => say(field.question_hi, field.question_en);
 const listensFor = (field) => field.type !== 'keypad'; // the account number is typed on the keypad, never spoken (T15)
 const firstAlt = (alternatives) => String(alternatives?.[0] ?? '').trim();
 
-/** The first alternative that reads as yes or no (Chrome's order; never confidence). */
+/**
+ * 'yes' | 'no' | 'unclear' | null, from the first alternative (Chrome's order; never confidence) that has any
+ * yes/no words. A contradiction there ("हाँ नहीं") is 'unclear': it is not overruled by a later alternative.
+ */
 export function yesNoOf(alternatives) {
   for (const alt of alternatives || []) {
-    const answer = classifyYesNo(alt);
-    if (answer) return answer;
+    const intent = yesNoIntent(alt);
+    if (intent) return intent;
   }
   return null;
 }
@@ -259,7 +262,9 @@ function answerField(state, alternatives, via) {
     const answer = yesNoOf(alternatives);
     if (answer === 'yes') return acceptPending(state);
     if (answer === 'no') return rejectPending(state);
-    // Not a yes or no: maybe the corrected value straight away ("नहीं" left out). Otherwise ask for yes/no.
+    // "हाँ नहीं": ask again. Never take a contradictory yes/no as the new value (it would pass as a name).
+    if (answer === 'unclear') return reask(state, P.unclear);
+    // No yes/no words at all: maybe the corrected value straight away ("नहीं" left out). Otherwise ask again.
     const result = pickValid(field, alternatives, validateOptions(state));
     return result.ok ? toConfirm(state, result, via) : reask(state, P.unclear);
   }
@@ -333,6 +338,7 @@ function answerReview(state, alternatives) {
   if (command) return reviewCommand(state, command);
   const answer = yesNoOf(alternatives);
   if (answer === 'no') return reask(state, P.reviewWhat);
+  if (answer === 'unclear') return reask(state, P.unclear);
   if (answer === 'yes' || saysPrint(alternatives)) return printForm(state);
   // Just the field's name ("मोबाइल नंबर") also means change it.
   const named = alternatives.map((alt) => matchCommand(`${alt} बदलो`, { fields })?.fieldId).find(Boolean);
