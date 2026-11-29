@@ -9,6 +9,33 @@
 //   choice  every option in capitals with a tick box, the chosen one marked X (gender, relation, period)
 
 import { printText } from '../forms/index.js';
+import { toBlockCapitals } from '../lib/translit.js';
+import { numberWordsToDigits } from '../lib/numbers.js';
+
+// Hard rule (CLAUDE.md 4, PROJECT_CONTEXT T10): no printed value may ever contain Devanagari.
+const DEVANAGARI = /[\u0900-\u097F\uA8E0-\uA8FF]/;
+const DEVANAGARI_ALL = /[\u0900-\u097F\uA8E0-\uA8FF]/g;
+
+/**
+ * Every printed value passes through here: spoken numbers -> digits, Devanagari -> English capitals, upper case.
+ * Values are already capitals when confirmed; this is the last line of defence, and anything it can't
+ * transliterate is dropped rather than printed.
+ */
+export function printable(text) {
+  let out = String(text ?? '');
+  if (DEVANAGARI.test(out)) out = toBlockCapitals(numberWordsToDigits(out));
+  return out.toUpperCase().replace(DEVANAGARI_ALL, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Throws if any printed cell still holds Devanagari (used by the tests over every form and demo). */
+export function assertPrintable(rows) {
+  for (const cell of rows.flat()) {
+    const texts = [cell.text, ...(cell.boxes || []), ...(cell.groups || []).flat(), ...(cell.options || []).map((o) => o.label)];
+    const bad = texts.find((t) => DEVANAGARI.test(String(t)));
+    if (bad !== undefined) throw new Error(`Devanagari on the printed form in ${cell.id}: "${bad}"`);
+  }
+  return rows;
+}
 
 /** n boxes, one character each ('' for an empty box). Spaces stay empty boxes, as people leave them. */
 export function toBoxes(text, n) {
@@ -25,7 +52,7 @@ export function toDateBoxes(text) {
 
 /** The options of a choice or period field, each { label, ticked }, for tick boxes. */
 export function choiceOptions(field, value) {
-  if (field.type === 'choice') return field.choices.map((c) => ({ label: c.label_en.toUpperCase(), ticked: value === c.id }));
+  if (field.type === 'choice') return field.choices.map((c) => ({ label: printable(c.label_en), ticked: value === c.id }));
   if (field.type === 'months') return field.allowed.map((m) => ({ label: String(m), ticked: value === m })); // label says "(months)"
   throw new Error(`choice style needs a choice or months field, not "${field.type}" (${field.id})`);
 }
@@ -36,7 +63,7 @@ export function printRows(form, values, startedAt) {
   return form.print.rows.map((row) =>
     row.map((cell) => {
       const field = fields[cell.field];
-      const text = printText(field, values, startedAt);
+      const text = printable(printText(field, values, startedAt));
       let style = cell.style || 'boxes';
       if (style === 'boxes' && text.length > cell.boxes) style = 'line'; // never cut a name off
       const out = { id: field.id, label_en: field.label_en, label_hi: field.label_hi, style, text, align: cell.align || 'start' };

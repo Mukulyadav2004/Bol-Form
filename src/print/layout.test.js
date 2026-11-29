@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toBoxes, toDateBoxes, printRows, choiceOptions } from './layout.js';
+import { toBoxes, toDateBoxes, printRows, choiceOptions, printable, assertPrintable } from './layout.js';
 import { FORMS, getForm } from '../forms/index.js';
 
 const STARTED = new Date(2026, 10, 29, 10, 0).getTime();
@@ -96,5 +96,23 @@ describe('FD form print layout', () => {
   it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {
     expect(choiceOptions(fd.fields.find((f) => f.id === 'gender'), null).every((o) => !o.ticked)).toBe(true);
     expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), 'x')).toThrow(/choice or months/);
+  });
+});
+
+describe('no Devanagari on the printed form, ever', () => {
+  it('printable(): spoken numbers -> digits, Devanagari -> capitals, nothing else left', () => {
+    expect(printable('मकान नंबर चार सौ चौदह, गाँव बलेवा')).toBe('MAKAN NUMBER 414, GAON BALEVA');
+    expect(printable('RAMESH KUMAR')).toBe('RAMESH KUMAR');
+    expect(printable('कॅम ॐ ꣲ')).not.toMatch(/[\u0900-\u097F\uA8E0-\uA8FF]/);
+  });
+
+  it('even a value that reached the form in Devanagari is printed in capitals', () => {
+    const leaked = { ...values, name: { value: 'रमेश कुमार', display: 'रमेश कुमार' } };
+    const rows = assertPrintable(printRows(withdrawal, leaked, STARTED));
+    expect(rows.flat().find((c) => c.id === 'name').boxes.join('')).toBe('RAMESHKUMAR');
+  });
+
+  it('assertPrintable() fails loudly if Devanagari ever gets through', () => {
+    expect(() => assertPrintable([[{ id: 'x', text: 'गली' }]])).toThrow(/Devanagari on the printed form in x/);
   });
 });
