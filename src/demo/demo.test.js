@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DEMOS, getDemo, stepOf } from './scripts.js';
 import { withDemo, DEMO_LEAD_MS, DEMO_TYPE_MS, DEMO_AFTER_MS } from './demoSpeech.js';
 import { initialState, reduce, currentField } from '../engine/flow.js';
-import { FORMS } from '../forms/index.js';
+import { FORMS, getForm } from '../forms/index.js';
+import { printRows, assertPrintable } from '../print/layout.js';
 
 const NOW = new Date(2026, 10, 29, 10, 0).getTime();
 
@@ -35,6 +36,9 @@ describe('demo scripts drive the real engine', () => {
       expect(states.some((s) => s.turn?.print)).toBe(true);
       expect(states.at(-1).phase).toBe('idle');
       expect(states.at(-1).values).toEqual({});
+      // The printed form has no Devanagari anywhere.
+      const review = states.find((s) => s.phase === 'review');
+      expect(() => assertPrintable(printRows(getForm(FORMS, review.formId), review.values, NOW))).not.toThrow();
     });
   }
 
@@ -54,11 +58,15 @@ describe('demo scripts drive the real engine', () => {
 it('fd: a below-minimum amount is rejected, and the whole form is filled in capitals', () => {
   const states = playDemo(getDemo('fd'));
   expect(states.some((s) => s.fieldId === 'amount' && s.notice?.hi === 'कम से कम एक हज़ार रुपये होने चाहिए।')).toBe(true);
+  // The rambling address: read back as two parts, the gali skipped, and printed as one line.
+  expect(states.some((s) => s.turn?.say?.hi === 'आपने कहा: मकान नंबर 414, गाँव बलेवा। सही है?')).toBe(true);
+  const printed = printRows(getForm(FORMS, 'fd'), states.find((s) => s.phase === 'review').values, NOW).flat();
+  expect(printed.find((c) => c.id === 'address_line').text).toBe('HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR');
   const review = states.find((s) => s.phase === 'review');
   const values = Object.fromEntries(Object.entries(review.values).map(([id, v]) => [id, v.display]));
   expect(values).toEqual({
     name: 'SUNITA DEVI SHARMA', dob: '15/03/1958', gender: 'FEMALE', mobile: '98765 43210',
-    house: '12', gali: 'GALI NO 3', village: 'SHIVAJI NAGAR', district: 'LUCKNOW', pin: '226001',
+    house: '414', gali: '', village: 'BALEVA', district: 'SITAPUR', pin: '261001',
     account: '1234 5678 9012', amount: '₹50,000', period: '24 MONTHS', nominee: 'SITA DEVI', relation: 'DAUGHTER',
   });
 });

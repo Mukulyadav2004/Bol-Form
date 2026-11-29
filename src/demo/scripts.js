@@ -49,7 +49,8 @@ export const DEMOS = [
     id: 'fd',
     label_hi: 'एफ़डी का डेमो',
     label_en: 'FD form demo',
-    // The longer form: dates, choices, address, PIN code, a minimum amount, the period and the nominee.
+    // The longer form: dates, choices, a rambling address split into parts, PIN code, a minimum amount, the
+    // period and the nominee.
     steps: [
       'हिंदी',
       'हाँ जी',
@@ -62,11 +63,18 @@ export const DEMOS = [
       'जी हाँ',
       '98765 43210',
       'हाँ',
-      'मकान नंबर 12, गली नंबर 3, शिवाजी नगर', // Chrome's hi-IN writes numbers in an address as digits
+      {
+        // Said word for word in a real elderly-style test (29 Nov).
+        say: 'गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है',
+        note: note(
+          'एक लंबे जवाब में मकान नंबर, गाँव और "गली नहीं"। ऐप हर हिस्सा अलग भरता है, बाकी शब्द छोड़ देता है।',
+          'One long answer with the house number, the village and "no gali": each part is filled, the rest dropped.',
+        ),
+      },
       'ठीक है',
-      'लखनऊ',
+      'सीतापुर',
       'हाँ',
-      'दो दो छह शून्य शून्य एक',
+      'दो छह एक शून्य शून्य एक',
       'हाँ',
       { keypad: '123456789012' },
       'हाँ',
