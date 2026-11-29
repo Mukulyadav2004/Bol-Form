@@ -65,6 +65,10 @@ export const P = {
   staff: say('कृपया स्टाफ़ की मदद लें, या नीचे लिखकर भरें।', 'Please ask the staff for help, or type it below.'),
   typeOrTap: say('कृपया बटन दबाइए, या नीचे लिखिए।', 'Please press a button, or type below.'),
   filled: say('फ़ॉर्म भर गया।', 'The form is filled.'),
+  firstField: say('यह पहला सवाल है।', 'This is the first question.'),
+  required: say('यह भरना ज़रूरी है।', 'This one has to be filled.'),
+  skipped: say('ठीक है, छोड़ दिया।', 'OK, skipped.'),
+  paused: say('ठीक है, रुक गया हूँ। जारी रखने के लिए बटन दबाइए।', 'OK, I have paused. Press the button to continue.'),
 };
 
 // ---------------------------------------------------------------------------------------------------------
@@ -85,6 +89,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     silences: 0, // no-speech results in a row
     typedOpen: false, // the typed answer box is open
     micOff: false, // recognition can't work here (blocked, unsupported, network): keep talking, stop listening
+    paused: false, // "रुको": nothing is said or heard until the continue button
     heard: null, // the last thing heard or typed, for the screen
     prompt: null, // the last thing said, for the screen (stays when a turn says nothing)
     seq, // turn counter, kept across resets so every turn id is new
@@ -207,6 +212,10 @@ const validateOptions = (state) => ({ today: new Date(state.startedAt) });
 
 function answerField(state, alternatives, via) {
   const field = currentField(state);
+  const command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state)) });
+  if (command) return fieldCommand(state, command);
+  // "नहीं है" / "no" to an optional question means skip it.
+  if (state.step === 'ask' && !field.required && yesNoOf(alternatives) === 'no') return fieldCommand(state, { type: 'skip' });
   if (state.step === 'confirm') {
     const answer = yesNoOf(alternatives);
     if (answer === 'yes') return acceptPending(state);
@@ -258,6 +267,40 @@ function enterReview(state, prefix = null) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Global commands (PROJECT_CONTEXT §6.6): spoken, or from the big buttons. Only whole answers count as
+// commands (commands.js), so "दोबारा पाँच हज़ार" is still an amount.
+
+function fieldCommand(state, command) {
+  const field = currentField(state);
+  const fields = askableFields(currentForm(state));
+  switch (command.type) {
+    case 'repeat':
+      return reask(state);
+    case 'help':
+      return reask(state, say(field.help_hi, field.help_en));
+    case 'back': {
+      const index = fields.findIndex((f) => f.id === field.id);
+      return index > 0 ? enterField(state, fields[index - 1].id) : reask(state, P.firstField);
+    }
+    case 'skip': {
+      if (field.required) return reask(state, P.required);
+      const skipped = { value: null, display: '', speech: null, text: '', via: 'skip' };
+      return goNext({ ...state, values: { ...state.values, [field.id]: skipped }, pending: null }, P.skipped);
+    }
+    case 'change':
+      return command.fieldId ? enterField(state, command.fieldId) : reask(state, P.notUnderstood);
+    case 'pause':
+      return pause(state);
+    default:
+      return reask(state);
+  }
+}
+
+function pause(state) {
+  return withTurn({ ...state, paused: true }, P.paused, { listen: false });
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // Recognition errors (PROJECT_CONTEXT §6 "When things go wrong")
 
 function recognitionError(state, error) {
@@ -276,7 +319,10 @@ function recognitionError(state, error) {
 // ---------------------------------------------------------------------------------------------------------
 // The reducer
 
+const WHILE_PAUSED = new Set(['START', 'RESUME']);
+
 export function reduce(state, action) {
+  if (state.paused && !WHILE_PAUSED.has(action.type)) return state;
   switch (action.type) {
     case 'START':
       return enterLanguage({
@@ -290,6 +336,7 @@ export function reduce(state, action) {
       const alternatives = (action.alternatives || []).map((a) => String(a ?? '').trim()).filter(Boolean);
       if (!alternatives.length) return state;
       const heard = { ...state, heard: alternatives[0], silences: 0 };
+      if (matchCommand(alternatives[0])?.type === 'pause' && state.phase !== 'idle') return pause(heard);
       if (['language', 'consent', 'choose_form'].includes(state.phase)) return answerOpening(heard, alternatives);
       if (state.phase === 'field') return answerField(heard, alternatives, action.via || 'voice');
       return state;
@@ -318,6 +365,20 @@ export function reduce(state, action) {
       if (state.phase === 'consent') return decline(state);
       if (state.phase === 'field' && state.step === 'confirm') return rejectPending(state);
       return state;
+
+    case 'COMMAND':
+      // The big buttons: वापस, दोबारा, मदद, छोड़ें, रुकें.
+      if (action.command?.type === 'pause' && state.phase !== 'idle') return pause(state);
+      if (state.phase === 'field') return fieldCommand(state, action.command);
+      if (state.phase !== 'idle') return reask(state);
+      return state;
+
+    case 'EDIT':
+      // Tapping a field on the form preview.
+      return ['field', 'review'].includes(state.phase) && action.fieldId ? enterField(state, action.fieldId) : state;
+
+    case 'RESUME':
+      return state.paused ? reask({ ...state, paused: false, silences: 0 }) : state;
 
     case 'CHOOSE_FORM':
       return state.phase === 'choose_form' ? chooseForm(state, action.formId) : state;

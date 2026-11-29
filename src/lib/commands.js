@@ -50,11 +50,12 @@ export function classifyYesNo(text) {
 // Global commands. A command only counts when the whole answer is the command (allowing polite words and
 // verbs such as बोलिए/जाओ/please), so "दोबारा पाँच हज़ार" is an amount, not "repeat".
 
-const COMMAND_FILLERS = set('बोलो बोलिए बोलिये कहो कहिए करो करिए करें करना जाओ जाइए चलो चलिए please कृपया जी है ना sir madam भाई प्लीज़');
+const COMMAND_FILLERS = set('बोलो बोलिए बोलिये कहो कहिए करो करिए करें करना जाओ जाइए चलो चलिए please कृपया जी है ना sir madam भाई प्लीज़ आप आपने');
 
 const COMMANDS = [
   ['back', ['वापस', 'पीछे', 'पिछला', 'पिछला सवाल', 'back', 'go back', 'previous', 'बैक']],
-  ['repeat', ['दोबारा', 'दुबारा', 'फिर से', 'एक बार और', 'repeat', 'again', 'once more', 'रिपीट', 'क्या', 'what', 'sorry', 'सॉरी']],
+  ['repeat', ['दोबारा', 'दुबारा', 'फिर से', 'एक बार और', 'repeat', 'again', 'once more', 'रिपीट', 'क्या', 'what', 'sorry', 'सॉरी',
+    'क्या बोला', 'क्या बोले', 'क्या कहा', 'what did you say']],
   ['skip', ['छोड़ो', 'छोड़ दो', 'छोड़िए', 'छोड़ दीजिए', 'स्किप', 'skip']],
   ['help', ['मदद', 'सहायता', 'help', 'हेल्प', 'समझ नहीं आया', 'समझ नहीं आ रहा', 'समझ में नहीं आया']],
   ['pause', ['रुको', 'रुकिए', 'रुक जाओ', 'ठहरो', 'ठहरिए', 'stop', 'wait', 'pause', 'स्टॉप', 'वेट', 'एक मिनट', 'one minute']],

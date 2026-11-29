@@ -39,6 +39,7 @@ describe('matchCommand', () => {
     ['पीछे जाओ', 'back'], ['go back', 'back'], ['फिर से बोलिए', 'repeat'], ['please repeat', 'repeat'], ['क्या', 'repeat'],
     ['छोड़ दो', 'skip'], ['छोड़ दीजिए', 'skip'], ['समझ नहीं आया', 'help'], ['help', 'help'], ['रुक जाओ', 'pause'],
     ['stop', 'pause'], ['एक मिनट', 'pause'], ['स्टॉप', 'pause'],
+    ['क्या बोला', 'repeat'], ['क्या कहा आपने', 'repeat'], ['what did you say', 'repeat'],
   ];
   for (const [text, type] of cases) it(`${text} -> ${type}`, () => expect(matchCommand(text)).toEqual({ type }));
 

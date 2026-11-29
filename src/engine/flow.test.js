@@ -258,3 +258,94 @@ describe('silence and recognition errors', () => {
     expect(state.turn).toMatchObject({ say: null, listen: false });
   });
 });
+
+describe('global commands', () => {
+  const atAmount = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ'];
+  const atMobile = [...atAmount, 'पाँच हज़ार', 'हाँ'];
+  const command = (type, extra = {}) => ({ type: 'COMMAND', command: { type, ...extra } });
+
+  it('repeats the question on "दोबारा" or "क्या", and the read-back in the confirm step', () => {
+    expect(play(...atAmount, 'दोबारा').turn.say.hi).toBe('कितने रुपये निकालने हैं?');
+    expect(play(...atAmount, 'क्या बोला').turn.say.hi).toBe('कितने रुपये निकालने हैं?');
+    expect(play(...atAmount, 'पाँच हज़ार', 'फिर से बोलिए').turn.say.hi).toBe('आपने कहा: पाँच हज़ार रुपये। सही है?');
+  });
+
+  it('does not treat an answer that starts with a command word as a command', () => {
+    expect(play(...atAmount, 'दोबारा पाँच हज़ार').pending.value).toBe(5000);
+  });
+
+  it('explains the field with an example on "मदद"', () => {
+    const state = play(...atAmount, 'मदद');
+    expect(state.turn.say.hi).toBe('रकम बोलिए, जैसे पाँच हज़ार, या डेढ़ लाख। कितने रुपये निकालने हैं?');
+    expect(state.attempts).toBe(0);
+  });
+
+  it('goes back to the previous field and keeps its value until it is confirmed again', () => {
+    const state = play(...atAmount, 'वापस');
+    expect(state).toMatchObject({ fieldId: 'account', step: 'ask' });
+    expect(state.values.account.value).toBe('123456789012');
+    const after = play(...atAmount, 'वापस', keypad('999988887777'), 'हाँ');
+    expect(after.values.account.value).toBe('999988887777');
+    expect(after.fieldId).toBe('amount');
+  });
+
+  it('stays on the first question on "back"', () => {
+    const state = play(...atName, 'पीछे');
+    expect(state.fieldId).toBe('name');
+    expect(state.turn.say.hi).toBe('यह पहला सवाल है। खाताधारक का पूरा नाम बताइए।');
+  });
+
+  it('skips an optional field but not a required one', () => {
+    const skipped = play(...atMobile, 'छोड़ो');
+    expect(skipped.phase).toBe('review');
+    expect(skipped.values.mobile).toMatchObject({ value: null, via: 'skip' });
+    expect(skipped.turn.say.hi).toBe('ठीक है, छोड़ दिया। फ़ॉर्म भर गया।');
+    const required = play(...atAmount, 'skip');
+    expect(required.fieldId).toBe('amount');
+    expect(required.turn.say.hi).toBe('यह भरना ज़रूरी है। कितने रुपये निकालने हैं?');
+  });
+
+  it('skips an optional field on "नहीं है"', () => {
+    expect(play(...atMobile, 'मोबाइल नहीं है').values.mobile.value).toBeNull();
+    expect(play(...atAmount, 'नहीं').fieldId).toBe('amount'); // required: no skip
+  });
+
+  it('jumps to a field on "<field> बदलो", then carries on where it left off', () => {
+    const jumped = play(...atMobile, 'नाम बदलो');
+    expect(jumped).toMatchObject({ fieldId: 'name', step: 'ask' });
+    const back = play(...atMobile, 'नाम बदलो', 'रमेश कुमार शर्मा', 'हाँ');
+    expect(back.values.name.value).toBe('RAMESH KUMAR SHARMA');
+    expect(back.fieldId).toBe('mobile');
+  });
+
+  it('asks again when the field to change is unclear', () => {
+    const state = play(...atAmount, 'बदलो');
+    expect(state.fieldId).toBe('amount');
+    expect(state.turn.say.hi).toBe('माफ़ कीजिए, समझ नहीं आया। कितने रुपये निकालने हैं?');
+  });
+
+  it('pauses on "रुको" and ignores everything until resumed', () => {
+    const paused = play(...atAmount, 'रुको');
+    expect(paused).toMatchObject({ paused: true, fieldId: 'amount' });
+    expect(paused.turn).toMatchObject({ say: P.paused, listen: false });
+    expect(play(...atAmount, 'रुको', 'पाँच हज़ार', { type: 'YES' })).toMatchObject({ paused: true, pending: null });
+    const resumed = play(...atAmount, 'रुको', { type: 'RESUME' });
+    expect(resumed).toMatchObject({ paused: false, fieldId: 'amount' });
+    expect(resumed.turn).toMatchObject({ say: { hi: 'कितने रुपये निकालने हैं?' }, listen: true });
+  });
+
+  it('pauses in the opening questions too', () => {
+    expect(play(START, 'रुकिए').paused).toBe(true);
+  });
+
+  it('runs the same commands from the big buttons', () => {
+    expect(play(...atAmount, command('back')).fieldId).toBe('account');
+    expect(play(...atMobile, command('skip')).phase).toBe('review');
+    expect(play(...atAmount, command('help')).turn.say.hi).toMatch(/^रकम बोलिए/);
+    expect(play(...atAmount, command('pause')).paused).toBe(true);
+  });
+
+  it('opens a field when it is tapped on the form preview', () => {
+    expect(play(...atMobile, { type: 'EDIT', fieldId: 'amount' })).toMatchObject({ fieldId: 'amount', step: 'ask' });
+  });
+});
