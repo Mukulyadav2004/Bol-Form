@@ -116,6 +116,39 @@ body {
   color: var(--brand);
 }
 
+.btn--primary {
+  min-width: 14rem;
+  font-size: 30px;
+}
+
+.btn--yes,
+.btn--no {
+  flex: 1 1 14rem;
+  min-height: 110px;
+  font-size: 34px;
+}
+
+.btn--yes {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.btn--no {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.btn--mic {
+  border-color: #b00000;
+  background: #fff0f0;
+  color: #b00000;
+}
+
+.btn__icon {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
 .btn--huge {
   min-height: 160px;
   min-width: min(92vw, 560px);
@@ -141,7 +174,8 @@ body {
   text-align: left;
 }
 
-.btn__text [lang='en'] {
+/* The second line of a bilingual button is the other language, smaller. */
+.btn__text > :nth-child(2) {
   font-size: 0.7em;
   font-weight: 400;
 }
@@ -410,4 +444,67 @@ body {
   .status--listening .status__icon {
     animation: none;
   }
+}
+
+/* ---------- answer buttons and typed fallback ---------- */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+.actions__main,
+.actions__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.actions__more .btn {
+  font-size: 22px;
+  padding: 0.4rem 1rem;
+}
+
+.typed-toggle {
+  align-self: center;
+  margin-top: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-size: 22px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.typed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  text-align: left;
+}
+
+.typed__label {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.typed__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.typed__input {
+  flex: 1 1 16rem;
+  min-height: var(--tap);
+  padding: 0.4rem 0.9rem;
+  border: 3px solid var(--brand);
+  border-radius: 14px;
+  font: inherit;
+  font-size: 32px;
 }

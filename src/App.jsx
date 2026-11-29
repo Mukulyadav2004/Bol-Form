@@ -5,8 +5,10 @@ import FieldScreen from './components/FieldScreen.jsx';
 import FormPreview from './components/FormPreview.jsx';
 import Say from './components/Say.jsx';
 import StatusLine from './components/StatusLine.jsx';
+import AnswerButtons from './components/AnswerButtons.jsx';
+import TypedAnswer from './components/TypedAnswer.jsx';
 import { FORMS } from './forms/index.js';
-import { initialState, reduce, currentForm } from './engine/flow.js';
+import { initialState, reduce, currentForm, currentField } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 
@@ -22,6 +24,15 @@ export default function App() {
 
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
   const form = currentForm(state);
+  const field = currentField(state);
+  const controls = (
+    <>
+      <AnswerButtons state={state} status={status} dispatch={dispatch} />
+      {field?.type !== 'keypad' && (
+        <TypedAnswer open={state.typedOpen} lang={state.lang} fieldType={field?.type} dispatch={dispatch} />
+      )}
+    </>
+  );
 
   let screen;
   switch (state.phase) {
@@ -31,10 +42,18 @@ export default function App() {
     case 'language':
     case 'consent':
     case 'choose_form':
-      screen = <PromptScreen state={state} status={status} />;
+      screen = (
+        <PromptScreen state={state} status={status}>
+          {controls}
+        </PromptScreen>
+      );
       break;
     case 'field':
-      screen = <FieldScreen state={state} status={status} dispatch={dispatch} />;
+      screen = (
+        <FieldScreen state={state} status={status} dispatch={dispatch}>
+          {controls}
+        </FieldScreen>
+      );
       break;
     case 'review':
       screen = (
@@ -60,12 +79,30 @@ export default function App() {
         </span>
       </header>
 
-      <main className={`app__main app__main--${state.phase}`}>{screen}</main>
+      <main className={`app__main app__main--${state.phase}`}>{state.paused ? <Paused state={state} dispatch={dispatch} /> : screen}</main>
 
       <footer className="footer">
         <span lang="en">Mock data only. Nothing you say is stored.</span>
         <a href="/lab.html">Speech lab</a>
       </footer>
     </div>
+  );
+}
+
+/** "रुको": one big button to carry on, nothing else on screen. */
+function Paused({ state, dispatch }) {
+  return (
+    <section className="panel prompt-screen">
+      <Say text={state.prompt} lang={state.lang} className="prompt-screen__text" />
+      <button type="button" className="btn btn--huge" onClick={() => dispatch({ type: 'RESUME' })} autoFocus>
+        <span className="btn__mic" aria-hidden="true">
+          ▶
+        </span>
+        <span className="btn__text">
+          <span lang="hi">जारी रखें</span>
+          <span lang="en">Continue</span>
+        </span>
+      </button>
+    </section>
   );
 }
