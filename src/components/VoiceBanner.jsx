@@ -36,7 +36,7 @@ export function HindiVoiceBanner({ speech, lang }) {
   );
 }
 
-const voiceName = (voice) => (voice ? `${voice.name} (${voice.lang})` : 'none');
+const voiceName = (voice) => (voice ? `${voice.name} (${voice.lang}, ${voice.local ? 'local' : 'network'})` : 'none');
 
 /** ?debug=1 only (render it when VOICE_DEBUG): which voice each language gets, and the last sentence. */
 export function VoiceDebug({ speech }) {

@@ -27,13 +27,14 @@ afterEach(() => vi.useRealTimers());
 
 // A Mac without the Lekha voice: Chrome lists the system voices first, its Google voices a moment later.
 const MAC_SYSTEM = [
-  { name: 'Samantha', lang: 'en-US' },
-  { name: 'Rishi', lang: 'en-IN' },
+  { name: 'Samantha', lang: 'en-US', localService: true },
+  { name: 'Rishi', lang: 'en-IN', localService: true },
 ];
 const GOOGLE = [
-  { name: 'Google US English', lang: 'en-US' },
-  { name: 'Google हिन्दी', lang: 'hi-IN' },
+  { name: 'Google US English', lang: 'en-US', localService: false },
+  { name: 'Google हिन्दी', lang: 'hi-IN', localService: false },
 ];
+const LEKHA = { name: 'Lekha', lang: 'hi-IN', localService: true };
 
 describe('voices (T7)', () => {
   it('textLang: any Devanagari is Hindi, everything else English', () => {
@@ -43,13 +44,15 @@ describe('voices (T7)', () => {
     expect(textLang('')).toBe('en-IN');
   });
 
-  it('Hindi voice: Google हिन्दी, then Lekha, then any hi-*', () => {
-    const lekha = { name: 'Lekha', lang: 'hi-IN' };
-    const other = { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN' };
-    expect(pickHindiVoice([other, lekha, ...MAC_SYSTEM, ...GOOGLE]).name).toBe('Google हिन्दी');
-    expect(pickHindiVoice([other, lekha, ...MAC_SYSTEM]).name).toBe('Lekha');
-    expect(pickHindiVoice([...MAC_SYSTEM, other]).name).toBe(other.name);
-    expect(pickHindiVoice([{ name: 'Hilda', lang: 'hil-PH' }, ...MAC_SYSTEM])).toBeNull();
+  it('Hindi voice: an installed (local) one first, Lekha first among them, then Google हिन्दी, then any hi-*', () => {
+    const swara = { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN', localService: false };
+    const kalpana = { name: 'Microsoft Kalpana - Hindi (India)', lang: 'hi-IN', localService: true };
+    expect(pickHindiVoice([...MAC_SYSTEM, ...GOOGLE, LEKHA]).name).toBe('Lekha'); // even when listed last
+    expect(pickHindiVoice([kalpana, LEKHA]).name).toBe('Lekha');
+    expect(pickHindiVoice([swara, ...GOOGLE, kalpana]).name).toBe(kalpana.name); // Edge on Windows
+    expect(pickHindiVoice([swara, ...MAC_SYSTEM, ...GOOGLE]).name).toBe('Google हिन्दी'); // no local one
+    expect(pickHindiVoice([...MAC_SYSTEM, swara]).name).toBe(swara.name);
+    expect(pickHindiVoice([{ name: 'Hilda', lang: 'hil-PH', localService: true }, ...MAC_SYSTEM])).toBeNull();
     expect(pickHindiVoice([])).toBeNull();
   });
 
@@ -161,6 +164,14 @@ describe('speak', () => {
     await expect(done).resolves.toBe('end');
   });
 
+  it('speaks Hindi with the installed Lekha rather than the network Google हिन्दी', async () => {
+    const { synth, speech } = setup({ voices: [...MAC_SYSTEM, LEKHA, ...GOOGLE] });
+    speech.speak('आपका नाम क्या है?');
+    await flush();
+    expect(synth.spoken[0]).toMatchObject({ lang: 'hi-IN', voice: { name: 'Lekha' } });
+    expect(speech.voiceReport().hindi).toEqual({ name: 'Lekha', lang: 'hi-IN', local: true });
+  });
+
   it('uses voices that arrive after the first wait is over', async () => {
     const synth = new FakeSynth(MAC_SYSTEM);
     const { speech } = setup({ synth });
@@ -196,16 +207,16 @@ describe('speak', () => {
     speech.speak('नमस्ते।');
     await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
     expect(speech.voiceReport()).toMatchObject({
-      ready: true, hindi: null, english: { name: 'Rishi', lang: 'en-IN' },
+      ready: true, hindi: null, english: { name: 'Rishi', lang: 'en-IN', local: true },
       last: { text: 'नमस्ते', lang: 'hi-IN', voice: null, spoken: false },
     });
 
-    synth.loadVoices([...MAC_SYSTEM, { name: 'Lekha', lang: 'hi-IN' }]); // installed while the page is open
-    expect(speech.voiceReport().hindi).toEqual({ name: 'Lekha', lang: 'hi-IN' });
+    synth.loadVoices([...MAC_SYSTEM, LEKHA]); // installed while the page is open
+    expect(speech.voiceReport().hindi).toEqual({ name: 'Lekha', lang: 'hi-IN', local: true });
     expect(seen.at(-1).hindi.name).toBe('Lekha');
 
     const report = speech.voiceReport();
-    synth.loadVoices([...MAC_SYSTEM, { name: 'Lekha', lang: 'hi-IN' }]);
+    synth.loadVoices([...MAC_SYSTEM, LEKHA]);
     expect(speech.voiceReport()).toBe(report); // nothing changed: same object, no re-render
   });
 

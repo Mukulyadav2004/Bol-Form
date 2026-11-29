@@ -94,10 +94,21 @@ export function textLang(text) {
   return DEVANAGARI.test(String(text ?? '')) ? 'hi-IN' : 'en-IN';
 }
 
-/** A Hindi voice: "Google हिन्दी" (Chrome), then Lekha (macOS), then any hi-* voice. null if there is none. */
+/**
+ * A Hindi voice, or null if there is none. Installed (local) voices first: they start at once, work offline and
+ * don't hit Chrome's cut-off on long network utterances. Lekha (macOS) first among them, then any other local one
+ * (e.g. Microsoft Kalpana or Hemant on Windows). Then Chrome's network "Google हिन्दी", then any hi-* voice.
+ */
 export function pickHindiVoice(voices) {
   const hindi = (voices || []).filter((v) => HINDI_VOICE.test(v.lang || ''));
-  return hindi.find((v) => /google/i.test(v.name)) || hindi.find((v) => /lekha/i.test(v.name)) || hindi[0] || null;
+  const local = hindi.filter((v) => v.localService === true);
+  return (
+    local.find((v) => /lekha/i.test(v.name)) ||
+    local[0] ||
+    hindi.find((v) => /google/i.test(v.name)) ||
+    hindi[0] ||
+    null
+  );
 }
 
 /** A voice for English text: en-IN, then the Hindi voice (Indian accent, reads English well), then any en-*. */
@@ -119,8 +130,8 @@ export function pickVoice(voices, lang) {
   return /^hi/i.test(lang) ? pickHindiVoice(voices) : pickEnglishVoice(voices);
 }
 
-const voiceInfo = (voice) => (voice ? { name: voice.name, lang: voice.lang } : null);
-const sameVoice = (a, b) => a?.name === b?.name && a?.lang === b?.lang;
+const voiceInfo = (voice) => (voice ? { name: voice.name, lang: voice.lang, local: voice.localService === true } : null);
+const sameVoice = (a, b) => a?.name === b?.name && a?.lang === b?.lang && a?.local === b?.local;
 
 /** Watchdog budget for one utterance: generous for its length, never more than MAX_UTTERANCE_MS (T6). */
 export function estimateSpeechMs(text, rate = DEFAULT_RATE) {
