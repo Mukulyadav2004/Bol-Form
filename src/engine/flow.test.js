@@ -568,13 +568,17 @@ describe('the FD address in parts', () => {
     expect(next.values.house.text).toBe(SAID); // what was heard is kept only as the heard text, never as the value
   });
 
-  it('"नहीं है" at the optional gali question skips it; at a required one it asks again', () => {
+  it('"नहीं है" at the optional gali or house question skips it; at the required village it asks again', () => {
     const atGali = [...toHouse, '414', 'हाँ'];
     expect(play(...atGali).fieldId).toBe('gali');
     const skipped = play(...atGali, 'नहीं है');
     expect(skipped).toMatchObject({ fieldId: 'village', values: { gali: { value: null, via: 'skip' } } });
-    const required = play(...toHouse, 'घर नंबर नहीं है');
-    expect(required).toMatchObject({ fieldId: 'house', step: 'ask', notice: P.required });
+    // Many village houses have no number.
+    expect(play(...toHouse, 'घर नंबर नहीं है')).toMatchObject({ fieldId: 'gali', values: { house: { value: null, via: 'skip' } } });
+    expect(play(...toHouse, 'नहीं है')).toMatchObject({ fieldId: 'gali', values: { house: { value: null, via: 'skip' } } });
+    const atVillage = [...toHouse, 'नहीं है', 'नहीं है'];
+    expect(play(...atVillage).fieldId).toBe('village');
+    expect(play(...atVillage, 'नहीं है')).toMatchObject({ fieldId: 'village', step: 'ask', notice: P.required });
   });
 
   it('only the village said at the house question: the village is kept and the house asked again', () => {
