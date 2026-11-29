@@ -108,6 +108,7 @@ describe('runner + reducer + real speech.js with browser fakes', () => {
       SpeechSynthesisUtterance: FakeUtterance,
       setTimeout: (fn, ms) => setTimeout(fn, ms),
       clearTimeout: (id) => clearTimeout(id),
+      now: () => synth.clock,
     };
     FakeRecognition.instances = [];
     const speech = createSpeech(env);

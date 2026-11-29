@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, cleanForSpeech,
-  mapRecognitionError,
+  mapRecognitionError, minSpeechMs, START_TIMEOUT_MS, STUCK_MS,
   MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
@@ -15,6 +15,7 @@ function setup({ voices = VOICES, synth = new FakeSynth(voices), recognition = F
     SpeechRecognition: recognition,
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id),
+    now: () => synth.clock,
   };
   return { synth, speech: createSpeech(env) };
 }
@@ -263,15 +264,113 @@ describe('speak', () => {
     expect(synth.spoken.map((u) => u.text)).toEqual(['पहला वाक्य']);
   });
 
-  it('reports a synthesizer error but still speaks the remaining sentences', async () => {
+  it('a voice that reports an error is dropped; with no other Hindi voice the rest is not spoken, and that is reported', async () => {
     const { synth, speech } = setup();
-    const done = speech.speak('एक। दो।');
+    synth.behaviour['Google हिन्दी'] = 'error';
+    await expect(speech.speak('एक। दो।')).resolves.toBe('no-voice');
+    expect(synth.spoken.map((u) => u.text)).toEqual(['एक']); // tried once, never again this session
+    expect(speech.voiceReport()).toMatchObject({
+      hindi: null, hindiBroken: true, failures: [{ voice: 'Google हिन्दी', reason: 'error synthesis-failed' }],
+    });
+  });
+});
+
+// Second real Chrome test on a Mac: with Lekha first, nothing was heard and no error was shown.
+describe('voices that do not play', () => {
+  const MAC = [...MAC_SYSTEM, LEKHA, ...GOOGLE];
+  const texts = (synth) => synth.spoken.map((u) => `${u.voice?.name}: ${u.text}`);
+
+  it('no start within 1.5 s and an idle engine: the voice is dropped and the sentence is said with the next one', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.behaviour.Lekha = 'drop';
+    const done = speech.speak('आपका नाम क्या है? दूसरा वाक्य।');
     await flush();
-    synth.queue.shift().onerror({ error: 'synthesis-failed' });
-    await flush();
+    expect(texts(synth)).toEqual(['Lekha: आपका नाम क्या है']);
+    await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS);
+    expect(texts(synth)).toEqual(['Lekha: आपका नाम क्या है', 'Google हिन्दी: आपका नाम क्या है']);
+    expect(synth.cancelCount).toBeGreaterThan(0);
     synth.finishCurrent();
-    await expect(done).resolves.toBe('error');
-    expect(synth.spoken).toHaveLength(2);
+    await flush();
+    expect(texts(synth).at(-1)).toBe('Google हिन्दी: दूसरा वाक्य'); // Lekha is not tried again
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('end');
+    expect(speech.voiceReport()).toMatchObject({
+      hindi: { name: 'Google हिन्दी', local: false }, hindiBroken: false, failures: [{ voice: 'Lekha', reason: 'no-start' }],
+    });
+  });
+
+  it('ending much sooner than the text needs: the voice skipped it, so the next voice says it', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.behaviour.Lekha = 'instant';
+    const done = speech.speak('आपका पूरा नाम क्या है?');
+    await flush();
+    await flush();
+    expect(texts(synth)).toEqual(['Lekha: आपका पूरा नाम क्या है', 'Google हिन्दी: आपका पूरा नाम क्या है']);
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('end');
+    expect(speech.voiceReport().failures).toEqual([{ voice: 'Lekha', reason: 'too-short' }]);
+  });
+
+  it('a real sentence is not mistaken for a skip', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    const done = speech.speak('ठीक है।');
+    await flush();
+    synth.finishCurrent(minSpeechMs('ठीक है'));
+    await expect(done).resolves.toBe('end');
+    expect(speech.voiceReport().failures).toEqual([]);
+  });
+
+  it('a stuck engine (busy, nothing starts for 3 s) is reset and the sentence retried once with the same voice', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.behaviour.Lekha = 'stuck-once';
+    const done = speech.speak('नमस्ते।');
+    await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS);
+    expect(synth.spoken).toHaveLength(1); // busy: still waiting
+    await vi.advanceTimersByTimeAsync(STUCK_MS - START_TIMEOUT_MS + 100);
+    expect(synth.resumeCount).toBe(1);
+    expect(texts(synth)).toEqual(['Lekha: नमस्ते', 'Lekha: नमस्ते']);
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('end');
+    expect(speech.voiceReport().failures).toEqual([]);
+  });
+
+  it('stuck twice: the voice is dropped and the next one is used', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.behaviour.Lekha = 'stuck';
+    const done = speech.speak('नमस्ते।');
+    await vi.advanceTimersByTimeAsync(2 * STUCK_MS + 500);
+    expect(texts(synth)).toEqual(['Lekha: नमस्ते', 'Lekha: नमस्ते', 'Google हिन्दी: नमस्ते']);
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('end');
+    expect(speech.voiceReport().failures).toEqual([{ voice: 'Lekha', reason: 'stuck' }]);
+  });
+
+  it('every Hindi voice fails: nothing is handed to an English voice, and the banner is told', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.behaviour.Lekha = 'drop';
+    synth.behaviour['Google हिन्दी'] = 'instant';
+    const done = speech.speak('आपका नाम क्या है?');
+    await vi.advanceTimersByTimeAsync(START_TIMEOUT_MS + 100);
+    await expect(done).resolves.toBe('no-voice');
+    expect(synth.spoken.every((u) => u.lang === 'hi-IN' && /^(Lekha|Google हिन्दी)$/.test(u.voice.name))).toBe(true);
+    expect(speech.voiceReport()).toMatchObject({ hindi: null, hindiBroken: true, last: { spoken: false } });
+  });
+
+  it('speech not allowed yet (no tap) blames no voice', async () => {
+    const { synth, speech } = setup({ voices: MAC });
+    synth.speak = (u) => {
+      synth.spoken.push(u);
+      u.onerror?.({ error: 'not-allowed' });
+    };
+    await expect(speech.speak('नमस्ते।')).resolves.toBe('blocked');
+    expect(speech.voiceReport().failures).toEqual([]);
+  });
+
+  it('prime() clears a stuck engine and un-pauses it before a session', () => {
+    const { synth, speech } = setup();
+    speech.prime();
+    expect(synth.cancelCount).toBe(1);
+    expect(synth.resumeCount).toBe(1);
   });
 });
 

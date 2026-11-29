@@ -29,6 +29,15 @@ export const LISTEN_MS = 8000; // PROJECT_CONTEXT §6: listen for up to about 8 
 export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
 export const GAP_MS = 300; // T5: quiet gap between the end of speech and opening the mic
 
+// Silent voices (second real Chrome test on a Mac: with Lekha first, nothing was heard and nothing failed).
+// A voice can be listed and still not play: speak() then never starts, or "ends" at once. Each utterance is
+// checked; a voice that fails is dropped for the rest of the page session and the same sentence is retried with
+// the next voice (Lekha -> Google हिन्दी -> any hi-*).
+export const START_TIMEOUT_MS = 1500; // no onstart by now, and the engine is idle: the voice is broken
+export const STUCK_MS = 3000; // the engine says speaking/pending but nothing has started by now: stuck
+export const MIN_SPEECH_MS = 300; // an utterance can't really be spoken faster than this…
+export const MIN_MS_PER_CHAR = 35; // …or than this per letter (Lekha takes ~120 ms; a skipping voice ~20 ms)
+
 // Recognition error codes -> what the flow should do and say (PROJECT_CONTEXT §6 "When things go wrong").
 const RECOGNITION_ERRORS = {
   'no-speech': {
@@ -95,6 +104,7 @@ export function browserSpeechEnv(win = globalThis) {
     SpeechSynthesisUtterance: win.SpeechSynthesisUtterance || null,
     setTimeout: (fn, ms) => win.setTimeout(fn, ms),
     clearTimeout: (id) => win.clearTimeout(id),
+    now: () => (win.performance?.now ? win.performance.now() : Date.now()),
   };
 }
 
@@ -145,6 +155,12 @@ export function pickVoice(voices, lang) {
 }
 
 const voiceInfo = (voice) => (voice ? { name: voice.name, lang: voice.lang, local: voice.localService === true } : null);
+const voiceKey = (voice) => voice.voiceURI || `${voice.name}|${voice.lang}`;
+
+/** The shortest time a sentence can really take to say; ending sooner means the voice skipped it. */
+export function minSpeechMs(text) {
+  return Math.max(MIN_SPEECH_MS, String(text ?? '').replace(/\s/g, '').length * MIN_MS_PER_CHAR);
+}
 const sameVoice = (a, b) => a?.name === b?.name && a?.lang === b?.lang && a?.local === b?.local;
 
 /** Watchdog budget for one utterance: generous for its length, never more than MAX_UTTERANCE_MS (T6). */
@@ -188,29 +204,42 @@ export function splitSentences(text) {
 export function createSpeech(env) {
   const { speechSynthesis: synth, SpeechSynthesisUtterance: Utterance } = env;
   const wait = (ms) => new Promise((resolve) => env.setTimeout(resolve, ms));
+  const now = env.now || (() => Date.now());
 
   let voicesPromise = null;
   let generation = 0; // bumped by cancelSpeech(), so a multi-sentence speak() stops between sentences
   let finishCurrent = null; // resolves the utterance in flight
   const alive = new Set(); // Chrome can garbage-collect an utterance mid-speech and never fire onend; keep refs
+  const bad = new Map(); // voiceKey -> reason: voices that didn't play, skipped for the rest of the session
 
   // What the app shows about voices: the Hindi-voice banner, and the ?debug=1 line.
-  //   ready    the first wait for voices is over
-  //   hindi    { name, lang } of the voice Hindi text gets, or null (Hindi text is then not spoken)
-  //   english  the voice English text gets, or null (browser default)
-  //   last     the last sentence: { text, lang, voice: name | null, spoken: false when skipped }
-  let report = { ready: false, hindi: null, english: null, last: null };
+  //   ready        the first wait for voices is over
+  //   hindi        { name, lang, local } of the voice Hindi text gets, or null (Hindi text is then not spoken)
+  //   hindiBroken  there are Hindi voices, but every one of them failed to play
+  //   english      the voice English text gets, or null (browser default)
+  //   failures     [{ voice, reason }] voices dropped this session ('no-start', 'too-short', 'stuck', 'error …')
+  //   last         the last sentence: { text, lang, voice: name | null, local, spoken: false when skipped }
+  let report = { ready: false, hindi: null, hindiBroken: false, english: null, failures: [], last: null };
   const watchers = new Set();
   const setReport = (patch) => {
     report = { ...report, ...patch };
     watchers.forEach((fn) => fn(report));
   };
   const currentVoices = () => (synth ? synth.getVoices() || [] : []);
+  const usableVoices = () => currentVoices().filter((v) => !bad.has(voiceKey(v)));
   function refreshVoices() {
-    const voices = currentVoices();
-    const hindi = voiceInfo(pickHindiVoice(voices));
-    const english = voiceInfo(pickEnglishVoice(voices));
-    if (!sameVoice(hindi, report.hindi) || !sameVoice(english, report.english)) setReport({ hindi, english });
+    const usable = usableVoices();
+    const hindi = voiceInfo(pickHindiVoice(usable));
+    const english = voiceInfo(pickEnglishVoice(usable));
+    const hindiBroken = !hindi && Boolean(pickHindiVoice(currentVoices()));
+    if (!sameVoice(hindi, report.hindi) || !sameVoice(english, report.english) || hindiBroken !== report.hindiBroken) {
+      setReport({ hindi, english, hindiBroken });
+    }
+  }
+  function markBad(voice, reason) {
+    bad.set(voiceKey(voice), reason);
+    setReport({ failures: [...report.failures, { voice: voice.name, reason }] });
+    refreshVoices();
   }
   // Voices can arrive or change at any time (Chrome's Google voices load late; a newly installed voice).
   synth?.addEventListener?.('voiceschanged', refreshVoices);
@@ -240,6 +269,21 @@ export function createSpeech(env) {
     return voicesPromise;
   }
 
+  /** A stuck Chrome synthesizer only recovers after cancel(); resume() undoes a pause Chrome sometimes leaves. */
+  function resetEngine() {
+    synth.cancel();
+    synth.resume?.();
+  }
+
+  /**
+   * Say one sentence with one voice. Resolves to { how, reason }:
+   *   end        it was spoken
+   *   broken     the voice didn't play: never started ('no-start'), ended too soon ('too-short'), or an error
+   *   stuck      the engine stayed busy for STUCK_MS without starting it
+   *   blocked    speech isn't allowed yet (no tap on the page): no voice is to blame
+   *   watchdog   it started but hung (T6)
+   *   cancelled  cancelSpeech()
+   */
   async function speakOne(sentence, voice, lang, rate) {
     if (synth.speaking || synth.pending) {
       synth.cancel();
@@ -252,35 +296,60 @@ export function createSpeech(env) {
       utterance.rate = rate;
 
       let settled = false;
-      const finish = (how) => {
+      let startedAt = null;
+      const timers = [];
+      const cancelThis = (how) => finish(how); // what cancelSpeech() calls
+      const finish = (how, reason = null) => {
         if (settled) return;
         settled = true;
-        env.clearTimeout(watchdog);
+        timers.forEach((id) => env.clearTimeout(id));
         alive.delete(utterance);
-        if (finishCurrent === finish) finishCurrent = null;
-        resolve(how);
+        if (finishCurrent === cancelThis) finishCurrent = null;
+        resolve({ how, reason });
       };
-      const watchdog = env.setTimeout(() => {
-        // Settle first: cancel() makes Chrome fire onerror('interrupted'), which must not read as a user cancel.
-        finish('watchdog');
-        synth.cancel(); // T6: a stuck synthesizer only recovers after cancel()
-      }, estimateSpeechMs(sentence, rate));
+      // Settle first: cancel() makes Chrome fire onerror('interrupted'), which must not read as a user cancel.
+      const giveUp = (how, reason) => {
+        finish(how, reason);
+        synth.cancel();
+      };
 
-      utterance.onend = () => finish('end');
-      utterance.onerror = (e) => finish(e?.error === 'interrupted' || e?.error === 'canceled' ? 'cancelled' : 'error');
+      timers.push(
+        env.setTimeout(() => {
+          if (startedAt !== null) return;
+          if (!synth.speaking && !synth.pending) return giveUp('broken', 'no-start'); // dropped: nothing queued
+          // The engine says it is busy but nothing started: allow it until STUCK_MS.
+          timers.push(env.setTimeout(() => startedAt === null && giveUp('stuck', 'stuck'), STUCK_MS - START_TIMEOUT_MS));
+        }, START_TIMEOUT_MS),
+      );
+      utterance.onstart = () => {
+        startedAt = now();
+        timers.push(env.setTimeout(() => giveUp('watchdog'), estimateSpeechMs(sentence, rate))); // T6
+      };
+      utterance.onend = () => {
+        if (startedAt === null) return finish('broken', 'no-start');
+        if (now() - startedAt < minSpeechMs(sentence)) return finish('broken', 'too-short');
+        finish('end');
+      };
+      utterance.onerror = (e) => {
+        const code = e?.error;
+        if (code === 'interrupted' || code === 'canceled') return finish('cancelled');
+        if (code === 'not-allowed') return finish('blocked', code);
+        finish('broken', `error ${code || 'unknown'}`);
+      };
       alive.add(utterance);
-      finishCurrent = finish;
+      finishCurrent = cancelThis;
       synth.speak(utterance);
     });
   }
 
   /**
    * Speak text, one sentence per utterance, each with the voice for its own language. Never rejects.
-   * Resolves to:
+   * A voice that doesn't play is dropped and the sentence is said again with the next one. Resolves to:
    *   'end'       every sentence finished
-   *   'no-voice'  some Hindi text was not spoken because there is no Hindi voice (it stays on screen)
+   *   'no-voice'  some Hindi text was not spoken: no Hindi voice, or none that plays (it stays on screen)
+   *   'broken'    English text didn't play with any voice
+   *   'blocked'   speech isn't allowed before a tap on the page
    *   'watchdog'  a sentence hung and was cancelled (the flow carries on; the text is on screen)
-   *   'error'     the synthesizer reported an error
    *   'cancelled' cancelSpeech() was called
    *   'silent'    no synthesizer or no voices: nothing was spoken (headless, some Linux builds)
    * The language comes from the text (textLang), so the UI language option is not needed.
@@ -291,26 +360,51 @@ export function createSpeech(env) {
     const myGeneration = generation;
     await loadVoices();
     if (myGeneration !== generation) return 'cancelled';
-    const voices = currentVoices(); // read now, not when loading: Chrome adds its Google voices late
-    if (!voices.length) return 'silent';
+    if (!currentVoices().length) return 'silent';
     refreshVoices();
 
     let outcome = 'end';
     for (const sentence of sentences) {
       const lang = textLang(sentence);
-      const voice = pickVoice(voices, lang);
-      if (!voice && lang === 'hi-IN') {
-        // Never hand Devanagari to an English voice: it would skip the words and read the punctuation.
-        setReport({ last: { text: sentence, lang, voice: null, spoken: false } });
-        outcome = 'no-voice';
-        continue;
+      let retriedStuck = false;
+      for (;;) {
+        // Read the list now, not when loading: Chrome adds its Google voices late.
+        const voice = pickVoice(usableVoices(), lang);
+        if (!voice && lang === 'hi-IN') {
+          // Never hand Devanagari to an English voice: it would skip the words and read the punctuation.
+          setReport({ last: { text: sentence, lang, voice: null, local: false, spoken: false } });
+          outcome = 'no-voice';
+          break;
+        }
+        setReport({ last: { text: sentence, lang, voice: voice?.name ?? null, local: voice?.localService === true, spoken: true } });
+        const { how, reason } = await speakOne(sentence, voice, lang, rate);
+        if (myGeneration !== generation || how === 'cancelled') return 'cancelled';
+        if (how === 'blocked') return 'blocked';
+        if (how === 'stuck' && !retriedStuck) {
+          retriedStuck = true; // a stuck engine gets one more go with the same voice
+          resetEngine();
+          await wait(80);
+          continue;
+        }
+        if (how === 'stuck' || how === 'broken') {
+          if (!voice) {
+            outcome = 'broken'; // the browser's own default voice failed: nothing left to try
+            break;
+          }
+          markBad(voice, reason);
+          continue; // the same sentence, with the next voice
+        }
+        if (how !== 'end') outcome = how;
+        break;
       }
-      setReport({ last: { text: sentence, lang, voice: voice?.name ?? null, spoken: true } });
-      const how = await speakOne(sentence, voice, lang, rate);
-      if (myGeneration !== generation || how === 'cancelled') return 'cancelled';
-      if (how !== 'end') outcome = how;
     }
     return outcome;
+  }
+
+  /** Before a session's first utterance: clear anything stuck from before (cancel) and un-pause (resume). */
+  function prime() {
+    cancelSpeech();
+    synth?.resume?.();
   }
 
   function cancelSpeech() {
@@ -478,6 +572,7 @@ export function createSpeech(env) {
     loadVoices,
     /** The current voice report (see setReport above). Same object until something changes. */
     voiceReport: () => report,
+    prime,
     /** Call fn(report) whenever the voice report changes. Returns an unsubscribe function. */
     subscribeVoices: (fn) => {
       watchers.add(fn);

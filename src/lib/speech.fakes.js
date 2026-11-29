@@ -12,7 +12,16 @@ export class FakeSynth {
     this.queue = []; // utterances spoken and not yet finished
     this.spoken = []; // every utterance ever passed to speak()
     this.cancelCount = 0;
+    this.resumeCount = 0;
     this.listeners = {};
+    this.clock = 0; // ms; finishCurrent() moves it on by how long the sentence takes to say
+    // How a voice behaves, by voice name. Default: starts at once, ends on finishCurrent().
+    //   'drop'        never starts, and the engine stays idle (a voice that is listed but can't play)
+    //   'instant'     starts and ends at once (a voice that skips the text)
+    //   'stuck'       the engine says speaking, but it never starts
+    //   'stuck-once'  'stuck' the first time, normal after that
+    //   'error'       starts, then fails with synthesis-failed
+    this.behaviour = {};
   }
   get speaking() {
     return this.queue.length > 0;
@@ -30,8 +39,29 @@ export class FakeSynth {
     this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn);
   }
   speak(utterance) {
-    this.queue.push(utterance);
     this.spoken.push(utterance);
+    const name = utterance.voice?.name;
+    const mode = this.behaviour[name];
+    if (mode === 'stuck-once') delete this.behaviour[name];
+    switch (mode) {
+      case 'drop':
+        return;
+      case 'instant':
+        utterance.onstart?.();
+        utterance.onend?.();
+        return;
+      case 'stuck':
+      case 'stuck-once':
+        this.queue.push(utterance);
+        return;
+      case 'error':
+        utterance.onstart?.();
+        utterance.onerror?.({ error: 'synthesis-failed' });
+        return;
+      default:
+        this.queue.push(utterance);
+        utterance.onstart?.();
+    }
   }
   cancel() {
     this.cancelCount += 1;
@@ -39,10 +69,15 @@ export class FakeSynth {
     this.queue = [];
     dropped.forEach((u) => u.onerror?.({ error: 'interrupted' }));
   }
+  resume() {
+    this.resumeCount += 1;
+  }
   // --- test controls
-  finishCurrent() {
+  finishCurrent(ms) {
     const utterance = this.queue.shift();
-    utterance?.onend?.();
+    if (!utterance) return undefined;
+    this.clock += ms ?? Math.max(800, utterance.text.length * 100);
+    utterance.onend?.();
     return utterance;
   }
   loadVoices(voices) {
