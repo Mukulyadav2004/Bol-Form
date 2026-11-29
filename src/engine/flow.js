@@ -10,6 +10,7 @@
 
 import { matchChoice, pickValid, explainError } from '../lib/validators.js';
 import { classifyYesNo, matchCommand } from '../lib/commands.js';
+import { wordKeys } from '../lib/text.js';
 import { askableFields, getForm } from '../forms/index.js';
 
 export const MAX_ATTEMPTS = 3; // the same field failing this often hands over to staff and typing (§6)
@@ -72,7 +73,11 @@ export const P = {
   reviewHow: say('सब सही है तो बोलिए, प्रिंट करो।', 'If everything is right, say print.'),
   reviewChange: say('कुछ बदलना हो तो उसका नाम बोलिए, जैसे नाम बदलो।', 'To change something, say its name, like change name.'),
   reviewWhat: say('क्या बदलना है? उसका नाम बोलिए, या स्क्रीन पर दबाइए।', 'What should I change? Say its name, or tap it on the screen.'),
+  printed: say('फ़ॉर्म तैयार है। कृपया साइन करके काउंटर पर जमा करें।', 'The form is ready. Please sign it and hand it in at the counter.'),
 };
+
+const PRINT_WORDS = new Set(wordKeys('प्रिंट प्रिंटआउट छापो छापिए छाप print printout'));
+const saysPrint = (alternatives) => alternatives.some((alt) => wordKeys(alt).some((k) => PRINT_WORDS.has(k)));
 
 /** The short spoken summary on the review screen: fields marked "summary" in the form JSON. */
 export function summaryOf(form, values) {
@@ -305,11 +310,18 @@ function answerReview(state, alternatives) {
   const fields = askableFields(currentForm(state));
   const command = matchCommand(firstAlt(alternatives), { fields });
   if (command) return reviewCommand(state, command);
-  if (yesNoOf(alternatives) === 'no') return reask(state, P.reviewWhat);
+  const answer = yesNoOf(alternatives);
+  if (answer === 'no') return reask(state, P.reviewWhat);
+  if (answer === 'yes' || saysPrint(alternatives)) return printForm(state);
   // Just the field's name ("मोबाइल नंबर") also means change it.
   const named = alternatives.map((alt) => matchCommand(`${alt} बदलो`, { fields })?.fieldId).find(Boolean);
   if (named) return enterField(state, named);
   return reask(state, P.notUnderstood);
+}
+
+/** PRINT (§6.8): the runner calls window.print() first, then says the form is ready. */
+function printForm(state) {
+  return withTurn({ ...state, phase: 'printed', notice: null }, P.printed, { listen: false, print: true });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -428,6 +440,9 @@ export function reduce(state, action) {
 
     case 'RESUME':
       return state.paused ? reask({ ...state, paused: false, silences: 0 }) : state;
+
+    case 'PRINT':
+      return ['review', 'printed'].includes(state.phase) ? printForm(state) : state;
 
     case 'CHOOSE_FORM':
       return state.phase === 'choose_form' ? chooseForm(state, action.formId) : state;

@@ -138,6 +138,14 @@ body {
   background: var(--danger);
 }
 
+.btn--print {
+  flex: 1 1 100%;
+  min-height: 120px;
+  border-color: var(--ok);
+  background: var(--ok);
+  font-size: 36px;
+}
+
 .btn--mic {
   border-color: #b00000;
   background: #fff0f0;

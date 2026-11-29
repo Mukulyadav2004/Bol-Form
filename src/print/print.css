@@ -1,0 +1,226 @@
+/* The printed form. Hidden on screen; when printing, it is the only thing on the page. Sizes in mm so the
+   boxes come out the same on every printer and in "Save as PDF". */
+
+.print-sheet {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .app {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-family: 'Noto Sans Devanagari', Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+.pf {
+  padding: 6mm 7mm;
+  border: 0.5mm solid #000;
+}
+
+.pf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.5mm solid #000;
+}
+
+.pf-bank {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+}
+
+.pf-bank__name {
+  font-size: 18pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.pf-bank__sub {
+  font-size: 9pt;
+}
+
+.pf-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+.pf-title [lang='hi'] {
+  font-size: 10pt;
+  font-weight: 400;
+}
+
+.pf-instruction {
+  margin: 2mm 0 3mm;
+  font-size: 8pt;
+  font-weight: 700;
+}
+
+.pf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm 10mm;
+  margin: 0 0 4.5mm;
+}
+
+.pf-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+}
+
+.pf-cell--line {
+  flex: 1 1 100%;
+}
+
+.pf-cell--end {
+  margin-left: auto;
+}
+
+.pf-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pf-label [lang='hi'] {
+  font-size: 7pt;
+  font-weight: 400;
+}
+
+/* One character per box, like a real bank form. */
+.pf-boxes {
+  display: inline-flex;
+}
+
+.pf-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.2mm;
+  height: 7.6mm;
+  margin-left: -0.3mm;
+  border: 0.3mm solid #000;
+  font-family: 'Courier New', Courier, ui-monospace, monospace;
+  font-size: 12.5pt;
+  font-weight: 700;
+}
+
+.pf-box:first-child {
+  margin-left: 0;
+}
+
+.pf-date {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pf-date__group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pf-date__sep {
+  padding: 0 1.2mm;
+  font-size: 12pt;
+}
+
+.pf-line {
+  min-height: 7.6mm;
+  padding: 0 1mm 0.6mm;
+  border-bottom: 0.3mm solid #000;
+  font-family: 'Courier New', Courier, ui-monospace, monospace;
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 7.6mm;
+}
+
+.pf-amount {
+  display: inline-flex;
+  align-items: stretch;
+  border: 0.3mm solid #000;
+}
+
+.pf-amount__sign {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2mm;
+  border-right: 0.3mm solid #000;
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.pf-amount__value {
+  display: inline-flex;
+  align-items: center;
+  min-width: 42mm;
+  min-height: 7.6mm;
+  padding: 0 2.5mm;
+  font-family: 'Courier New', Courier, ui-monospace, monospace;
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.pf-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10mm;
+  margin-top: 7mm;
+}
+
+.pf-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+}
+
+.pf-sign__box {
+  width: 75mm;
+  height: 20mm;
+  border: 0.3mm solid #000;
+}
+
+.pf-bankuse {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+  padding: 2.5mm 3.5mm;
+  border: 0.3mm dashed #000;
+  font-size: 8pt;
+}
+
+.pf-bankuse__title {
+  font-weight: 700;
+}
+
+.pf-credit {
+  margin: 4mm 0 0;
+  font-size: 7pt;
+  color: #333;
+}

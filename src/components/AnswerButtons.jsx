@@ -50,6 +50,8 @@ export default function AnswerButtons({ state, status, dispatch }) {
         <Btn kind="no" icon="✘" hi="नहीं" en="No" lang={lang} onClick={() => dispatch({ type: 'NO' })} />
       </>
     );
+  } else if (phase === 'review') {
+    main = <Btn kind="print" icon="🖨️" hi="प्रिंट करें" en="Print the form" lang={lang} onClick={() => dispatch({ type: 'PRINT' })} />;
   } else if (phase === 'choose_form') {
     main = state.forms.map((form) => (
       <Btn

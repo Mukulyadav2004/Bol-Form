@@ -398,3 +398,23 @@ describe('review', () => {
     );
   });
 });
+
+describe('print', () => {
+  const filled = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', 'छोड़ो'];
+
+  it.each(['प्रिंट करो', 'print', 'हाँ सब सही है', 'छाप दो'])('"%s" on review prints, then says the form is ready', (said) => {
+    const state = play(...filled, said);
+    expect(state.phase).toBe('printed');
+    expect(state.turn).toMatchObject({ print: true, listen: false, say: P.printed });
+    expect(state.values.name.value).toBe('RAMESH KUMAR');
+  });
+
+  it('prints from the print button, and only on review or after printing', () => {
+    expect(play(...filled, { type: 'PRINT' }).phase).toBe('printed');
+    expect(play(...atName, { type: 'PRINT' }).phase).toBe('field');
+  });
+
+  it('does not print on "नहीं, प्रिंट मत करो"', () => {
+    expect(play(...filled, 'नहीं प्रिंट मत करो').phase).toBe('review');
+  });
+});

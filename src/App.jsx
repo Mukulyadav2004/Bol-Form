@@ -7,8 +7,9 @@ import Say from './components/Say.jsx';
 import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
+import PrintedForm from './print/PrintedForm.jsx';
 import { FORMS } from './forms/index.js';
-import { initialState, reduce, currentField } from './engine/flow.js';
+import { initialState, reduce, currentField, currentForm } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 
@@ -24,6 +25,7 @@ export default function App() {
 
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
   const field = currentField(state);
+  const form = currentForm(state);
   const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
   const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
   const controls = (
@@ -69,21 +71,30 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <span className="topbar__bank">Demo Bank</span>
-        <span className="topbar__app">
-          Bol-Form · <span lang="hi">बोल-फ़ॉर्म</span>
-        </span>
-      </header>
+    <>
+      <div className="app">
+        <header className="topbar">
+          <span className="topbar__bank">Demo Bank</span>
+          <span className="topbar__app">
+            Bol-Form · <span lang="hi">बोल-फ़ॉर्म</span>
+          </span>
+        </header>
 
-      <main className={`app__main app__main--${state.phase}`}>{state.paused ? <Paused state={state} dispatch={dispatch} /> : screen}</main>
+        <main className={`app__main app__main--${state.phase}`}>
+          {state.paused ? <Paused state={state} dispatch={dispatch} /> : screen}
+        </main>
 
-      <footer className="footer">
-        <span lang="en">Mock data only. Nothing you say is stored.</span>
-        <a href="/lab.html">Speech lab</a>
-      </footer>
-    </div>
+        <footer className="footer">
+          <span lang="en">Mock data only. Nothing you say is stored.</span>
+          <a href="/lab.html">Speech lab</a>
+        </footer>
+      </div>
+
+      {/* Hidden on screen; the only thing on the page when printing. */}
+      {form && ['review', 'printed'].includes(state.phase) && (
+        <PrintedForm form={form} values={state.values} startedAt={state.startedAt} />
+      )}
+    </>
   );
 }
 
