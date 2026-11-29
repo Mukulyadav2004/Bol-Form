@@ -7,9 +7,14 @@ export default function QuestionPanel({ state, status, field, index, total, chil
   const { lang, step, pending, notice } = state;
   return (
     <section className="panel question">
-      <p className="question__progress" aria-label={`Question ${index} of ${total}`}>
-        {index} / {total}
-      </p>
+      <div className="question__progress" aria-label={`Question ${index} of ${total}`}>
+        <span>
+          {index} / {total}
+        </span>
+        <span className="progress" aria-hidden="true">
+          <span className="progress__done" style={{ width: `${Math.round((index / total) * 100)}%` }} />
+        </span>
+      </div>
 
       {step === 'confirm' && pending ? (
         <div className="question__confirm">
