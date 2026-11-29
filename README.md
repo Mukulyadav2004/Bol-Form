@@ -42,15 +42,22 @@ form.
   banner in those browsers; typing and the buttons still work there.
 - Chrome sends the audio to Google's speech service, so you need an internet connection.
 - **Hindi voice.** The app speaks Hindi only with a Hindi voice. It prefers one installed on the computer (Lekha on
-  a Mac, Kalpana or Hemant on Windows), then Chrome's online "Google हिन्दी". If there is none, it shows a red banner
-  and the questions stay on screen. On a Mac: System Settings → Accessibility → Spoken Content → System Voice →
-  Manage Voices → Hindi → Lekha, then reload the page.
-- Add **`?debug=1`** to the address (http://localhost:8080/?debug=1) to see which voice speaks each sentence.
+  a Mac, Kalpana or Hemant on Windows), then Chrome's online "Google हिन्दी". A voice that doesn't actually play
+  (never starts, or "finishes" instantly) is dropped and the sentence is said again with the next one. If no Hindi
+  voice plays, a red banner says so and the questions stay on screen. On a Mac: System Settings → Accessibility →
+  Spoken Content → System Voice → Manage Voices → Hindi → Lekha, then reload the page.
+- **🔊 Test voice** on the start screen says one sentence and shows which voice spoke it, or why nothing played.
+- Add **`?debug=1`** to the address (http://localhost:8080/?debug=1) to see which voice speaks each sentence and
+  which voices were dropped.
 
 ## What it does
 
-- **Two forms:** a cash withdrawal slip (4 questions) and a fixed deposit opening form (12 questions: date of birth,
-  gender, address, PIN code, deposit amount, period, nominee and more).
+- **Two forms:** a cash withdrawal slip (4 questions) and a fixed deposit opening form (14 short questions: date of
+  birth, gender, the address in parts, PIN code, deposit amount, period, nominee and more).
+- **Addresses the way people say them:** "गली हमारी गली नहीं है, हमारा गांव बलेवा में है, साथ में हमारे घर नंबर 414 है"
+  becomes HOUSE NO 414, no gali, VILLAGE BALEVA. One answer can fill several parts (house number, gali/mohalla/ward,
+  village/town/city, district, PIN) in any order; those questions are then skipped. Filler words are dropped, and
+  spoken numbers become digits. Rule-based (`src/lib/address.js`), no API.
 - **One question at a time**, spoken and shown in large Hindi and English text, with the form preview beside it.
 - **Every answer is read back** ("आपने कहा: रमेश कुमार शर्मा। सही है?") and shown in capitals. "नहीं" asks again. Numbers
   are read back digit by digit, amounts in words.
@@ -109,8 +116,9 @@ npm run build   # production build into dist/
   read back, and editable, and staff check it against the passbook.
 - **Printing**: HTML and CSS with `window.print()`. "Save as PDF" in the print dialog gives a PDF.
 - **Fonts**: Noto Sans Devanagari is bundled, so Hindi renders even on machines without a Hindi font.
-- **Tests**: about 620 unit tests (Vitest) for the parsers, validators, matcher, speech wrapper, flow engine, print
-  layout and both demo scripts.
+- **Tests**: about 680 unit tests (Vitest) for the parsers, validators, matcher, address extractor, speech wrapper
+  (including voices that don't play), flow engine, print layout and both demo scripts. A test fails if any
+  Devanagari could ever reach the printed form.
 
 ## Privacy
 
@@ -124,8 +132,8 @@ or after two minutes without activity. The forms are branded "Demo Bank" and use
 - Recognition of elderly and rural Hindi speech is not proven. That's why every answer is read back, every field can
   be corrected by voice or typing, and staff can take over.
 - Name spellings vary (VERMA/VARMA). Staff should check names before the form is signed.
-- Numbers spoken as words inside an address stay words ("गली नंबर तीन" → GALI NUMBER TIN). Chrome usually writes
-  them as digits, which print as digits.
+- Address parts are found by rules (keywords, fillers, word order). An unusual way of saying it can put a name in
+  the wrong part; every part is read back, shown on screen and editable, and they all print on one address line.
 
 ## Built hands-free with Wispr Flow
 

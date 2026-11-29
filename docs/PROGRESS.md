@@ -250,10 +250,54 @@ punctuation. With the Hindi voices hidden, the banner appeared in Hindi mode and
 4. Block the mic (lock icon → Microphone → Block) and reload: the red box explains how to allow it.
 
 **New limitations**
-- Number words inside an address stay words in capitals ("गली नंबर तीन" → GALI NUMBER TIN). Chrome usually writes
-  them as digits.
+- Address parts are found by rules; an unusual way of saying it can put a name in the wrong part. Every part is read
+  back and editable, and all print on one line.
+- A house without a number has no way through except typing or staff: the house number is required (as specified).
 - Relations other than wife, husband, son or daughter print as OTHER (mother, brother…).
 - In demo mode the print dialog still opens at "प्रिंट करो"; it has to be closed for the demo to carry on.
+
+## Fixes from the second real Chrome test (29 Nov, 12:30–13:05)
+
+**Regression: no speech at all with the installed voice first.** A voice can be listed and still not play. Nothing
+checked that, so the app went silent with no error. Every utterance is now checked (`speech.js`):
+- no `onstart` within 1.5 s while the engine is idle: the voice is broken;
+- `onend` sooner than the text needs (300 ms, or 35 ms a letter): the voice skipped it;
+- an error event (synthesis-failed, network…): broken;
+- the engine says speaking/pending but nothing starts for 3 s: stuck, so `cancel()` + `resume()` and one retry.
+A broken voice is dropped for the session and the same sentence is said with the next one (Lekha → Google हिन्दी →
+any hi-*). "not-allowed" (no tap yet) blames no voice. If no Hindi voice plays, Hindi isn't spoken (never by an
+English voice) and the red banner names each failed voice and why. Start, the demos and the voice test call
+`speech.prime()` (cancel + resume) first. New **🔊 आवाज़ टेस्ट / Test voice** button on the start screen; the
+`?debug=1` line lists dropped voices.
+
+**Address saved word for word.** "गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है"
+was saved whole, Hindi filler words and all. Now:
+- `src/lib/address.js` (pure, rule-based) finds house, gali/mohalla/ward, village/town/city, district and PIN in
+  any order. It turns spoken numbers into digits, drops fillers, notices "नहीं" in a part's own clause, and reads
+  names before or after their keyword. That sentence gives HOUSE NO 414, no gali, VILLAGE BALEVA.
+- The FD address is five short questions (gali optional: "न हो तो 'नहीं है' बोलिए"). One answer can fill several
+  parts: they are read back together ("मकान नंबर 414, गाँव बलेवा। सही है?"), stored together, and those questions are
+  skipped. Confirmed parts are never overwritten. Printed as one line: HOUSE NO 414, VILLAGE BALEVA, DISTRICT
+  SITAPUR. The withdrawal slip has no address (owner's decision: FD only).
+- No printed value can contain Devanagari: the transliterator now handles every sign in the Devanagari block (ॅ, ऍ,
+  ॐ, nukta letters, Vedic accents…), every printed value goes through `printable()`, and `assertPrintable()` fails
+  the tests if anything gets through.
+- Found on the way: `parseDigitString('twenty two')` gave "202" (and "ninety eight" in a mobile number "908"). Now 22.
+- The FD demo says that exact sentence at the house question.
+
+**How it was checked:** 678 unit tests, including every case in the bug reports. In Chrome on :8080 (headless):
+- the voice test with Lekha made to drop every utterance: Google हिन्दी took over and the result named both;
+- with every Hindi voice dropped: ❌, the red banner and the debug line;
+- with Lekha working: no false alarm;
+- the FD form filled with the real sentence: read back as two parts, the gali and village skipped, and printed on one
+  A4 page as HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR.
+
+**Re-test by hand in Chrome** (hard-refresh http://localhost:8080/?debug=1)
+1. Press **🔊 आवाज़ टेस्ट**. You should hear the sentence; the result names the voice. If Lekha is silent on your Mac,
+   it should say "Did not play: Lekha (no-start)" and still speak with Google हिन्दी.
+2. Tap start: every prompt is heard. The debug line shows the voice and any dropped one.
+3. Fill the FD form. At "मकान नंबर" say the long sentence. It reads back "मकान नंबर 414, गाँव बलेवा", then asks the district.
+4. At the end, print to PDF: ADDRESS reads HOUSE NO 414, VILLAGE BALEVA, DISTRICT …, all in capitals.
 
 ## Next
 
