@@ -5,11 +5,13 @@ import { createRunner } from './runner.js';
  * Runs each new turn of the reducer through speech.js (see runner.js) and returns the live status:
  * { mode: 'idle' | 'speaking' | 'listening', interim }.
  */
-export function useFlowRunner(state, dispatch, speech) {
+export function useFlowRunner(state, dispatch, speech, { print = () => window.print() } = {}) {
   const [status, setStatus] = useState({ mode: 'idle', interim: '' });
+  const printRef = useRef(print);
+  printRef.current = print; // the latest one (demo mode doesn't open the print dialog by itself)
   const runner = useRef(null);
   if (!runner.current) {
-    runner.current = createRunner({ speech, dispatch, print: () => window.print(), onStatus: setStatus });
+    runner.current = createRunner({ speech, dispatch, print: () => printRef.current(), onStatus: setStatus });
   }
 
   const { turn, lang } = state;

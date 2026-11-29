@@ -30,12 +30,12 @@ function playDemo(demo) {
 
 describe('demo scripts drive the real engine', () => {
   for (const demo of DEMOS) {
-    it(`${demo.id}: every step lands where the app listens, and the demo ends back at the start`, () => {
+    it(`${demo.id}: every step lands where the app listens, and the demo ends on the filled, printed form`, () => {
       const states = playDemo(demo);
       expect(states.some((s) => s.phase === 'review')).toBe(true);
       expect(states.some((s) => s.turn?.print)).toBe(true);
-      expect(states.at(-1).phase).toBe('idle');
-      expect(states.at(-1).values).toEqual({});
+      expect(states.at(-1).phase).toBe('printed'); // shown with a Print button, not cleared at once
+      expect(Object.keys(states.at(-1).values).length).toBeGreaterThan(3);
       // The printed form has no Devanagari anywhere.
       const review = states.find((s) => s.phase === 'review');
       expect(() => assertPrintable(printRows(getForm(FORMS, review.formId), review.values, NOW))).not.toThrow();
@@ -132,8 +132,13 @@ describe('withDemo', () => {
     expect(speech.demo.take()).toEqual({ keypad: '1234' });
     expect(onEnd).toHaveBeenCalledTimes(1);
     expect(speech.demo.active()).toBe(false);
+    // After the script: silence, never the real mic (no permission prompt for a judge without a mic)…
+    expect((await speech.listen()).error.code).toBe('no-speech');
+    expect(real.listen).not.toHaveBeenCalled();
+    // …until a real session starts.
+    speech.demo.clear();
     await speech.listen();
-    expect(real.listen).toHaveBeenCalledTimes(1); // after the demo: the real mic again
+    expect(real.listen).toHaveBeenCalledTimes(1);
   });
 
   it('stop() ends a demo early and cancels a scripted answer in progress', async () => {

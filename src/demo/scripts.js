@@ -41,8 +41,7 @@ export const DEMOS = [
       },
       '98765 43210',
       'हाँ',
-      'प्रिंट करो',
-      'नया फ़ॉर्म',
+      { say: 'प्रिंट करो', note: note('डेमो में प्रिंट अपने-आप नहीं खुलता: भरा हुआ फ़ॉर्म स्क्रीन पर है, प्रिंट बटन दबाइए।', 'In a demo the print dialog does not open by itself: the filled form is on screen, press Print.') },
     ],
   },
   {
@@ -90,8 +89,7 @@ export const DEMOS = [
       'हाँ',
       'मेरी बेटी है',
       'हाँ',
-      'प्रिंट करो',
-      'नया फ़ॉर्म',
+      { say: 'प्रिंट करो', note: note('डेमो में प्रिंट अपने-आप नहीं खुलता: भरा हुआ फ़ॉर्म स्क्रीन पर है, प्रिंट बटन दबाइए।', 'In a demo the print dialog does not open by itself: the filled form is on screen, press Print.') },
     ],
   },
 ];

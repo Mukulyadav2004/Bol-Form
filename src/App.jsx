@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import StartScreen from './components/StartScreen.jsx';
 import PromptScreen from './components/PromptScreen.jsx';
 import FieldScreen from './components/FieldScreen.jsx';
@@ -25,7 +25,9 @@ export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
   const [speech] = useState(() => withDemo(createSpeech(browserSpeechEnv())));
   const [state, dispatch] = useReducer(reduce, { forms: FORMS }, initialState);
-  const status = useFlowRunner(state, dispatch, speech);
+  // A demo session never opens the print dialog by itself: its printed screen shows the form and a Print button.
+  const demoSession = useRef(false);
+  const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print() });
   const browser = useBrowserCheck();
 
   // Voices load asynchronously (T7); start now so the first prompt doesn't wait for them.
@@ -59,6 +61,8 @@ export default function App() {
   // Every session starts by clearing a stuck or paused synthesizer (speech.prime()).
   const start = () => {
     stopMicMeters(); // the mic test must never hold the mic while recognition runs
+    demoSession.current = false;
+    speech.demo.clear();
     speech.prime();
     dispatch({ type: 'START', now: Date.now(), canListen });
   };
@@ -71,6 +75,7 @@ export default function App() {
       onEnd: () => setDemo(null),
     });
     setDemo({ id, index: 0, total: getDemo(id).steps.length, note: null });
+    demoSession.current = true;
     stopMicMeters();
     speech.prime();
     dispatch({ type: 'START', now: Date.now(), canListen: true });
@@ -136,7 +141,7 @@ export default function App() {
       );
       break;
     case 'printed':
-      screen = <AfterPrint state={state} status={status} dispatch={dispatch} />;
+      screen = <AfterPrint state={state} status={status} dispatch={dispatch} demo={demoSession.current} />;
       break;
     default:
       screen = null;

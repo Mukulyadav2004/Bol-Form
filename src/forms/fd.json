@@ -238,11 +238,10 @@
     "title_en": "FIXED DEPOSIT OPENING FORM",
     "title_hi": "सावधि जमा (एफ़डी) खाता खोलने का फ़ॉर्म",
     "rows": [
-      [{ "field": "date", "style": "date", "align": "end" }],
       [{ "field": "name", "boxes": 26 }],
       [{ "field": "dob", "style": "date" }, { "field": "gender", "style": "choice" }],
       [{ "field": "address_line", "style": "line" }],
-      [{ "field": "pin", "boxes": 6 }],
+      [{ "field": "pin", "boxes": 6 }, { "field": "date", "style": "date", "align": "end" }],
       [{ "field": "account", "boxes": 16 }, { "field": "mobile", "boxes": 10 }],
       [{ "field": "amount", "style": "amount" }, { "field": "period", "style": "choice" }],
       [{ "field": "amount_words", "style": "line" }],

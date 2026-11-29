@@ -69,7 +69,8 @@ body {
 }
 
 .app__main--field,
-.app__main--review {
+.app__main--review,
+.app__main--printed:has(.review) {
   justify-content: flex-start;
 }
 
@@ -872,4 +873,10 @@ body {
 .after-print__note {
   font-size: 22px;
   color: var(--ink-soft);
+}
+
+/* The demo's printed screen: the filled form beside a big Print button */
+.after-print .btn--huge {
+  width: 100%;
+  min-width: 0;
 }
