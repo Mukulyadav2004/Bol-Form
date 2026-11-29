@@ -48,18 +48,18 @@ If the start slips, shift the clock. The order and the 17:00 freeze matter more 
 - [x] `docs: M2 progress`
 
 ### M3: withdrawal slip end to end
-- [ ] `feat(forms): withdrawal slip schema`
-- [ ] `feat(engine): opening states IDLE → LANGUAGE → CONSENT → CHOOSE_FORM`
-- [ ] `feat(engine): field loop ASK → LISTEN → CONFIRM with validation and retries`
-- [ ] `feat(engine): global commands back, repeat, skip, help, change field`
-- [ ] `feat(engine): effect runner connecting the reducer to speech.js`
-- [ ] `feat(ui): two-panel layout with form preview and question panel`
-- [ ] `feat(ui): big yes/no/repeat/back buttons and typed fallback`
-- [ ] `feat(ui): on-screen keypad for the account number`
-- [ ] `feat(ui): review screen with tap-to-edit and the staff spelling banner`
-- [ ] `feat(print): withdrawal slip print layout in BLOCK CAPITALS`
-- [ ] `feat(engine): after-print screen and inactivity reset`
-- [ ] `docs: M3 progress`
+- [x] `feat(forms): withdrawal slip schema`
+- [x] `feat(engine): opening states IDLE → LANGUAGE → CONSENT → CHOOSE_FORM`
+- [x] `feat(engine): field loop ASK → LISTEN → CONFIRM with validation and retries`
+- [x] `feat(engine): global commands back, repeat, skip, help, change field`
+- [x] `feat(engine): effect runner connecting the reducer to speech.js`
+- [x] `feat(ui): two-panel layout with form preview and question panel`
+- [x] `feat(ui): big yes/no/repeat/back buttons and typed fallback`
+- [x] `feat(ui): on-screen keypad for the account number`
+- [x] `feat(ui): review screen with tap-to-edit and the staff spelling banner`
+- [x] `feat(print): withdrawal slip print layout in BLOCK CAPITALS`
+- [x] `feat(engine): after-print screen and inactivity reset`
+- [x] `docs: M3 progress`
 
 ### M4: demo mode, FD form, errors
 - [ ] `feat(demo): scripted demo through the same engine` (includes one misheard answer corrected and one invalid

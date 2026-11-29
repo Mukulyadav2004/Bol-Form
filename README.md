@@ -33,9 +33,9 @@ Then open **http://localhost:8080** in **Google Chrome** or **Microsoft Edge**.
 | Milestone | State |
 |---|---|
 | M1: scaffold, Docker, tests, speech lab | ✅ done |
-| M2: speech wrapper, number parsing, validators, voice commands | next |
-| M3: cash withdrawal slip end to end (voice, buttons, typed input, review, print) | planned |
-| M4: demo mode, FD form, browser banner and error handling | planned |
+| M2: speech wrapper, number parsing, validators, voice commands | ✅ done |
+| M3: cash withdrawal slip end to end (voice, buttons, typed input, review, print) | ✅ done |
+| M4: demo mode, FD form, browser banner and error handling | next |
 | M5: elderly-friendly UI polish, fresh-clone Docker test | planned |
 
 Progress details are in [docs/PROGRESS.md](docs/PROGRESS.md).

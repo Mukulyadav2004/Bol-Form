@@ -96,10 +96,68 @@ arguments so it can be tested with fakes. **397 tests pass.**
 2. Say M2 in pairs: `9876543210 ✓`. Say Y3 "जी नहीं": `no ✓`.
 3. B2 (pause after "मेरा नाम"): if Chrome cuts it off you'll see `✗ name_short`, which is what the app will reject.
 
+## M3: withdrawal slip end to end (done, 29 Nov, 09:55–10:20)
+
+Twelve commits, one thing each. **498 tests pass.** The app on http://localhost:8080 now runs the real flow; before
+M3, tapping start only showed a placeholder, which is why it looked like "nothing works" on 8080. The server itself
+was fine.
+
+**What works**
+- `src/forms/withdrawal.json`: the slip as data. Fields in asking order, questions and help in both languages, voice
+  aliases for "<field> बदलो", which fields the review reads out (`summary`), and the print layout. Derived fields
+  (amount in words, today's date) are never asked. Adding a form = adding a JSON file.
+- `src/engine/flow.js`: one pure reducer for the whole flow, IDLE → LANGUAGE → CONSENT → CHOOSE_FORM →
+  (ASK → LISTEN → CONFIRM)* → REVIEW → PRINTED. Voice, typed answers and buttons dispatch the same actions.
+  - Every answer is validated (first alternative that passes, decision B) and read back: amounts in words, mobile
+    digit by digit, names as heard. The account number is only shown, never spoken.
+  - "No" or an invalid answer is explained and asked again; "speak slowly" on the second failure; staff and typing on
+    the third. Two silences in a row stop the mic and open the typed box. A blocked or missing mic keeps the voice
+    prompts and takes typed answers.
+  - Commands: वापस, दोबारा / क्या बोला, मदद, छोड़ो (optional fields only; "नहीं है" also skips), "<field> बदलो" or tapping
+    the preview, रुको with a continue button.
+  - Review reads a short summary (name and amount), and "<field> बदलो" or just the field's name opens it. "प्रिंट
+    करो", "सब सही है" or the print button prints.
+  - After printing: print again or new form. Everything is cleared after 60 s, and after 90 s idle a "still there?"
+    button appears, with a reset at 120 s (decision D). Timers are a pure `nextTimeout(state)`.
+- `src/engine/runner.js`: for each turn it prints (if asked), speaks, listens once and dispatches the result. A newer
+  turn cancels the old one, so a tap always wins over an open mic. Half-duplex is still enforced inside `speech.js`.
+- UI: two panels (question on the left, form preview on the right with the current field in yellow), big yes/no
+  buttons, repeat / back / help / skip / pause, a mic button whenever it isn't listening, the typed box, the 0–9
+  keypad, the review screen with the staff spelling banner, and the after-print screen.
+- `src/print/`: the paper slip in HTML/CSS: one capital per box, date boxes, amount in figures and words, an empty
+  signature box and a bank-use section. Labels in English with small Hindi underneath (decision G).
+
+**Small choices made while building (tell me if you want any changed)**
+- Recognition language: a field's `recogLang` if set; otherwise **hi-IN in Hindi mode and en-IN in English mode**.
+  Decision A said "default hi-IN"; an English-mode user is better served by en-IN. One line in `flow.js` (`withTurn`)
+  if you'd rather keep hi-IN everywhere.
+- Typed answers are read back too ("आपने लिखा: …"), so typed and spoken answers follow the same path.
+- "सब सही है" on the review screen prints, because the review prompt says "सब सही है तो बोलिए, प्रिंट करो".
+
+**How it was checked**
+- Unit tests for the schema, every reducer transition, the runner (including an end-to-end test with the browser
+  fakes that the mic stays closed while the question is spoken) and the print layout.
+- Headless Chrome with a scripted `SpeechRecognition`, against the dev server and against the Docker build on
+  :8080: a full slip with a misheard name corrected, a 9-digit mobile rejected with "आपने नौ बोले", the keypad,
+  editing from review, print, print again and new form. No JS errors. The print output was saved as a PDF and
+  checked: capitals in boxes, Hindi labels shaped correctly.
+
+**Check by hand in Chrome** (`docker compose up --build`, then http://localhost:8080)
+1. Tap start. It says "हिंदी या इंग्लिश?" and the red "सुन रहा हूँ" appears only **after** it stops speaking.
+2. Say "हिंदी", "हाँ", "पर्ची". Say your name: it reads it back and shows it in capitals. Say "नहीं": it asks again.
+3. Type the account number on the keypad; it is shown, not spoken. Say "हाँ".
+4. Say "डेढ़ लाख": it reads back "एक लाख पचास हज़ार रुपये"; the preview shows ₹1,50,000 and RUPEES ONE LAKH FIFTY
+   THOUSAND ONLY.
+5. Say a 9-digit mobile number: it explains and asks again. Then say a correct one, or "छोड़ो".
+6. On review say "मोबाइल नंबर बदलो", answer, then "प्रिंट करो". In the print dialog choose **Save as PDF** and check
+   the slip.
+7. Block the mic from the lock icon and reload: you get the spoken message and the typed box.
+
 ## Next
 
-1. **Owner:** run the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a test case.
-2. **M3:** withdrawal slip end to end.
+1. **Owner:** check M3 by hand (above) and run the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
+   test case and a `fix(numbers)` commit.
+2. **M4:** demo mode, FD form, "Use Chrome/Edge" banner and error messages.
 
 ## Limitations found
 
@@ -108,3 +166,10 @@ arguments so it can be tested with fakes. **397 tests pass.**
   PROJECT_CONTEXT T2; check it in a normal window.
 - Romanised Hindi number words cover only common spellings (0–20, the tens, a few others). If en-IN returns many more,
   the test results will show it.
+- The first `recognition.start()` shows Chrome's mic permission prompt. If Allow takes longer than the 8 s listen
+  window, that counts as one silence. After two, the typed box opens; the mic button tries again.
+- `window.print()` pauses the page while the print dialog is open, so "फ़ॉर्म तैयार है" is spoken after the dialog
+  closes.
+- "पता नहीं" ("don't know") at a read-back counts as "no" and asks again, which is the safe side.
+- Not yet run with real Chrome recognition and real voices against the app; headless Chrome has neither. The owner's
+  hand check above covers it.
