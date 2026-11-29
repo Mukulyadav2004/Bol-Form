@@ -143,8 +143,8 @@
       "type": "months",
       "required": true,
       "allowed": [12, 24, 36, 60],
-      "label_en": "Period",
-      "label_hi": "अवधि",
+      "label_en": "Period (months)",
+      "label_hi": "अवधि (महीने)",
       "question_hi": "कितने समय के लिए? एक, दो, तीन, या पाँच साल।",
       "question_en": "For how long? One, two, three or five years.",
       "help_hi": "साल या महीने बोलिए, जैसे दो साल, या चौबीस महीने।",
@@ -200,14 +200,14 @@
     "rows": [
       [{ "field": "date", "style": "date", "align": "end" }],
       [{ "field": "name", "boxes": 26 }],
-      [{ "field": "dob", "style": "date" }, { "field": "gender", "style": "line" }, { "field": "mobile", "boxes": 10 }],
+      [{ "field": "dob", "style": "date" }, { "field": "gender", "style": "choice" }],
       [{ "field": "address", "style": "line" }],
       [{ "field": "city", "boxes": 20 }, { "field": "pin", "boxes": 6 }],
-      [{ "field": "account", "boxes": 18 }],
-      [{ "field": "amount", "style": "amount" }, { "field": "period", "style": "line" }],
+      [{ "field": "account", "boxes": 16 }, { "field": "mobile", "boxes": 10 }],
+      [{ "field": "amount", "style": "amount" }, { "field": "period", "style": "choice" }],
       [{ "field": "amount_words", "style": "line" }],
       [{ "field": "nominee", "boxes": 26 }],
-      [{ "field": "relation", "style": "line" }]
+      [{ "field": "relation", "style": "choice" }]
     ],
     "signature_en": "Signature or thumb impression of the depositor",
     "signature_hi": "जमाकर्ता के हस्ताक्षर या अँगूठे का निशान"

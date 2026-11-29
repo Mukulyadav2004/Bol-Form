@@ -6,6 +6,7 @@
 //   date    DD / MM / YYYY in boxes
 //   line    text on a ruled line (amount in words)
 //   amount  "₹" and the amount in one wide box
+//   choice  every option in capitals with a tick box, the chosen one marked X (gender, relation, period)
 
 import { printText } from '../forms/index.js';
 
@@ -22,6 +23,13 @@ export function toDateBoxes(text) {
   return match.slice(1).map((part) => [...part]);
 }
 
+/** The options of a choice or period field, each { label, ticked }, for tick boxes. */
+export function choiceOptions(field, value) {
+  if (field.type === 'choice') return field.choices.map((c) => ({ label: c.label_en.toUpperCase(), ticked: value === c.id }));
+  if (field.type === 'months') return field.allowed.map((m) => ({ label: String(m), ticked: value === m })); // label says "(months)"
+  throw new Error(`choice style needs a choice or months field, not "${field.type}" (${field.id})`);
+}
+
 /** The rows of cells to print for a form and its confirmed values. */
 export function printRows(form, values, startedAt) {
   const fields = Object.fromEntries(form.fields.map((f) => [f.id, f]));
@@ -34,6 +42,7 @@ export function printRows(form, values, startedAt) {
       const out = { id: field.id, label_en: field.label_en, label_hi: field.label_hi, style, text, align: cell.align || 'start' };
       if (style === 'boxes') out.boxes = toBoxes(text, cell.boxes);
       if (style === 'date') out.groups = toDateBoxes(text);
+      if (style === 'choice') out.options = choiceOptions(field, values[field.id]?.value ?? null);
       return out;
     }),
   );

@@ -36,6 +36,16 @@ function Cell({ cell }) {
         </span>
       )}
       {cell.style === 'line' && <div className="pf-line">{cell.text || ' '}</div>}
+      {cell.style === 'choice' && (
+        <span className="pf-choices">
+          {cell.options.map((option) => (
+            <span key={option.label} className="pf-choice">
+              <span className="pf-box">{option.ticked ? 'X' : ''}</span>
+              <span className="pf-choice__label">{option.label}</span>
+            </span>
+          ))}
+        </span>
+      )}
       {cell.style === 'amount' && (
         <div className="pf-amount">
           <span className="pf-amount__sign">₹</span>

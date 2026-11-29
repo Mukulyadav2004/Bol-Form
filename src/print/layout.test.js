@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toBoxes, toDateBoxes, printRows } from './layout.js';
+import { toBoxes, toDateBoxes, printRows, choiceOptions } from './layout.js';
 import { FORMS, getForm } from '../forms/index.js';
 
 const STARTED = new Date(2026, 10, 29, 10, 0).getTime();
@@ -51,5 +51,50 @@ describe('withdrawal slip print layout', () => {
     const skipped = { ...values, mobile: { value: null, display: '', via: 'skip' } };
     const mobile = printRows(withdrawal, skipped, STARTED).flat().find((c) => c.id === 'mobile');
     expect(mobile.boxes).toEqual(Array(10).fill(''));
+  });
+});
+
+describe('FD form print layout', () => {
+  const fd = getForm(FORMS, 'fd');
+  const fdValues = {
+    name: { value: 'SUNITA DEVI SHARMA', display: 'SUNITA DEVI SHARMA' },
+    dob: { value: { day: 15, month: 3, year: 1958 }, display: '15/03/1958' },
+    gender: { value: 'female', display: 'FEMALE' },
+    mobile: { value: '9876543210', display: '98765 43210' },
+    address: { value: 'HOUSE 12, LANE 3, SHIVAJI NAGAR', display: 'HOUSE 12, LANE 3, SHIVAJI NAGAR' },
+    city: { value: 'LUCKNOW', display: 'LUCKNOW' },
+    pin: { value: '226001', display: '226001' },
+    account: { value: '123456789012', display: '1234 5678 9012' },
+    amount: { value: 50000, display: '₹50,000' },
+    period: { value: 24, display: '24 MONTHS' },
+    nominee: { value: 'SITA DEVI', display: 'SITA DEVI' },
+    relation: { value: 'daughter', display: 'DAUGHTER' },
+  };
+  const rows = printRows(fd, fdValues, STARTED);
+  const cell = (id) => rows.flat().find((c) => c.id === id);
+
+  it('prints every question of the form, in BLOCK CAPITALS and digits only', () => {
+    const printed = new Set(rows.flat().map((c) => c.id));
+    for (const field of fd.fields) expect(printed.has(field.id), field.id).toBe(true);
+    for (const c of rows.flat()) expect(c.text).toMatch(/^[A-Z0-9 ,/.'-]*$/);
+    for (const c of rows.flat().filter((x) => x.options)) for (const o of c.options) expect(o.label).toMatch(/^[A-Z0-9 ]+$/);
+  });
+
+  it('ticks the chosen gender, period and relation', () => {
+    expect(cell('gender').options).toEqual([
+      { label: 'MALE', ticked: false }, { label: 'FEMALE', ticked: true }, { label: 'OTHER', ticked: false },
+    ]);
+    expect(cell('period').options.map((o) => o.label)).toEqual(['12', '24', '36', '60']);
+    expect(cell('period').options.filter((o) => o.ticked)).toEqual([{ label: '24', ticked: true }]);
+    expect(cell('relation').options.find((o) => o.ticked).label).toBe('DAUGHTER');
+    expect(cell('dob')).toMatchObject({ style: 'date', groups: [['1', '5'], ['0', '3'], ['1', '9', '5', '8']] });
+    expect(cell('pin').boxes.join('')).toBe('226001');
+    expect(cell('amount_words').text).toBe('RUPEES FIFTY THOUSAND ONLY');
+    expect(cell('address')).toMatchObject({ style: 'line', text: 'HOUSE 12, LANE 3, SHIVAJI NAGAR' });
+  });
+
+  it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {
+    expect(choiceOptions(fd.fields.find((f) => f.id === 'gender'), null).every((o) => !o.ticked)).toBe(true);
+    expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), 'x')).toThrow(/choice or months/);
   });
 });

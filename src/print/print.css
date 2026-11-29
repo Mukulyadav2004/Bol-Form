@@ -82,8 +82,8 @@
 .pf-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4mm 10mm;
-  margin: 0 0 4.5mm;
+  gap: 3mm 8mm;
+  margin: 0 0 3.5mm; /* the 12-question FD form fits on one A4 page */
 }
 
 .pf-cell {
@@ -223,4 +223,24 @@
   margin: 4mm 0 0;
   font-size: 7pt;
   color: #333;
+}
+
+/* Tick boxes for a choice: every option printed, the chosen one marked X. */
+.pf-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 5mm;
+  min-height: 7.6mm;
+  align-items: center;
+}
+
+.pf-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+}
+
+.pf-choice__label {
+  font-size: 9pt;
+  font-weight: 700;
 }
