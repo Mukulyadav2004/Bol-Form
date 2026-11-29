@@ -500,19 +500,29 @@ export function createSpeech(env) {
         let errorCode = null;
 
         r.onstart = () => log('start');
+        // The cue: audiostart, or failing that the first sign of sound, speech or words.
+        const audioIsOn = () => {
+          if (audioStarted) return;
+          audioStarted = true;
+          onAudioStart?.();
+        };
         r.onaudiostart = () => {
           log('audiostart');
-          if (!audioStarted) {
-            audioStarted = true;
-            onAudioStart?.();
-          }
+          audioIsOn();
         };
-        r.onsoundstart = () => log('soundstart');
-        r.onspeechstart = () => log('speechstart');
+        r.onsoundstart = () => {
+          log('soundstart');
+          audioIsOn();
+        };
+        r.onspeechstart = () => {
+          log('speechstart');
+          audioIsOn();
+        };
         r.onspeechend = () => log('speechend');
         r.onsoundend = () => log('soundend');
         r.onaudioend = () => log('audioend');
         r.onresult = (event) => {
+          audioIsOn();
           interim = null;
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const result = event.results[i];

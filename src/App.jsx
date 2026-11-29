@@ -17,6 +17,7 @@ import { initialState, reduce, currentField, currentForm, nextTimeout, P } from 
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 import { withDemo, DEMO_KEYPAD_MS } from './demo/demoSpeech.js';
+import { stopMicMeters } from './lib/micLevel.js';
 import { getDemo } from './demo/scripts.js';
 import DemoBanner from './components/DemoBanner.jsx';
 
@@ -57,6 +58,7 @@ export default function App() {
   const canListen = speech.canListen() && browser.problem !== 'insecure';
   // Every session starts by clearing a stuck or paused synthesizer (speech.prime()).
   const start = () => {
+    stopMicMeters(); // the mic test must never hold the mic while recognition runs
     speech.prime();
     dispatch({ type: 'START', now: Date.now(), canListen });
   };
@@ -69,6 +71,7 @@ export default function App() {
       onEnd: () => setDemo(null),
     });
     setDemo({ id, index: 0, total: getDemo(id).steps.length, note: null });
+    stopMicMeters();
     speech.prime();
     dispatch({ type: 'START', now: Date.now(), canListen: true });
   };

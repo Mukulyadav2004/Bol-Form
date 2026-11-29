@@ -1,5 +1,6 @@
 import { DEMOS } from '../demo/scripts.js';
 import VoiceTest from './VoiceTest.jsx';
+import MicTest from './MicTest.jsx';
 
 // IDLE screen (PROJECT_CONTEXT §6.1). The tap on the big button is the user gesture that
 // unlocks speechSynthesis (Chrome refuses speak() before one), so it must stay a real button.
@@ -38,7 +39,10 @@ export default function StartScreen({ onStart, onDemo, speech }) {
           </button>
         ))}
       </div>
-      <VoiceTest speech={speech} />
+      <div className="start__checks">
+        <VoiceTest speech={speech} />
+        <MicTest />
+      </div>
     </section>
   );
 }

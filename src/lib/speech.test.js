@@ -542,6 +542,15 @@ describe('quiet and short answers', () => {
     expect(onAudioStart).toHaveBeenCalledTimes(1);
   });
 
+  it('without audiostart, the first sound, speech or words also start the cue', async () => {
+    const { speech } = setup();
+    const onAudioStart = vi.fn();
+    speech.listen({ onAudioStart });
+    await flush();
+    FakeRecognition.last().hear(['हाँ'], { isFinal: false });
+    expect(onAudioStart).toHaveBeenCalledTimes(1);
+  });
+
   it('desktop: continuous, and the answer ends 1.8 s after the last words, not at the first pause', async () => {
     const { speech } = setup({ continuous: true });
     const done = speech.listen();
