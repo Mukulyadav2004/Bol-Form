@@ -13,6 +13,7 @@ export default function QuestionPanel({ state, status, field, index, total, chil
 
       {step === 'confirm' && pending ? (
         <div className="question__confirm">
+          {notice && <Say text={notice} lang={lang} className="notice" />}
           <Say text={{ hi: field.label_hi, en: field.label_en }} lang={lang} className="question__label" />
           <p className="answer-caps" lang="en">
             {pending.display}
