@@ -95,6 +95,8 @@ export class FakeRecognition {
     this.started = false;
     this.stopped = false;
     this.aborted = false;
+    this.results = []; // like Chrome's: one entry per result, a result stays at its index until it is final
+    this.cursor = 0;
     FakeRecognition.instances.push(this);
   }
   start() {
@@ -118,7 +120,14 @@ export class FakeRecognition {
         },
       });
     const result = Object.assign(alternatives.map(trap), { isFinal });
-    this.onresult?.({ resultIndex: 0, results: [result] });
+    const index = this.cursor;
+    this.results[index] = result;
+    if (isFinal) this.cursor += 1;
+    this.onresult?.({ resultIndex: index, results: [...this.results] });
+  }
+  /** Fire a plain event: 'audiostart', 'soundstart', 'speechstart', 'speechend'… */
+  fire(type) {
+    this[`on${type}`]?.();
   }
   fail(code) {
     this.onerror?.({ error: code });

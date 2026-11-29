@@ -6,7 +6,7 @@ Project: **Bol-Form**, a voice-first paper-form assistant for elderly and low-li
 
 ## Non-negotiable rules
 1. `docker compose up` must start the app at http://localhost:8080 with **zero API keys and no backend**. Never add a feature that blocks startup without a key.
-2. Speech uses the browser Web Speech API only (Chrome/Edge). **Strict half-duplex:** never listen while speaking. `continuous=false`. **Never use `confidence` for decisions.**
+2. Speech uses the browser Web Speech API only (Chrome/Edge). **Strict half-duplex:** never listen while speaking. `continuous=false` on mobile; on desktop `continuous=true` with our own end 1.8 s after the last words (owner decision, 29 Nov: quiet speakers were cut off). **Never use `confidence` for decisions**, and never drop an answer for being quiet or short: only validators and the read-back decide.
 3. TTS: one short sentence per utterance, wait for `voiceschanged`, start only after a user tap, and a watchdog that calls `speechSynthesis.cancel()`.
 4. Printed form = **English BLOCK CAPITALS only**, via `src/lib/translit.js` (already written and tested; extend the EXCEPTIONS dictionary rather than rewriting it). Print with HTML/CSS + `window.print()`. **No pdf-lib or jsPDF.**
 5. Never ask for Aadhaar, PAN, PIN or OTP. Account numbers use an on-screen keypad. Mock data only. "Demo Bank" branding, no real bank logos.

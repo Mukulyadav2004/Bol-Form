@@ -6,7 +6,10 @@
 //
 // Rules from PROJECT_CONTEXT §4 and CLAUDE.md:
 //   T3  `confidence` is never read; callers get the alternatives in Chrome's order and validate them
-//   T4  continuous = false, interimResults = true (live transcript only), maxAlternatives = 3, one session per question
+//   T4  interimResults = true, maxAlternatives = 3, one listen per question. Owner decision 29 Nov (quiet speakers
+//       were missed): continuous = true on desktop with our own end 1.8 s after the last words, false on mobile
+//       (where continuous is unstable); interim text counts if Chrome ends without a final; a silent session is
+//       restarted without a word until a 12 s window is over. Nothing is dropped for being short or quiet.
 //   T5  strict half-duplex: speaking closes the mic; listening waits for speech to end plus GAP_MS
 //   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel();
 //       punctuation is never sent to the voice (cleanForSpeech)
@@ -25,7 +28,8 @@
 export const VOICE_WAIT_MS = 2000;
 export const MAX_UTTERANCE_MS = 12000;
 export const DEFAULT_RATE = 0.9;
-export const LISTEN_MS = 8000; // PROJECT_CONTEXT §6: listen for up to about 8 s
+export const LISTEN_MS = 12000; // the whole listening window, silent restarts included
+export const END_SILENCE_MS = 1800; // continuous mode: the answer is over this long after the last words
 export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
 export const GAP_MS = 300; // T5: quiet gap between the end of speech and opening the mic
 
@@ -105,6 +109,9 @@ export function browserSpeechEnv(win = globalThis) {
     setTimeout: (fn, ms) => win.setTimeout(fn, ms),
     clearTimeout: (id) => win.clearTimeout(id),
     now: () => (win.performance?.now ? win.performance.now() : Date.now()),
+    // continuous = true is unstable on mobile (T4); on desktop it lets quiet, slow speakers pause mid-answer.
+    continuous: !/Android|iPhone|iPad|iPod|Mobile/i.test(win.navigator?.userAgent || ''),
+    debug: /[?&]debug=1\b/.test(win.location?.search || ''),
   };
 }
 
@@ -219,7 +226,7 @@ export function createSpeech(env) {
   //   english      the voice English text gets, or null (browser default)
   //   failures     [{ voice, reason }] voices dropped this session ('no-start', 'too-short', 'stuck', 'error …')
   //   last         the last sentence: { text, lang, voice: name | null, local, spoken: false when skipped }
-  let report = { ready: false, hindi: null, hindiBroken: false, english: null, failures: [], last: null };
+  let report = { ready: false, hindi: null, hindiBroken: false, english: null, failures: [], last: null, timeline: [] };
   const watchers = new Set();
   const setReport = (patch) => {
     report = { ...report, ...patch };
@@ -418,98 +425,166 @@ export function createSpeech(env) {
   const Recognition = env.SpeechRecognition;
   let activeRecognition = null; // { rec, cancel }
 
+  // The timeline of the last listen, for ?debug=1 and the console: { ms, type, detail }.
+  let timeline = [];
+  const record = (t0, type, detail = '') => {
+    const ms = Math.round(now() - t0);
+    timeline = [...timeline, { ms, type, detail }];
+    setReport({ timeline });
+    if (env.debug) console.log(`[listen +${ms} ms] ${type}${detail ? ` ${detail}` : ''}`); // eslint-disable-line no-console
+  };
+
   /**
-   * One recognition session (T4). Never rejects. Resolves to:
+   * Listen for one answer (T4). Never rejects. Resolves to:
    *   { type: 'result', alternatives: string[] }   in Chrome's order; validate them, don't trust them
    *   { type: 'error', error }                      see mapRecognitionError(); silence is 'no-speech'
    *   { type: 'cancelled' }                         cancelListening() or a newer listen() was called
-   * onInterim(text, isFinal) feeds the live transcript.
+   * Nothing is dropped for being quiet or short; only validators and the read-back decide:
+   *   - interim text counts as the answer when Chrome ends without a final result;
+   *   - a session that ends in silence is restarted without a word until `maxMs` is over;
+   *   - continuous (desktop): the answer ends END_SILENCE_MS after the last words, so a pause doesn't cut it.
+   * onInterim(text, isFinal) feeds the live transcript; onAudioStart() fires once the mic really captures (the
+   * "अब बोलिए" cue).
    */
-  function startSession({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim } = {}) {
+  function startSession({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim, onAudioStart, continuous = env.continuous === true } = {}) {
     if (!Recognition) return Promise.resolve({ type: 'error', error: mapRecognitionError('unsupported') });
     if (activeRecognition) activeRecognition.cancel(); // never two sessions at once
+    const t0 = now();
+    timeline = [];
+    const log = (type, detail) => record(t0, type, detail);
 
     return new Promise((resolve) => {
-      const rec = new Recognition();
-      rec.lang = lang;
-      rec.continuous = false;
-      rec.interimResults = true;
-      rec.maxAlternatives = 3;
-
-      const finals = [];
-      const timers = [];
-      let errorCode = null;
-      let cancelled = false;
+      let rec = null;
       let settled = false;
+      let cancelled = false;
+      let windowOver = false;
+      let audioStarted = false;
+      let finals = []; // per result index: alternatives
+      let interim = null; // the newest result that isn't final yet: alternatives
+      let endTimer = null;
+      const timers = [];
+      const session = {};
 
-      const finish = () => {
+      const done = (outcome) => {
         if (settled) return;
         settled = true;
         timers.forEach((id) => env.clearTimeout(id));
-        if (activeRecognition?.rec === rec) activeRecognition = null;
-        if (cancelled) return resolve({ type: 'cancelled' });
-        const results = finals.filter(Boolean);
-        if (results.length) {
-          // continuous=false gives one final result; if Chrome ever splits it, join the top choices.
-          const alternatives = results.length === 1 ? results[0] : [results.map((alts) => alts[0]).join(' ')];
-          return resolve({ type: 'result', alternatives });
+        env.clearTimeout(endTimer);
+        if (activeRecognition === session) activeRecognition = null;
+        resolve(cancelled ? { type: 'cancelled' } : outcome);
+      };
+      const alternatives = (r) => [...new Set(Array.from(r, (alt) => String(alt.transcript ?? '').trim()).filter(Boolean))];
+      /** What was said so far: the finals, plus words not yet final (interim-as-final). null if nothing. */
+      const heard = () => {
+        const parts = finals.filter(Boolean);
+        if (interim?.length) parts.push(interim);
+        if (!parts.length) return null;
+        return parts.length === 1 ? parts[0] : [parts.map((alts) => alts[0]).join(' ')];
+      };
+      const stopNow = (why) => {
+        log('stop', why);
+        try {
+          rec?.stop();
+        } catch {
+          /* already ended */
         }
-        const code = errorCode && errorCode !== 'aborted' ? errorCode : 'no-speech';
-        resolve({ type: 'error', error: mapRecognitionError(code) });
       };
 
-      rec.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            const texts = Array.from(result, (alt) => String(alt.transcript ?? '').trim()).filter(Boolean);
-            finals[i] = [...new Set(texts)];
-          } else {
-            interim += result[0]?.transcript ?? '';
+      const attempt = () => {
+        const r = new Recognition();
+        rec = r;
+        r.lang = lang;
+        r.continuous = continuous;
+        r.interimResults = true;
+        r.maxAlternatives = 3;
+        let errorCode = null;
+
+        r.onstart = () => log('start');
+        r.onaudiostart = () => {
+          log('audiostart');
+          if (!audioStarted) {
+            audioStarted = true;
+            onAudioStart?.();
           }
+        };
+        r.onsoundstart = () => log('soundstart');
+        r.onspeechstart = () => log('speechstart');
+        r.onspeechend = () => log('speechend');
+        r.onsoundend = () => log('soundend');
+        r.onaudioend = () => log('audioend');
+        r.onresult = (event) => {
+          interim = null;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const result = event.results[i];
+            if (result.isFinal) finals[i] = alternatives(result);
+            else interim = alternatives(result);
+            log('result', `${result.isFinal ? 'final' : 'interim'} "${result[0]?.transcript ?? ''}"`);
+          }
+          const text = heard()?.[0] ?? '';
+          onInterim?.(text, !interim);
+          if (continuous) {
+            env.clearTimeout(endTimer);
+            endTimer = env.setTimeout(() => stopNow(`${END_SILENCE_MS} ms after the last words`), END_SILENCE_MS);
+          }
+        };
+        r.onerror = (event) => {
+          errorCode = event?.error || 'unknown';
+          log('error', errorCode);
+        };
+        r.onend = () => {
+          log('end');
+          if (rec !== r || settled) return;
+          const said = heard();
+          if (said) return done({ type: 'result', alternatives: said });
+          const code = errorCode && errorCode !== 'aborted' ? errorCode : 'no-speech';
+          // Silence: listen again without a word, as long as the window lasts. Real errors end it at once.
+          if (code === 'no-speech' && !windowOver && now() - t0 < maxMs - 500) {
+            log('restart', 'silent');
+            finals = [];
+            interim = null;
+            return attempt();
+          }
+          done({ type: 'error', error: mapRecognitionError(code) });
+        };
+        try {
+          r.start();
+        } catch {
+          log('error', 'start() failed');
+          done({ type: 'error', error: mapRecognitionError('unknown') }); // e.g. InvalidStateError
         }
-        const finalText = finals.filter(Boolean).map((alts) => alts[0]).join(' ');
-        onInterim?.((finalText + ' ' + interim).trim(), !interim);
       };
-      rec.onerror = (event) => {
-        errorCode = event?.error || 'unknown';
-      };
-      rec.onend = finish;
 
-      // stop() first, so whatever was already said still comes back as a result;
-      // abort() if Chrome doesn't end the session by itself.
-      timers.push(env.setTimeout(() => rec.stop(), maxMs));
+      // The window: stop() first, so whatever was said still comes back; abort() if Chrome doesn't end.
+      timers.push(
+        env.setTimeout(() => {
+          windowOver = true;
+          stopNow('listening window over');
+        }, maxMs),
+      );
       timers.push(
         env.setTimeout(() => {
           try {
-            rec.abort();
+            rec?.abort();
           } catch {
             /* already ended */
           }
-          finish();
+          const said = heard();
+          done(said ? { type: 'result', alternatives: said } : { type: 'error', error: mapRecognitionError('no-speech') });
         }, maxMs + STOP_GRACE_MS),
       );
 
-      activeRecognition = {
-        rec,
-        cancel: () => {
-          cancelled = true;
-          try {
-            rec.abort();
-          } catch {
-            /* already ended */
-          }
-          finish();
-        },
+      session.cancel = () => {
+        cancelled = true;
+        done({ type: 'cancelled' }); // settle first: abort() fires onend, which must not start a silent restart
+        try {
+          rec?.abort();
+        } catch {
+          /* already ended */
+        }
       };
-
-      try {
-        rec.start();
-      } catch {
-        errorCode = 'unknown'; // e.g. InvalidStateError
-        finish();
-      }
+      activeRecognition = session;
+      log('listen', `${lang}, continuous=${continuous}`);
+      attempt();
     });
   }
 

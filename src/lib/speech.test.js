@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, cleanForSpeech,
   mapRecognitionError, minSpeechMs, START_TIMEOUT_MS, STUCK_MS,
-  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS,
+  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS, END_SILENCE_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
 
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
-function setup({ voices = VOICES, synth = new FakeSynth(voices), recognition = FakeRecognition } = {}) {
+function setup({ voices = VOICES, synth = new FakeSynth(voices), recognition = FakeRecognition, ...envExtra } = {}) {
   const env = {
     speechSynthesis: synth,
     SpeechSynthesisUtterance: FakeUtterance,
@@ -16,6 +16,7 @@ function setup({ voices = VOICES, synth = new FakeSynth(voices), recognition = F
     setTimeout: (fn, ms) => setTimeout(fn, ms),
     clearTimeout: (id) => clearTimeout(id),
     now: () => synth.clock,
+    ...envExtra,
   };
   return { synth, speech: createSpeech(env) };
 }
@@ -437,15 +438,18 @@ describe('listen', () => {
     expect(outcome.error).toMatchObject({ code: 'not-allowed', kind: 'permission' });
   });
 
-  it('treats a session that ends with nothing as silence', async () => {
+  it('silence: listens again without a word until the window is over, then reports no-speech', async () => {
     const { speech } = setup();
     const done = speech.listen();
     await flush();
+    FakeRecognition.last().fail('no-speech');
     FakeRecognition.last().end();
+    expect(FakeRecognition.instances).toHaveLength(2); // restarted silently, no error yet
+    await vi.advanceTimersByTimeAsync(LISTEN_MS + STOP_GRACE_MS);
     expect((await done).error.code).toBe('no-speech');
   });
 
-  it('stops after LISTEN_MS but still returns what was said', async () => {
+  it('stops after the window but still returns what was said', async () => {
     const { speech } = setup();
     const done = speech.listen();
     await flush();
@@ -499,6 +503,103 @@ describe('listen', () => {
     }
     const broken = setup({ recognition: Throws }).speech;
     expect((await broken.listen()).error.code).toBe('unknown');
+  });
+});
+
+// Real test, 29 Nov: quiet speech was missed while Google's own demo heard it. Nothing may be dropped for being
+// quiet or short; only validators and the read-back decide.
+describe('quiet and short answers', () => {
+  it('interim-as-final: words Chrome never made final still count', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    await flush();
+    FakeRecognition.last().hear(['हाँ'], { isFinal: false }); // a quiet, short हाँ
+    FakeRecognition.last().end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('a final result plus words still in progress are joined', async () => {
+    const { speech } = setup({ continuous: true });
+    const done = speech.listen();
+    await flush();
+    const rec = FakeRecognition.last();
+    rec.hear(['मकान नंबर']);
+    rec.hear(['414'], { isFinal: false });
+    rec.end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['मकान नंबर 414'] });
+  });
+
+  it('the "अब बोलिए" cue (onAudioStart) fires once, when the mic really captures', async () => {
+    const { speech } = setup();
+    const onAudioStart = vi.fn();
+    speech.listen({ onAudioStart });
+    await flush();
+    expect(onAudioStart).not.toHaveBeenCalled(); // start() alone is not enough
+    FakeRecognition.last().fire('audiostart');
+    expect(onAudioStart).toHaveBeenCalledTimes(1);
+    FakeRecognition.last().end(); // silence: silent restart
+    FakeRecognition.last().fire('audiostart');
+    expect(onAudioStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('desktop: continuous, and the answer ends 1.8 s after the last words, not at the first pause', async () => {
+    const { speech } = setup({ continuous: true });
+    const done = speech.listen();
+    await flush();
+    const rec = FakeRecognition.last();
+    expect(rec.continuous).toBe(true);
+    rec.hear(['मेरा नाम']);
+    await vi.advanceTimersByTimeAsync(END_SILENCE_MS - 100);
+    expect(rec.stopped).toBe(false); // a pause mid-answer
+    rec.hear(['रमेश कुमार']);
+    await vi.advanceTimersByTimeAsync(END_SILENCE_MS - 100);
+    expect(rec.stopped).toBe(false);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(rec.stopped).toBe(true);
+    rec.end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['मेरा नाम रमेश कुमार'] });
+  });
+
+  it('mobile (the default here): one short session, continuous = false', async () => {
+    const { speech } = setup();
+    speech.listen();
+    await flush();
+    expect(FakeRecognition.last().continuous).toBe(false);
+  });
+
+  it('a real error is not retried', async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    await flush();
+    FakeRecognition.last().fail('audio-capture');
+    FakeRecognition.last().end();
+    expect((await done).error.code).toBe('audio-capture');
+    expect(FakeRecognition.instances).toHaveLength(1);
+  });
+
+  it('records the event timeline with ms, and logs it to the console with ?debug=1', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const { synth, speech } = setup({ debug: true });
+    speech.listen({ lang: 'hi-IN' });
+    await flush();
+    const rec = FakeRecognition.last();
+    synth.clock = 250;
+    rec.fire('audiostart');
+    synth.clock = 900;
+    rec.fire('speechstart');
+    rec.hear(['हाँ'], { isFinal: false });
+    synth.clock = 1400;
+    rec.hear(['हाँ']);
+    rec.fire('speechend');
+    rec.end();
+    await flush();
+    const events = speech.voiceReport().timeline.map((e) => `${e.ms} ${e.type}${e.detail ? ` ${e.detail}` : ''}`);
+    expect(events).toEqual([
+      '0 listen hi-IN, continuous=false', '250 audiostart', '900 speechstart', '900 result interim "हाँ"',
+      '1400 result final "हाँ"', '1400 speechend', '1400 end',
+    ]);
+    expect(log).toHaveBeenCalledWith('[listen +250 ms] audiostart');
+    log.mockRestore();
   });
 });
 
