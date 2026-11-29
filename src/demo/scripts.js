@@ -45,6 +45,47 @@ export const DEMOS = [
       'नया फ़ॉर्म',
     ],
   },
+  {
+    id: 'fd',
+    label_hi: 'एफ़डी का डेमो',
+    label_en: 'FD form demo',
+    // The longer form: dates, choices, address, PIN code, a minimum amount, the period and the nominee.
+    steps: [
+      'हिंदी',
+      'हाँ जी',
+      'एफडी करनी है',
+      'सुनीता देवी शर्मा',
+      'हाँ',
+      'पंद्रह मार्च उन्नीस सौ अट्ठावन',
+      'सही है',
+      'महिला',
+      'जी हाँ',
+      '98765 43210',
+      'हाँ',
+      'मकान नंबर 12, गली नंबर 3, शिवाजी नगर', // Chrome's hi-IN writes numbers in an address as digits
+      'ठीक है',
+      'लखनऊ',
+      'हाँ',
+      'दो दो छह शून्य शून्य एक',
+      'हाँ',
+      { keypad: '123456789012' },
+      'हाँ',
+      {
+        say: 'पाँच सौ',
+        note: note('एफ़डी में कम से कम एक हज़ार रुपये चाहिए। ऐप वजह बताकर दोबारा पूछता है।', 'An FD needs at least ₹1,000: the app says why and asks again.'),
+      },
+      'पचास हज़ार',
+      'हाँ',
+      'दो साल',
+      'हाँ',
+      'सीता देवी',
+      'हाँ',
+      'मेरी बेटी है',
+      'हाँ',
+      'प्रिंट करो',
+      'नया फ़ॉर्म',
+    ],
+  },
 ];
 
 export const getDemo = (id) => DEMOS.find((d) => d.id === id) || null;

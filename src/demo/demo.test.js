@@ -51,6 +51,18 @@ describe('demo scripts drive the real engine', () => {
   });
 });
 
+it('fd: a below-minimum amount is rejected, and the whole form is filled in capitals', () => {
+  const states = playDemo(getDemo('fd'));
+  expect(states.some((s) => s.fieldId === 'amount' && s.notice?.hi === 'कम से कम एक हज़ार रुपये होने चाहिए।')).toBe(true);
+  const review = states.find((s) => s.phase === 'review');
+  const values = Object.fromEntries(Object.entries(review.values).map(([id, v]) => [id, v.display]));
+  expect(values).toEqual({
+    name: 'SUNITA DEVI SHARMA', dob: '15/03/1958', gender: 'FEMALE', mobile: '98765 43210',
+    address: 'MAKAN NUMBER 12, GALI NUMBER 3, SHIVAJI NAGAR', city: 'LUCKNOW', pin: '226001',
+    account: '1234 5678 9012', amount: '₹50,000', period: '24 MONTHS', nominee: 'SITA DEVI', relation: 'DAUGHTER',
+  });
+});
+
 describe('withDemo', () => {
   let real;
   let speech;
