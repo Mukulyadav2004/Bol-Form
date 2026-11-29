@@ -40,14 +40,16 @@ export function join(...parts) {
 
 const listOf = (items, lang) => {
   const or = lang === 'hi' ? 'या' : 'or';
-  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')}, ${or} ${items.at(-1)}`;
+  if (items.length < 3) return items.join(` ${or} `);
+  return `${items.slice(0, -1).join(', ')}, ${or} ${items.at(-1)}`;
 };
 
 export const P = {
   language: say('हिंदी या इंग्लिश? Hindi or English?'),
+  // Yes/no questions end by naming the two short answers; the buttons say the same (हाँ / नहीं).
   consent: say(
-    'आपकी जानकारी सिर्फ़ फ़ॉर्म भरने के लिए है, कुछ भी सेव नहीं होगा। आगे बढ़ें?',
-    'Your details are only used to fill the form, nothing is saved. Shall we continue?',
+    'आपकी जानकारी सिर्फ़ फ़ॉर्म भरने के लिए है, कुछ भी सेव नहीं होगा। आगे बढ़ें? हाँ या नहीं बोलिए।',
+    'Your details are only used to fill the form, nothing is saved. Shall we continue? Say yes or no.',
   ),
   bye: say('ठीक है, धन्यवाद। नमस्ते।', 'All right, thank you. Goodbye.'),
   chooseForm: (forms) =>
@@ -55,14 +57,17 @@ export const P = {
       `कौनसा फ़ॉर्म भरना है? बोलिए, ${listOf(forms.map((f) => f.choice.label_hi), 'hi')}।`,
       `Which form do you want to fill? Say ${listOf(forms.map((f) => f.choice.label_en), 'en')}.`,
     ),
-  sayYesNo: say('कृपया हाँ या नहीं बोलिए।', 'Please say yes or no.'),
+  // A yes/no or a choice that was unclear (nothing matched, a tie, "हाँ नहीं"): ask again, pointing at the buttons.
+  unclear: say('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं।', "Sorry, I didn't catch that. You can also press a button below."),
   notUnderstood: say('माफ़ कीजिए, समझ नहीं आया।', "Sorry, I didn't understand."),
   confirm: (pending) => {
-    if (!pending.speech) return say('स्क्रीन पर लिखा नंबर देखिए। सही है?', 'Please check the number on the screen. Is it right?');
+    if (!pending.speech) {
+      return say('स्क्रीन पर लिखा नंबर देखिए। सही है? हाँ या नहीं बोलिए।', 'Please check the number on the screen. Is it right? Say yes or no.');
+    }
     const typed = pending.via === 'typed';
     return say(
-      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है?`,
-      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right?`,
+      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है? हाँ या नहीं बोलिए।`,
+      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right? Say yes or no.`,
     );
   },
   ok: say('ठीक है।', 'OK.'),
@@ -217,20 +222,20 @@ function answerOpening(state, alternatives) {
 
   if (state.phase === 'language') {
     const lang = alternatives.map((alt) => matchChoice(alt, LANGUAGES)).find(Boolean)?.id;
-    return lang ? enterConsent({ ...state, lang }) : reask(state, P.notUnderstood);
+    return lang ? enterConsent({ ...state, lang }) : reask(state, P.unclear);
   }
   if (state.phase === 'consent') {
     const answer = yesNoOf(alternatives);
     if (answer === 'yes') return enterChooseForm(state);
     if (answer === 'no') return decline(state);
-    return reask(state, P.sayYesNo);
+    return reask(state, P.unclear);
   }
   // choose_form
   const choices = state.forms.map((f) => ({ id: f.id, ...f.choice }));
   const picked = alternatives.map((alt) => matchChoice(alt, choices)).find(Boolean);
   if (picked) return chooseForm(state, picked.id);
   if (state.forms.length === 1 && yesNoOf(alternatives) === 'yes') return chooseForm(state, state.forms[0].id);
-  return reask(state, P.notUnderstood);
+  return reask(state, P.unclear);
 }
 
 /** "No" to consent: say goodbye and go back to the start screen with nothing kept. */
@@ -256,7 +261,7 @@ function answerField(state, alternatives, via) {
     if (answer === 'no') return rejectPending(state);
     // Not a yes or no: maybe the corrected value straight away ("नहीं" left out). Otherwise ask for yes/no.
     const result = pickValid(field, alternatives, validateOptions(state));
-    return result.ok ? toConfirm(state, result, via) : reask(state, P.sayYesNo);
+    return result.ok ? toConfirm(state, result, via) : reask(state, P.unclear);
   }
   const result = pickValid(field, alternatives, validateOptions(state));
   return result.ok ? toConfirm(state, result, via) : failAttempt(state, result.error);

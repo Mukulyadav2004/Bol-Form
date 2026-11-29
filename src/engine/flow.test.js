@@ -47,7 +47,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
   it('asks the language again when the answer is unclear', () => {
     const state = play(START, 'पता नहीं');
     expect(state.phase).toBe('language');
-    expect(state.turn.say).toEqual(join(P.notUnderstood, P.language));
+    expect(state.turn.say).toEqual(join(P.unclear, P.language));
     expect(state.turn.id).toBe(2);
   });
 
@@ -56,11 +56,20 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
   });
 
   it('moves on to the form choice when consent is given', () => {
-    for (const yes of ['हाँ', 'जी हाँ', 'ठीक है', 'yes', { type: 'YES' }]) {
+    for (const yes of ['हाँ', 'जी हाँ', 'ठीक है', 'yes', 'आगे बढ़े और हाँ', 'ok चलो', { type: 'YES' }]) {
       const state = play(START, 'हिंदी', yes);
       expect(state.phase).toBe('choose_form');
-      expect(state.turn.say.hi).toContain('पैसे निकालने की पर्ची');
+      expect(state.turn.say.hi).toBe('कौनसा फ़ॉर्म भरना है? बोलिए, पर्ची।'); // short option names
     }
+  });
+
+  it('asks again, pointing at the buttons, for a yes that contradicts itself', () => {
+    const state = play(START, 'हिंदी', 'हाँ नहीं');
+    expect(state.phase).toBe('consent');
+    expect(state.turn.say.hi).toBe(
+      'माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं। आपकी जानकारी सिर्फ़ फ़ॉर्म भरने के लिए है, कुछ भी सेव नहीं होगा। आगे बढ़ें? हाँ या नहीं बोलिए।',
+    );
+    expect(play(START, 'हिंदी', 'मत बढ़ो').phase).toBe('idle'); // a no: goodbye
   });
 
   it('says goodbye and keeps nothing when consent is refused', () => {
@@ -75,7 +84,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
   it('asks for a clear yes or no on consent', () => {
     const state = play(START, 'हिंदी', 'शायद');
     expect(state.phase).toBe('consent');
-    expect(state.turn.say).toEqual(join(P.sayYesNo, P.consent));
+    expect(state.turn.say).toEqual(join(P.unclear, P.consent));
   });
 
   it('repeats the question on "दोबारा" without counting it as an answer', () => {
@@ -84,7 +93,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
     expect(state.turn.say).toEqual(P.consent);
   });
 
-  it.each(['पैसे निकालने की पर्ची', 'पर्ची', 'withdrawal'])('form "%s" opens the withdrawal slip at the name', (said) => {
+  it.each(['पैसे निकालने की पर्ची', 'पर्ची', 'withdrawal', 'पहला वाला', 'पैसे निकालने हैं'])('form "%s" opens the withdrawal slip at the name', (said) => {
     const state = play(START, 'हिंदी', 'हाँ', said);
     expect(state).toMatchObject({ phase: 'field', formId: 'withdrawal', fieldId: 'name', step: 'ask' });
     expect(state.turn.say.hi).toBe('खाताधारक का पूरा नाम बताइए।');
@@ -125,7 +134,7 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     const state = play(...atName, 'मेरा नाम रमेश कुमार है');
     expect(state).toMatchObject({ phase: 'field', fieldId: 'name', step: 'confirm' });
     expect(state.pending).toMatchObject({ value: 'RAMESH KUMAR', display: 'RAMESH KUMAR', via: 'voice' });
-    expect(state.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है?');
+    expect(state.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है? हाँ या नहीं बोलिए।');
     expect(state.turn.listen).toBe(true);
   });
 
@@ -140,16 +149,16 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
   it('never reads the account number aloud', () => {
     const state = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'));
     expect(state.pending).toMatchObject({ value: '123456789012', display: '1234 5678 9012', speech: null });
-    expect(state.turn.say.hi).toBe('स्क्रीन पर लिखा नंबर देखिए। सही है?');
+    expect(state.turn.say.hi).toBe('स्क्रीन पर लिखा नंबर देखिए। सही है? हाँ या नहीं बोलिए।');
     expect(state.turn.say.hi).not.toMatch(/\d/);
   });
 
   it('reads an amount back in words and a mobile number digit by digit', () => {
     const amount = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'डेढ़ लाख');
     expect(amount.pending.value).toBe(150000);
-    expect(amount.turn.say.hi).toBe('आपने कहा: एक लाख पचास हज़ार रुपये। सही है?');
+    expect(amount.turn.say.hi).toBe('आपने कहा: एक लाख पचास हज़ार रुपये। सही है? हाँ या नहीं बोलिए।');
     const mobile = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', '98765 43210');
-    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है?');
+    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है? हाँ या नहीं बोलिए।');
   });
 
   it('fills the whole slip and reaches review', () => {
@@ -163,7 +172,7 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
   it('says "आपने लिखा" for a typed answer', () => {
     const state = play(...atName, typed('Ramesh Kumar'));
     expect(state.pending).toMatchObject({ value: 'RAMESH KUMAR', via: 'typed' });
-    expect(state.turn.say.hi).toBe('आपने लिखा: Ramesh Kumar। सही है?');
+    expect(state.turn.say.hi).toBe('आपने लिखा: Ramesh Kumar। सही है? हाँ या नहीं बोलिए।');
   });
 
   it('confirms with the big buttons too', () => {
@@ -221,7 +230,7 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     const toAmount = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार'];
     const state = play(...toAmount, 'क्या पता');
     expect(state).toMatchObject({ step: 'confirm', attempts: 0 });
-    expect(state.turn.say.hi).toBe('कृपया हाँ या नहीं बोलिए। आपने कहा: पाँच हज़ार रुपये। सही है?');
+    expect(state.turn.say.hi).toBe('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं। आपने कहा: पाँच हज़ार रुपये। सही है? हाँ या नहीं बोलिए।');
   });
 });
 
@@ -274,7 +283,7 @@ describe('global commands', () => {
   it('repeats the question on "दोबारा" or "क्या", and the read-back in the confirm step', () => {
     expect(play(...atAmount, 'दोबारा').turn.say.hi).toBe('कितने रुपये निकालने हैं?');
     expect(play(...atAmount, 'क्या बोला').turn.say.hi).toBe('कितने रुपये निकालने हैं?');
-    expect(play(...atAmount, 'पाँच हज़ार', 'फिर से बोलिए').turn.say.hi).toBe('आपने कहा: पाँच हज़ार रुपये। सही है?');
+    expect(play(...atAmount, 'पाँच हज़ार', 'फिर से बोलिए').turn.say.hi).toBe('आपने कहा: पाँच हज़ार रुपये। सही है? हाँ या नहीं बोलिए।');
   });
 
   it('does not treat an answer that starts with a command word as a command', () => {
@@ -461,7 +470,7 @@ describe('after printing and inactivity (decision D)', () => {
     const warned = play(...atName, 'रमेश कुमार', { type: 'INACTIVE' });
     const back = reduce(warned, { type: 'STILL_HERE' });
     expect(back).toMatchObject({ warned: false, step: 'confirm' });
-    expect(back.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है?');
+    expect(back.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है? हाँ या नहीं बोलिए।');
     expect(reduce(warned, { type: 'YES' })).toMatchObject({ warned: false, fieldId: 'account' });
   });
 

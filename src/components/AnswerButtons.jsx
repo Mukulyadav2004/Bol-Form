@@ -42,11 +42,8 @@ export default function AnswerButtons({ state, status, dispatch }) {
   } else if (phase === 'consent' || (phase === 'field' && step === 'confirm')) {
     main = (
       <>
-        {phase === 'consent' ? (
-          <Btn kind="yes" icon="✔" hi="हाँ, आगे बढ़ें" en="Yes, continue" lang={lang} onClick={() => dispatch({ type: 'YES' })} />
-        ) : (
-          <Btn kind="yes" icon="✔" hi="हाँ, सही है" en="Yes, correct" lang={lang} onClick={() => dispatch({ type: 'YES' })} />
-        )}
+        {/* Short labels: the button names the word to say. Any yes or no phrasing is understood anyway. */}
+        <Btn kind="yes" icon="✔" hi="हाँ" en="Yes" lang={lang} onClick={() => dispatch({ type: 'YES' })} />
         <Btn kind="no" icon="✘" hi="नहीं" en="No" lang={lang} onClick={() => dispatch({ type: 'NO' })} />
       </>
     );
