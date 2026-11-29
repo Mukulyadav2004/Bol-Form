@@ -16,6 +16,11 @@ import { askableFields, getForm } from '../forms/index.js';
 export const MAX_ATTEMPTS = 3; // the same field failing this often hands over to staff and typing (§6)
 export const MAX_SILENCES = 2; // this many silences in a row stops the mic and opens the typed box (§6)
 
+// Decision D: nothing is kept for the next person.
+export const WARN_AFTER_MS = 90_000; // no activity: "are you still there?"
+export const RESET_AFTER_MS = 120_000; // no activity: clear everything and go back to the start screen
+export const AFTER_PRINT_MS = 60_000; // after printing: clear everything (afterprint can't tell print from cancel)
+
 export const LANGUAGES = [
   { id: 'hi', label_hi: 'हिंदी', label_en: 'Hindi', synonyms: ['हिन्दी', 'hindi'] },
   { id: 'en', label_hi: 'इंग्लिश', label_en: 'English', synonyms: ['अंग्रेज़ी', 'अंग्रेजी', 'angrezi', 'english'] },
@@ -74,7 +79,15 @@ export const P = {
   reviewChange: say('कुछ बदलना हो तो उसका नाम बोलिए, जैसे नाम बदलो।', 'To change something, say its name, like change name.'),
   reviewWhat: say('क्या बदलना है? उसका नाम बोलिए, या स्क्रीन पर दबाइए।', 'What should I change? Say its name, or tap it on the screen.'),
   printed: say('फ़ॉर्म तैयार है। कृपया साइन करके काउंटर पर जमा करें।', 'The form is ready. Please sign it and hand it in at the counter.'),
+  afterPrint: say(
+    'दोबारा प्रिंट के लिए बोलिए, प्रिंट। नया फ़ॉर्म भरना हो तो बोलिए, नया फ़ॉर्म।',
+    'To print again, say print. To fill a new form, say new form.',
+  ),
+  thanks: say('धन्यवाद। नमस्ते।', 'Thank you. Goodbye.'),
+  stillThere: say('क्या आप अभी भी यहाँ हैं? जारी रखने के लिए बटन दबाइए।', 'Are you still there? Press the button to continue.'),
 };
+
+const NEW_FORM_WORDS = new Set(wordKeys('नया नई नए दूसरा दूसरी अगला new another next'));
 
 const PRINT_WORDS = new Set(wordKeys('प्रिंट प्रिंटआउट छापो छापिए छाप print printout'));
 const saysPrint = (alternatives) => alternatives.some((alt) => wordKeys(alt).some((k) => PRINT_WORDS.has(k)));
@@ -106,6 +119,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     typedOpen: false, // the typed answer box is open
     micOff: false, // recognition can't work here (blocked, unsupported, network): keep talking, stop listening
     paused: false, // "रुको": nothing is said or heard until the continue button
+    warned: false, // the inactivity warning is showing
     heard: null, // the last thing heard or typed, for the screen
     notice: null, // why the question is being asked again ({ hi, en }), for the screen
     prompt: null, // the last thing said, for the screen (stays when a turn says nothing)
@@ -189,6 +203,8 @@ export function reask(state, prefix = null) {
     }
     case 'review':
       return withTurn(state, join(prefix, P.reviewHow));
+    case 'printed':
+      return withTurn(state, join(prefix, P.afterPrint));
     default:
       return state;
   }
@@ -321,7 +337,22 @@ function answerReview(state, alternatives) {
 
 /** PRINT (§6.8): the runner calls window.print() first, then says the form is ready. */
 function printForm(state) {
-  return withTurn({ ...state, phase: 'printed', notice: null }, P.printed, { listen: false, print: true });
+  return withTurn({ ...state, phase: 'printed', notice: null, silences: 0 }, join(P.printed, P.afterPrint), { print: true });
+}
+
+/** After printing (decision D): print again, or start a new form. Everything is cleared either way soon. */
+function answerPrinted(state, alternatives) {
+  const command = matchCommand(firstAlt(alternatives));
+  if (command) return command.type === 'pause' ? pause(state) : reask(state);
+  if (saysPrint(alternatives)) return printForm(state);
+  if (alternatives.some((alt) => wordKeys(alt).some((k) => NEW_FORM_WORDS.has(k)))) return finish(state);
+  return reask(state, P.notUnderstood);
+}
+
+/** Done: clear every answer and go back to the start screen for the next person. */
+function finish(state, { silent = false } = {}) {
+  const fresh = { ...initialState({ forms: state.forms, seq: state.seq }), lang: state.lang };
+  return silent ? { ...fresh, turn: null } : withTurn(fresh, P.thanks, { listen: false });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -363,6 +394,8 @@ function pause(state) {
 
 function recognitionError(state, error) {
   const message = error?.message || say('कुछ गड़बड़ हुई।', 'Something went wrong.');
+  // After printing, silence is normal: the person is busy signing. Stop listening without a word.
+  if (state.phase === 'printed') return withTurn(state, null, { listen: false });
   if (error?.retry) {
     const silences = state.silences + 1;
     if (silences >= MAX_SILENCES) {
@@ -378,10 +411,20 @@ function recognitionError(state, error) {
 // ---------------------------------------------------------------------------------------------------------
 // The reducer
 
-const WHILE_PAUSED = new Set(['START', 'RESUME']);
+const WHILE_PAUSED = new Set(['START', 'RESUME', 'INACTIVE', 'TIMEOUT', 'STILL_HERE']);
+
+/** Which timer should run now: { ms, action } or null. Restarted on every turn and every key or tap. */
+export function nextTimeout(state) {
+  if (state.phase === 'idle') return null;
+  if (state.phase === 'printed') return { ms: AFTER_PRINT_MS, action: { type: 'TIMEOUT' } };
+  if (state.warned) return { ms: RESET_AFTER_MS - WARN_AFTER_MS, action: { type: 'TIMEOUT' } };
+  return { ms: WARN_AFTER_MS, action: { type: 'INACTIVE' } };
+}
 
 export function reduce(state, action) {
   if (state.paused && !WHILE_PAUSED.has(action.type)) return state;
+  // Anything the person does answers the inactivity warning.
+  if (state.warned && !['INACTIVE', 'TIMEOUT', 'STILL_HERE'].includes(action.type)) state = { ...state, warned: false };
   switch (action.type) {
     case 'START':
       return enterLanguage({
@@ -399,8 +442,22 @@ export function reduce(state, action) {
       if (['language', 'consent', 'choose_form'].includes(state.phase)) return answerOpening(heard, alternatives);
       if (state.phase === 'field') return answerField(heard, alternatives, action.via || 'voice');
       if (state.phase === 'review') return answerReview(heard, alternatives);
+      if (state.phase === 'printed') return answerPrinted(heard, alternatives);
       return state;
     }
+
+    case 'NEW_FORM':
+      return state.phase === 'idle' ? state : finish(state);
+
+    case 'INACTIVE':
+      return state.phase === 'idle' || state.warned ? state : withTurn({ ...state, warned: true }, P.stillThere, { listen: false });
+
+    case 'STILL_HERE':
+      if (!state.warned) return state;
+      return state.paused ? withTurn({ ...state, warned: false }, P.paused, { listen: false }) : reask({ ...state, warned: false });
+
+    case 'TIMEOUT':
+      return state.phase === 'idle' ? state : finish(state, { silent: true });
 
     case 'RECOG_ERROR':
       return state.phase === 'idle' ? state : recognitionError(state, action.error);

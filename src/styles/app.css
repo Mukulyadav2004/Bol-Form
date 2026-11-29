@@ -639,3 +639,22 @@ body {
   font-size: 32px;
   line-height: 1;
 }
+
+/* ---------- after printing ---------- */
+.after-print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.after-print__icon {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1;
+}
+
+.after-print__note {
+  font-size: 22px;
+  color: var(--ink-soft);
+}

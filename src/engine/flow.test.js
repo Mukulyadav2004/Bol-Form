@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { initialState, reduce, P, join } from './flow.js';
+import { initialState, reduce, P, join, nextTimeout, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS } from './flow.js';
 import { FORMS } from '../forms/index.js';
 
 const NOW = new Date(2026, 10, 29, 10, 0).getTime();
@@ -405,7 +405,7 @@ describe('print', () => {
   it.each(['प्रिंट करो', 'print', 'हाँ सब सही है', 'छाप दो'])('"%s" on review prints, then says the form is ready', (said) => {
     const state = play(...filled, said);
     expect(state.phase).toBe('printed');
-    expect(state.turn).toMatchObject({ print: true, listen: false, say: P.printed });
+    expect(state.turn).toMatchObject({ print: true, listen: true, say: join(P.printed, P.afterPrint) });
     expect(state.values.name.value).toBe('RAMESH KUMAR');
   });
 
@@ -416,5 +416,56 @@ describe('print', () => {
 
   it('does not print on "नहीं, प्रिंट मत करो"', () => {
     expect(play(...filled, 'नहीं प्रिंट मत करो').phase).toBe('review');
+  });
+});
+
+describe('after printing and inactivity (decision D)', () => {
+  const printed = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', 'छोड़ो', 'प्रिंट करो'];
+
+  it('prints again on "प्रिंट" or the button', () => {
+    expect(play(...printed, 'दोबारा प्रिंट करो').turn.print).toBe(true);
+    expect(play(...printed, { type: 'PRINT' }).turn).toMatchObject({ print: true, id: play(...printed).turn.id + 1 });
+  });
+
+  it('clears everything for the next person on "नया फ़ॉर्म" or the button', () => {
+    for (const next of ['नया फ़ॉर्म', 'new form', { type: 'NEW_FORM' }]) {
+      const state = play(...printed, next);
+      expect(state).toMatchObject({ phase: 'idle', values: {}, formId: null, pending: null, heard: null });
+      expect(state.turn).toMatchObject({ say: P.thanks, listen: false });
+    }
+  });
+
+  it('stays quiet when nobody answers after printing', () => {
+    const state = play(...printed, silence);
+    expect(state.phase).toBe('printed');
+    expect(state.turn).toMatchObject({ say: null, listen: false });
+  });
+
+  it('clears everything 60 s after printing', () => {
+    expect(nextTimeout(play(...printed))).toEqual({ ms: AFTER_PRINT_MS, action: { type: 'TIMEOUT' } });
+    const cleared = play(...printed, { type: 'TIMEOUT' });
+    expect(cleared).toMatchObject({ phase: 'idle', values: {}, turn: null });
+  });
+
+  it('warns after 90 s without activity and clears 30 s later', () => {
+    const filling = play(...atName, 'रमेश कुमार');
+    expect(nextTimeout(filling)).toEqual({ ms: WARN_AFTER_MS, action: { type: 'INACTIVE' } });
+    const warned = reduce(filling, { type: 'INACTIVE' });
+    expect(warned).toMatchObject({ warned: true, pending: { value: 'RAMESH KUMAR' } });
+    expect(warned.turn).toMatchObject({ say: P.stillThere, listen: false });
+    expect(nextTimeout(warned)).toEqual({ ms: RESET_AFTER_MS - WARN_AFTER_MS, action: { type: 'TIMEOUT' } });
+    expect(reduce(warned, { type: 'TIMEOUT' })).toMatchObject({ phase: 'idle', values: {}, pending: null });
+  });
+
+  it('carries on where it was when the person is still there', () => {
+    const warned = play(...atName, 'रमेश कुमार', { type: 'INACTIVE' });
+    const back = reduce(warned, { type: 'STILL_HERE' });
+    expect(back).toMatchObject({ warned: false, step: 'confirm' });
+    expect(back.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है?');
+    expect(reduce(warned, { type: 'YES' })).toMatchObject({ warned: false, fieldId: 'account' });
+  });
+
+  it('has no timer on the start screen', () => {
+    expect(nextTimeout(initialState({ forms: FORMS }))).toBeNull();
   });
 });

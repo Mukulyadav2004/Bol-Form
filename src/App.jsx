@@ -7,9 +7,10 @@ import Say from './components/Say.jsx';
 import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
+import AfterPrint from './components/AfterPrint.jsx';
 import PrintedForm from './print/PrintedForm.jsx';
 import { FORMS } from './forms/index.js';
-import { initialState, reduce, currentField, currentForm } from './engine/flow.js';
+import { initialState, reduce, currentField, currentForm, nextTimeout, P } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 
@@ -22,6 +23,26 @@ export default function App() {
   useEffect(() => {
     speech.loadVoices();
   }, [speech]);
+
+  // Inactivity and after-print timers (decision D). Every turn, key press or tap starts the count again.
+  const [activity, setActivity] = useState(0);
+  useEffect(() => {
+    const bump = () => setActivity((n) => n + 1);
+    window.addEventListener('keydown', bump);
+    window.addEventListener('pointerdown', bump);
+    return () => {
+      window.removeEventListener('keydown', bump);
+      window.removeEventListener('pointerdown', bump);
+    };
+  }, []);
+  const timer = nextTimeout(state);
+  useEffect(() => {
+    if (!timer) return undefined;
+    const id = setTimeout(() => dispatch(timer.action), timer.ms);
+    return () => clearTimeout(id);
+    // timer is derived from phase and warned; re-arm on those, on each new turn and on activity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase, state.warned, state.turn?.id, activity]);
 
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
   const field = currentField(state);
@@ -66,8 +87,18 @@ export default function App() {
         </ReviewScreen>
       );
       break;
+    case 'printed':
+      screen = <AfterPrint state={state} status={status} dispatch={dispatch} />;
+      break;
     default:
       screen = null;
+  }
+
+  let hold = null;
+  if (state.warned) {
+    hold = <Hold text={P.stillThere} lang={state.lang} onContinue={() => dispatch({ type: 'STILL_HERE' })} />;
+  } else if (state.paused) {
+    hold = <Hold text={state.prompt} lang={state.lang} onContinue={() => dispatch({ type: 'RESUME' })} />;
   }
 
   return (
@@ -81,7 +112,7 @@ export default function App() {
         </header>
 
         <main className={`app__main app__main--${state.phase}`}>
-          {state.paused ? <Paused state={state} dispatch={dispatch} /> : screen}
+          {hold || screen}
         </main>
 
         <footer className="footer">
@@ -98,12 +129,12 @@ export default function App() {
   );
 }
 
-/** "रुको": one big button to carry on, nothing else on screen. */
-function Paused({ state, dispatch }) {
+/** Paused ("रुको") or the inactivity warning: one big button to carry on, nothing else on screen. */
+function Hold({ text, lang, onContinue }) {
   return (
     <section className="panel prompt-screen">
-      <Say text={state.prompt} lang={state.lang} className="prompt-screen__text" />
-      <button type="button" className="btn btn--huge" onClick={() => dispatch({ type: 'RESUME' })} autoFocus>
+      <Say text={text} lang={lang} className="prompt-screen__text" />
+      <button type="button" className="btn btn--huge" onClick={onContinue} autoFocus>
         <span className="btn__mic" aria-hidden="true">
           ▶
         </span>
