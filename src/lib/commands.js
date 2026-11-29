@@ -153,16 +153,26 @@ const containsKeys = (haystack, needle) => {
   return false;
 };
 
+/** A field's label and aliases as key lists, without possessives ("नॉमिनी का नाम" -> नॉमिनी नाम), like the answer. */
 function fieldPhrases(field) {
-  return [field.label_hi, field.label_en, ...(field.aliases || [])].filter(Boolean).map((p) => wordKeys(p));
+  return [field.label_hi, field.label_en, ...(field.aliases || [])]
+    .filter(Boolean)
+    .map((p) => wordKeys(p).filter((k) => !POSSESSIVES.has(k)))
+    .filter((p) => p.length);
 }
 
-/** Which field does "<field> बदलो" name? Exact phrase first, then a single field whose alias is contained. */
+/**
+ * Which field does "<field> बदलो" name? An exact phrase first; otherwise the field with the longest phrase
+ * inside the answer, so "नॉमिनी का नाम" is the nominee's name and not the name. A tie names no field.
+ */
 function findField(keys, fields) {
   const exact = fields.filter((f) => fieldPhrases(f).some((p) => sameKeys(p, keys)));
   if (exact.length === 1) return exact[0].id;
-  const partial = fields.filter((f) => fieldPhrases(f).some((p) => p.length && containsKeys(keys, p)));
-  return partial.length === 1 ? partial[0].id : null;
+  const longest = fields.map((f) => Math.max(0, ...fieldPhrases(f).filter((p) => containsKeys(keys, p)).map((p) => p.length)));
+  const best = Math.max(0, ...longest);
+  if (!best) return null;
+  const winners = fields.filter((_, i) => longest[i] === best);
+  return winners.length === 1 ? winners[0].id : null;
 }
 
 /**

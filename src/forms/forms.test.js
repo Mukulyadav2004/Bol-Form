@@ -58,8 +58,15 @@ describe('choosing a form by voice', () => {
     ['पर्ची भरनी है', 'withdrawal'],
     ['withdrawal slip', 'withdrawal'],
     ['पैसे निकालने हैं', 'withdrawal'],
+    ['fd करना है', 'fd'],
+    ['एफ डी', 'fd'],
+    ['फिक्स्ड डिपॉजिट खोलना है', 'fd'],
+    ['पैसे जमा करने हैं', 'fd'],
+    ['पहला वाला', 'withdrawal'],
+    ['दूसरा वाला', 'fd'],
+    ['पर्ची या एफडी', null],
   ])('%s -> %s', (said, expected) => {
-    expect(matchChoice(said, choices)?.id).toBe(expected);
+    expect(matchChoice(said, choices)?.id ?? null).toBe(expected);
   });
 });
 
@@ -89,5 +96,38 @@ describe('withdrawal slip values', () => {
     expect(printText(field('amount'), values, STARTED)).toBe('12,500/-');
     expect(printText(field('mobile'), values, STARTED)).toBe('');
     expect(printText(field('name'), {}, STARTED)).toBe('');
+  });
+});
+
+describe('FD form values', () => {
+  const form = getForm(FORMS, 'fd');
+  const field = (id) => form.fields.find((f) => f.id === id);
+  const today = new Date(STARTED);
+
+  it('takes a date of birth of someone 18 or older only', () => {
+    expect(validate(field('dob'), 'पंद्रह मार्च उन्नीस सौ अट्ठावन', { today })).toMatchObject({ ok: true, display: '15/03/1958' });
+    expect(validate(field('dob'), '1 जनवरी 2015', { today })).toMatchObject({ ok: false, error: { code: 'age_too_young', minAge: 18 } });
+  });
+
+  it('needs at least ₹1,000 and offers 1, 2, 3 or 5 years', () => {
+    expect(validate(field('amount'), 'पाँच सौ')).toMatchObject({ ok: false, error: { code: 'amount_min', min: 1000 } });
+    expect(validate(field('amount'), 'पचास हज़ार')).toMatchObject({ ok: true, value: 50000 });
+    expect(validate(field('period'), 'दो साल')).toMatchObject({ ok: true, value: 24, display: '24 MONTHS' });
+    expect(validate(field('period'), 'चार साल')).toMatchObject({ ok: false, error: { code: 'months_not_allowed' } });
+  });
+
+  it('understands gender and nominee relation in any wording', () => {
+    expect(validate(field('gender'), 'जी मैं औरत हूँ')).toMatchObject({ ok: true, value: 'female', display: 'FEMALE' });
+    expect(validate(field('relation'), 'मेरी पत्नी है')).toMatchObject({ ok: true, value: 'wife' });
+    expect(validate(field('relation'), 'बिटिया')).toMatchObject({ ok: true, value: 'daughter' });
+    expect(validate(field('relation'), 'मेरा भाई')).toMatchObject({ ok: true, value: 'other' });
+  });
+
+  it('tells the PIN code apart from a bank PIN, and keeps the nominee apart from the name', () => {
+    expect(field('pin').help_hi).toContain('बैंक का पिन नहीं');
+    const fields = askableFields(form);
+    expect(matchCommand('नॉमिनी का नाम बदलो', { fields })).toEqual({ type: 'change', fieldId: 'nominee' });
+    expect(matchCommand('नाम बदलो', { fields })).toEqual({ type: 'change', fieldId: 'name' });
+    expect(matchCommand('मेरा नाम बदलो', { fields })).toEqual({ type: 'change', fieldId: 'name' });
   });
 });

@@ -1,0 +1,215 @@
+{
+  "id": "fd",
+  "title_en": "Fixed deposit opening form",
+  "title_hi": "एफ़डी खोलने का फ़ॉर्म",
+  "choice": {
+    "label_hi": "एफ़डी",
+    "label_en": "FD",
+    "keywords": [
+      "fd", "f d", "एफडी", "एफ डी", "fixed deposit", "fixed", "deposit", "term deposit", "फिक्स्ड डिपॉजिट", "फिक्स्ड",
+      "डिपॉजिट", "जमा", "सावधि", "सावधि जमा", "एफडी फॉर्म"
+    ]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "name",
+      "required": true,
+      "label_en": "Full name",
+      "label_hi": "पूरा नाम",
+      "question_hi": "आपका पूरा नाम क्या है?",
+      "question_en": "What is your full name?",
+      "help_hi": "पासबुक में जो नाम है वही बोलिए, जैसे सुनीता देवी शर्मा।",
+      "help_en": "Say the name in your passbook, for example Sunita Devi Sharma.",
+      "aliases": ["नाम", "अपना नाम", "name", "my name"],
+      "summary": true
+    },
+    {
+      "id": "dob",
+      "type": "date",
+      "required": true,
+      "minAge": 18,
+      "maxAge": 110,
+      "label_en": "Date of birth",
+      "label_hi": "जन्म तिथि",
+      "question_hi": "आपकी जन्म तिथि क्या है?",
+      "question_en": "What is your date of birth?",
+      "help_hi": "दिन, महीना और साल बोलिए, जैसे पंद्रह मार्च उन्नीस सौ अट्ठावन।",
+      "help_en": "Say the day, month and year, for example 15 March 1958.",
+      "aliases": ["जन्मतिथि", "जन्म तारीख", "जन्मदिन", "तारीख", "date of birth", "birth date", "birthday", "dob"]
+    },
+    {
+      "id": "gender",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "male", "label_hi": "पुरुष", "label_en": "Male", "keywords": ["आदमी", "मर्द", "मेल", "man", "gents"] },
+        { "id": "female", "label_hi": "महिला", "label_en": "Female", "keywords": ["औरत", "स्त्री", "फीमेल", "लेडीज", "woman", "lady"] },
+        { "id": "other", "label_hi": "अन्य", "label_en": "Other", "keywords": ["other", "ट्रांसजेंडर", "transgender", "थर्ड जेंडर"] }
+      ],
+      "label_en": "Gender",
+      "label_hi": "लिंग",
+      "question_hi": "आप पुरुष हैं, महिला हैं, या अन्य?",
+      "question_en": "Are you male, female or other?",
+      "help_hi": "पुरुष, महिला या अन्य बोलिए, या नीचे बटन दबाइए।",
+      "help_en": "Say male, female or other, or press a button below.",
+      "aliases": ["लिंग", "gender"]
+    },
+    {
+      "id": "mobile",
+      "type": "mobile",
+      "required": true,
+      "label_en": "Mobile number",
+      "label_hi": "मोबाइल नंबर",
+      "question_hi": "आपका मोबाइल नंबर क्या है?",
+      "question_en": "What is your mobile number?",
+      "help_hi": "दस अंकों का नंबर बोलिए, दो-दो अंक करके भी बोल सकते हैं।",
+      "help_en": "Say the ten-digit number. You can say it two digits at a time.",
+      "aliases": ["मोबाइल", "फ़ोन", "फ़ोन नंबर", "mobile", "phone", "phone number"]
+    },
+    {
+      "id": "address",
+      "type": "address",
+      "required": true,
+      "label_en": "Address",
+      "label_hi": "पता",
+      "question_hi": "आपका पता बताइए: मकान नंबर, गली और मोहल्ला।",
+      "question_en": "What is your address: house number, street and area?",
+      "help_hi": "जैसे मकान नंबर बारह, गली नंबर तीन, शिवाजी नगर।",
+      "help_en": "For example, house 12, lane 3, Shivaji Nagar.",
+      "aliases": ["पता", "घर का पता", "address"]
+    },
+    {
+      "id": "city",
+      "type": "text",
+      "required": true,
+      "label_en": "City or district",
+      "label_hi": "शहर या ज़िला",
+      "question_hi": "आपका शहर या ज़िला कौनसा है?",
+      "question_en": "Which city or district do you live in?",
+      "help_hi": "शहर या ज़िले का नाम बोलिए, जैसे लखनऊ।",
+      "help_en": "Say the name of the city or district, for example Lucknow.",
+      "aliases": ["शहर", "ज़िला", "जिला", "city", "district"]
+    },
+    {
+      "id": "pin",
+      "type": "pin",
+      "required": true,
+      "label_en": "PIN code",
+      "label_hi": "पिन कोड",
+      "question_hi": "आपके इलाके का छह अंकों का पिन कोड क्या है?",
+      "question_en": "What is the six-digit PIN code of your area?",
+      "help_hi": "यह डाक का पिन कोड है, बैंक का पिन नहीं। जैसे दो दो छह शून्य शून्य एक।",
+      "help_en": "This is the postal PIN code, not a bank PIN. For example 226001.",
+      "aliases": ["पिन", "पिनकोड", "pin", "pin code", "pincode"]
+    },
+    {
+      "id": "account",
+      "type": "keypad",
+      "required": true,
+      "label_en": "Savings account number",
+      "label_hi": "बचत खाता संख्या",
+      "question_hi": "जिस बचत खाते से पैसा जाएगा, उसकी संख्या नीचे के बटनों से दबाइए।",
+      "question_en": "Enter the number of the savings account the money comes from, on the keypad.",
+      "help_hi": "खाता संख्या पासबुक के पहले पन्ने पर लिखी होती है।",
+      "help_en": "The account number is on the first page of the passbook.",
+      "aliases": ["खाता", "खाता नंबर", "खाता संख्या", "अकाउंट", "अकाउंट नंबर", "account", "account number"]
+    },
+    {
+      "id": "amount",
+      "type": "amount",
+      "required": true,
+      "min": 1000,
+      "max": 9999999,
+      "label_en": "Deposit amount",
+      "label_hi": "जमा रकम",
+      "question_hi": "एफ़डी में कितने रुपये जमा करने हैं?",
+      "question_en": "How much do you want to put in the FD?",
+      "help_hi": "कम से कम एक हज़ार रुपये, जैसे पचास हज़ार, या डेढ़ लाख।",
+      "help_en": "At least one thousand rupees, for example fifty thousand.",
+      "aliases": ["रकम", "राशि", "पैसे", "रुपये", "जमा रकम", "amount", "money"],
+      "summary": true
+    },
+    {
+      "id": "amount_words",
+      "type": "derived",
+      "derive": "amountWords",
+      "from": "amount",
+      "label_en": "Rupees in words",
+      "label_hi": "रुपये शब्दों में"
+    },
+    {
+      "id": "period",
+      "type": "months",
+      "required": true,
+      "allowed": [12, 24, 36, 60],
+      "label_en": "Period",
+      "label_hi": "अवधि",
+      "question_hi": "कितने समय के लिए? एक, दो, तीन, या पाँच साल।",
+      "question_en": "For how long? One, two, three or five years.",
+      "help_hi": "साल या महीने बोलिए, जैसे दो साल, या चौबीस महीने।",
+      "help_en": "Say years or months, for example two years, or 24 months.",
+      "aliases": ["अवधि", "समय", "साल", "period", "time", "years"],
+      "summary": true
+    },
+    {
+      "id": "nominee",
+      "type": "name",
+      "required": true,
+      "label_en": "Nominee name",
+      "label_hi": "नॉमिनी का नाम",
+      "question_hi": "नॉमिनी का पूरा नाम बताइए।",
+      "question_en": "What is the nominee's full name?",
+      "help_hi": "आपके बाद यह पैसा जिसे मिले, उसका नाम, जैसे सीता देवी।",
+      "help_en": "The person who gets this money after you, for example Sita Devi.",
+      "aliases": ["नॉमिनी", "नामिनी", "नामांकित", "nominee", "nominee name"]
+    },
+    {
+      "id": "relation",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "wife", "label_hi": "पत्नी", "label_en": "Wife", "keywords": ["बीवी", "वाइफ", "घरवाली", "धर्मपत्नी", "wife"] },
+        { "id": "husband", "label_hi": "पति", "label_en": "Husband", "keywords": ["हसबैंड", "घरवाला", "पतिदेव", "husband"] },
+        { "id": "son", "label_hi": "बेटा", "label_en": "Son", "keywords": ["बेटे", "पुत्र", "लड़का", "सन", "son"] },
+        { "id": "daughter", "label_hi": "बेटी", "label_en": "Daughter", "keywords": ["बिटिया", "पुत्री", "लड़की", "डॉटर", "daughter"] },
+        {
+          "id": "other", "label_hi": "अन्य", "label_en": "Other",
+          "keywords": ["कोई और", "दूसरा कोई", "माँ", "मां", "पिता", "भाई", "बहन", "other", "mother", "father", "brother", "sister"]
+        }
+      ],
+      "label_en": "Relation to you",
+      "label_hi": "आपसे रिश्ता",
+      "question_hi": "नॉमिनी आपके क्या लगते हैं? पत्नी, पति, बेटा, बेटी, या अन्य।",
+      "question_en": "How is the nominee related to you? Wife, husband, son, daughter or other.",
+      "help_hi": "रिश्ता बोलिए, जैसे पत्नी, या नीचे बटन दबाइए।",
+      "help_en": "Say the relation, for example wife, or press a button below.",
+      "aliases": ["रिश्ता", "संबंध", "relation", "relationship"]
+    },
+    {
+      "id": "date",
+      "type": "derived",
+      "derive": "today",
+      "label_en": "Date",
+      "label_hi": "तारीख"
+    }
+  ],
+  "print": {
+    "title_en": "FIXED DEPOSIT OPENING FORM",
+    "title_hi": "सावधि जमा (एफ़डी) खाता खोलने का फ़ॉर्म",
+    "rows": [
+      [{ "field": "date", "style": "date", "align": "end" }],
+      [{ "field": "name", "boxes": 26 }],
+      [{ "field": "dob", "style": "date" }, { "field": "gender", "style": "line" }, { "field": "mobile", "boxes": 10 }],
+      [{ "field": "address", "style": "line" }],
+      [{ "field": "city", "boxes": 20 }, { "field": "pin", "boxes": 6 }],
+      [{ "field": "account", "boxes": 18 }],
+      [{ "field": "amount", "style": "amount" }, { "field": "period", "style": "line" }],
+      [{ "field": "amount_words", "style": "line" }],
+      [{ "field": "nominee", "boxes": 26 }],
+      [{ "field": "relation", "style": "line" }]
+    ],
+    "signature_en": "Signature or thumb impression of the depositor",
+    "signature_hi": "जमाकर्ता के हस्ताक्षर या अँगूठे का निशान"
+  }
+}

@@ -60,14 +60,8 @@ describe('answerTokens', () => {
   });
 });
 
-// The form choice: the real withdrawal slip, and the FD form's keywords (its schema comes in M4).
-const FORM_OPTIONS = [
-  { id: 'withdrawal', ...FORMS.find((f) => f.id === 'withdrawal').choice },
-  {
-    id: 'fd', label_hi: 'एफ़डी', label_en: 'FD',
-    keywords: ['fd', 'f d', 'एफडी', 'एफ डी', 'fixed deposit', 'fixed', 'deposit', 'फिक्स्ड डिपॉजिट', 'फिक्स्ड', 'डिपॉजिट', 'जमा', 'सावधि'],
-  },
-];
+// The form choice, from the real form files.
+const FORM_OPTIONS = FORMS.map((form) => ({ id: form.id, ...form.choice }));
 const GENDER = [
   { id: 'male', label_hi: 'पुरुष', label_en: 'Male', keywords: ['आदमी', 'मर्द', 'मेल'] },
   { id: 'female', label_hi: 'महिला', label_en: 'Female', keywords: ['औरत', 'स्त्री', 'फीमेल'] },

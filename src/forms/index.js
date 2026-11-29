@@ -5,10 +5,11 @@
 // months), plus `derived`: filled in automatically, never asked (amount in words, today's date).
 
 import withdrawal from './withdrawal.json';
+import fd from './fd.json';
 import { amountToWordsEN, formatDate, todayParts } from '../lib/numbers.js';
 import { formatIndian } from '../lib/validators.js';
 
-export const FORMS = [withdrawal];
+export const FORMS = [withdrawal, fd];
 
 export const getForm = (forms, id) => forms.find((form) => form.id === id) || null;
 export const isAskable = (field) => field.type !== 'derived';
