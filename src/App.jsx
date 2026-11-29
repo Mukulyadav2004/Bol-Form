@@ -9,6 +9,7 @@ import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
 import AfterPrint from './components/AfterPrint.jsx';
 import { HindiVoiceBanner, VoiceDebug, VOICE_DEBUG } from './components/VoiceBanner.jsx';
+import { BrowserBanner, useBrowserCheck } from './components/BrowserBanner.jsx';
 import PrintedForm from './print/PrintedForm.jsx';
 import { FORMS } from './forms/index.js';
 import { initialState, reduce, currentField, currentForm, nextTimeout, P } from './engine/flow.js';
@@ -19,6 +20,7 @@ export default function App() {
   const [speech] = useState(() => createSpeech(browserSpeechEnv()));
   const [state, dispatch] = useReducer(reduce, { forms: FORMS }, initialState);
   const status = useFlowRunner(state, dispatch, speech);
+  const browser = useBrowserCheck();
 
   // Voices load asynchronously (T7); start now so the first prompt doesn't wait for them.
   useEffect(() => {
@@ -45,7 +47,10 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase, state.warned, state.turn?.id, activity]);
 
-  const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
+  // Without the API, or off localhost/HTTPS, don't even try the mic: start with typing open. (In Brave or Opera
+  // it is tried anyway: the banner warns, and the 'network' error then switches to typing.)
+  const canListen = speech.canListen() && browser.problem !== 'insecure';
+  const start = () => dispatch({ type: 'START', now: Date.now(), canListen });
   const field = currentField(state);
   const form = currentForm(state);
   const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
@@ -112,6 +117,7 @@ export default function App() {
           </span>
         </header>
 
+        <BrowserBanner check={browser} />
         <HindiVoiceBanner speech={speech} lang={state.lang} />
 
         <main className={`app__main app__main--${state.phase}`}>

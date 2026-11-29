@@ -86,8 +86,9 @@ body {
   color: var(--brand);
 }
 
-/* No Hindi voice: the questions are only on screen (speech.js never reads Hindi with another voice). */
-.voice-banner {
+/* Problems the person or staff must fix: no Hindi voice (the questions are then only on screen), or a browser
+   or address where the microphone can't work. */
+.top-banner {
   display: flex;
   gap: 0.8rem;
   align-items: flex-start;
@@ -96,19 +97,19 @@ body {
   background: #ffe3e3;
 }
 
-.voice-banner p {
+.top-banner p {
   margin: 0;
 }
 
-.voice-banner__main {
+.top-banner__main {
   font-weight: 700;
 }
 
-.voice-banner__how {
+.top-banner__how {
   font-size: 20px;
 }
 
-.voice-banner__icon {
+.top-banner__icon {
   font-size: 32px;
   line-height: 1.2;
 }
