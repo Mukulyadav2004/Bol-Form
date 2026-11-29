@@ -8,6 +8,7 @@ import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
 import AfterPrint from './components/AfterPrint.jsx';
+import { HindiVoiceBanner, VoiceDebug, VOICE_DEBUG } from './components/VoiceBanner.jsx';
 import PrintedForm from './print/PrintedForm.jsx';
 import { FORMS } from './forms/index.js';
 import { initialState, reduce, currentField, currentForm, nextTimeout, P } from './engine/flow.js';
@@ -111,6 +112,8 @@ export default function App() {
           </span>
         </header>
 
+        <HindiVoiceBanner speech={speech} lang={state.lang} />
+
         <main className={`app__main app__main--${state.phase}`}>
           {hold || screen}
         </main>
@@ -119,6 +122,7 @@ export default function App() {
           <span lang="en">Mock data only. Nothing you say is stored.</span>
           <a href="/lab.html">Speech lab</a>
         </footer>
+        {VOICE_DEBUG && <VoiceDebug speech={speech} />}
       </div>
 
       {/* Hidden on screen; the only thing on the page when printing. */}

@@ -12,9 +12,11 @@
 //       punctuation is never sent to the voice (cleanForSpeech)
 //   T7  voices load asynchronously: wait for 'voiceschanged', but never forever
 //
-// Voices (bug found in the first real Chrome test on a Mac): Chrome lists the system voices first and adds its
-// own Google voices (such as "Google हिन्दी") a moment later. Keeping the first list meant a Mac without the
-// Lekha voice got an English voice, which skips Devanagari and reads only the punctuation. So:
+// Voices (bug found in the first real Chrome test on a Mac): Hindi prompts were read as "comma, question mark".
+// An English voice skips Devanagari and reads only the symbols (Rishi gets through a Hindi sentence in 0.4 s;
+// Lekha takes 2.7 s). The old code could hand Hindi text to an English voice: it kept the first voice list it
+// saw (Chrome can list voices in more than one batch, with its Google voices last), and it fell back to en-IN
+// when that list had no Hindi voice. So:
 //   - the voice list is read again for every utterance, never kept;
 //   - each sentence gets its lang from its own text ('hi-IN' if it has any Devanagari, else 'en-IN');
 //   - Devanagari is only ever spoken by a Hindi voice. With no Hindi voice it isn't spoken at all (the text

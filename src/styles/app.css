@@ -86,6 +86,42 @@ body {
   color: var(--brand);
 }
 
+/* No Hindi voice: the questions are only on screen (speech.js never reads Hindi with another voice). */
+.voice-banner {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.7rem 1.2rem;
+  border-bottom: 4px solid var(--danger);
+  background: #ffe3e3;
+}
+
+.voice-banner p {
+  margin: 0;
+}
+
+.voice-banner__main {
+  font-weight: 700;
+}
+
+.voice-banner__how {
+  font-size: 20px;
+}
+
+.voice-banner__icon {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+/* ?debug=1 only */
+.voice-debug {
+  margin: 0;
+  padding: 0.3rem 1.2rem 0.6rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex;
