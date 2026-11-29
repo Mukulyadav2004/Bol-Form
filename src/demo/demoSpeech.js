@@ -55,6 +55,7 @@ export function withDemo(speech, timers = globalThis) {
   async function listen(options = {}) {
     if (!demo.peek()?.say) return speech.listen(options); // no demo, or the script has no spoken answer here
     speech.cancelListening();
+    options.onAudioStart?.(); // no real mic to wait for
     const ticket = ++listening;
     if (!(await wait(DEMO_LEAD_MS, ticket))) return { type: 'cancelled' };
     const words = demo.peek().say.split(/\s+/);

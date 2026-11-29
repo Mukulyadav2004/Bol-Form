@@ -52,7 +52,7 @@ export function HindiVoiceBanner({ speech, lang }) {
 
 const voiceName = (voice) => (voice ? `${voice.name} (${voice.lang}, ${voice.local ? 'local' : 'network'})` : 'none');
 
-/** ?debug=1 only (render it when VOICE_DEBUG): which voice each language gets, and the last sentence. */
+/** ?debug=1 only (render it when VOICE_DEBUG): voices, the last sentence, and the last listen's event timeline. */
 export function VoiceDebug({ speech }) {
   const report = useSyncExternalStore(speech.subscribeVoices, speech.voiceReport);
   const last = report.last;
@@ -68,6 +68,11 @@ export function VoiceDebug({ speech }) {
       )}
       {report.failures.length > 0 && (
         <> · dropped: {report.failures.map((f) => `✗ ${f.voice} (${f.reason})`).join(', ')}</>
+      )}
+      {report.timeline.length > 0 && (
+        <span className="voice-debug__timeline">
+          listen: {report.timeline.map((e) => `+${e.ms}ms ${e.type}${e.detail ? ` ${e.detail}` : ''}`).join(' · ')}
+        </span>
       )}
     </p>
   );

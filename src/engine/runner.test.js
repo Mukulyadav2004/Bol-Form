@@ -59,13 +59,15 @@ describe('runner with a scripted speech object', () => {
   it('reports speaking, listening (with the live transcript) and idle', async () => {
     const statuses = [];
     const speech = scriptedSpeech();
-    speech.listen.mockImplementation(async ({ onInterim }) => {
+    speech.listen.mockImplementation(async ({ onInterim, onAudioStart }) => {
+      onAudioStart();
       onInterim('रमेश');
       return { type: 'result', alternatives: ['रमेश कुमार'] };
     });
     await createRunner({ speech, dispatch: vi.fn(), onStatus: (s) => statuses.push(s) }).run(turn());
-    expect(statuses.map((s) => s.mode)).toEqual(['idle', 'speaking', 'listening', 'listening', 'idle']);
-    expect(statuses[3].interim).toBe('रमेश');
+    // "preparing" while the mic opens; the listening cue only once audio really starts
+    expect(statuses.map((s) => s.mode)).toEqual(['idle', 'speaking', 'preparing', 'listening', 'listening', 'idle']);
+    expect(statuses[4].interim).toBe('रमेश');
   });
 
   it('drops the result of a turn that a newer turn replaced', async () => {

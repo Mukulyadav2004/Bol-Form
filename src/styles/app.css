@@ -185,6 +185,11 @@ body {
 }
 
 /* ?debug=1 only */
+.voice-debug__timeline {
+  display: block;
+  margin-top: 0.2rem;
+}
+
 .voice-debug {
   margin: 0;
   padding: 0.3rem 1.2rem 0.6rem;

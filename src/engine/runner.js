@@ -10,7 +10,8 @@
  * @param {ReturnType<import('../lib/speech.js').createSpeech>} deps.speech
  * @param {(action: object) => void} deps.dispatch
  * @param {() => void} [deps.print] window.print in the app; it blocks until the print dialog closes
- * @param {(status: { mode: 'idle' | 'speaking' | 'listening', interim: string }) => void} [deps.onStatus]
+ * @param {(status: { mode: 'idle' | 'speaking' | 'preparing' | 'listening', interim: string }) => void} [deps.onStatus]
+ *   'preparing': the mic is opening; 'listening' (the "अब बोलिए" cue) only once it really captures (onaudiostart)
  */
 export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {} }) {
   let current = 0;
@@ -39,9 +40,11 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
       return;
     }
 
-    onStatus({ mode: 'listening', interim: '' });
+    // "अब बोलिए" only once the mic really captures: words said before that are lost, so don't invite them.
+    onStatus({ mode: 'preparing', interim: '' });
     const heard = await speech.listen({
       lang: turn.recogLang,
+      onAudioStart: () => live() && onStatus({ mode: 'listening', interim: '' }),
       onInterim: (interim) => live() && onStatus({ mode: 'listening', interim }),
     });
     if (!live() || heard.type === 'cancelled') return;
