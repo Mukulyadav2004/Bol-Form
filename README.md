@@ -19,14 +19,50 @@ Then open **http://localhost:8080** in **Google Chrome** or **Microsoft Edge**.
   `docker compose up --build`.
 - Stop it with `Ctrl+C`, then `docker compose down`.
 
-### Microphone notes
+### No microphone? Watch a demo
 
-- Chrome asks for microphone permission the first time. Click **Allow**.
+The start screen has two demo buttons: **Withdrawal slip demo** and **FD form demo**. A demo plays scripted answers
+through the real app: the questions are spoken, each answer appears in the live transcript, and it goes through the
+same parsing, validation, read-back, review and print as a spoken one. Only the microphone is skipped. A purple
+banner says the answers are scripted, captions the interesting moments, and has a **Stop demo** button.
+
+The withdrawal demo includes the two things worth seeing: a misheard name ("वर्मा" for "शर्मा") caught by the
+read-back, and a nine-digit mobile number rejected with the reason. The FD demo shows a ₹500 deposit rejected (the
+minimum is ₹1,000). When the demo reaches "print", Chrome's print dialog opens; choose **Save as PDF** to keep the
+form.
+
+### Microphone and voice notes
+
+- Chrome asks for microphone permission the first time. Click **Allow**. If you clicked Block, the app shows how
+  to undo it (the icon at the left of the address bar → Microphone → Allow), and you can type or tap meanwhile.
 - Open the app at `http://localhost:8080`, **not** a LAN IP such as `http://192.168.x.x:8080`. Browsers only allow the
-  microphone on `localhost` or HTTPS.
+  microphone on `localhost` or HTTPS; the app shows a banner if you get this wrong.
 - Speech recognition only works in **Google Chrome** and **Microsoft Edge**. Brave, Opera, Vivaldi and plain Chromium
-  builds have the API but fail with a `network` error. Firefox and Safari aren't supported.
+  builds have the API but fail with a `network` error, and Firefox and Safari aren't supported. The app shows a
+  banner in those browsers; typing and the buttons still work there.
 - Chrome sends the audio to Google's speech service, so you need an internet connection.
+- **Hindi voice.** The app speaks Hindi only with a Hindi voice. It prefers one installed on the computer (Lekha on
+  a Mac, Kalpana or Hemant on Windows), then Chrome's online "Google हिन्दी". If there is none, it shows a red banner
+  and the questions stay on screen. On a Mac: System Settings → Accessibility → Spoken Content → System Voice →
+  Manage Voices → Hindi → Lekha, then reload the page.
+- Add **`?debug=1`** to the address (http://localhost:8080/?debug=1) to see which voice speaks each sentence.
+
+## What it does
+
+- **Two forms:** a cash withdrawal slip (4 questions) and a fixed deposit opening form (12 questions: date of birth,
+  gender, address, PIN code, deposit amount, period, nominee and more).
+- **One question at a time**, spoken and shown in large Hindi and English text, with the form preview beside it.
+- **Every answer is read back** ("आपने कहा: रमेश कुमार शर्मा। सही है?") and shown in capitals. "नहीं" asks again. Numbers
+  are read back digit by digit, amounts in words.
+- **Answers by meaning, not exact words:** "आगे बढ़े और हाँ", "हां जी" and "ok चलो" are all yes. "पहला वाला" or "fd करना
+  है" picks a form. "डेढ़ लाख" is ₹1,50,000.
+- **Errors are explained:** "मोबाइल नंबर में दस अंक होने चाहिए, आपने नौ बोले।" After three failed tries it hands over to
+  staff and typing.
+- **Voice commands:** वापस (back), दोबारा (repeat), मदद (help), छोड़ो (skip), रुको (pause), "<field> बदलो" (change a field).
+- **Every step also works without voice:** big buttons (हाँ / नहीं, the form, gender and other options) and a typed box.
+  The account number is entered on an on-screen keypad and never spoken.
+- **Review and print:** the whole form on one screen, any field tappable to change, then a printed A4 form in
+  BLOCK CAPITALS with boxes and tick boxes, like a real bank form. Everything is cleared after printing.
 
 ## Status
 
@@ -35,17 +71,17 @@ Then open **http://localhost:8080** in **Google Chrome** or **Microsoft Edge**.
 | M1: scaffold, Docker, tests, speech lab | ✅ done |
 | M2: speech wrapper, number parsing, validators, voice commands | ✅ done |
 | M3: cash withdrawal slip end to end (voice, buttons, typed input, review, print) | ✅ done |
-| M4: demo mode, FD form, browser banner and error handling | next |
-| M5: elderly-friendly UI polish, fresh-clone Docker test | planned |
+| M4: demo mode, FD form, browser banner and error messages | ✅ done |
+| M5: elderly-friendly UI polish, fresh-clone Docker test | next |
 
 Progress details are in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Speech lab
 
 `http://localhost:8080/lab.html` is a developer page that records how your browser's speech recognition really
-behaves: every alternative it returns, event timings, error codes, the voices it has, and whether on-device Hindi
-recognition is available. We use it to build the number and command word lists from real transcripts. The test
-script is in [docs/TEST_NOTES.md](docs/TEST_NOTES.md).
+behaves: every alternative it returns, event timings, error codes, the voices it has (and which ones the app would
+use), and whether on-device Hindi recognition is available. We use it to build the number and command word lists
+from real transcripts. The test script is in [docs/TEST_NOTES.md](docs/TEST_NOTES.md).
 
 ## Development
 
@@ -61,18 +97,26 @@ npm run build   # production build into dist/
 ## How it's built
 
 - **React + Vite**, plain JavaScript. A static site served by nginx in Docker.
+- **Forms are JSON.** Each form is one file in `src/forms/` (questions, validation, print layout). Adding a form
+  means adding a JSON file; the engine doesn't change. The FD form was added this way.
+- **One flow engine** (`src/engine/flow.js`): a pure reducer. Voice, typing, buttons and demo mode all send it the
+  same actions, so they can't behave differently.
 - **Speech**: the browser's Web Speech API (`SpeechRecognition` and `speechSynthesis`). It never listens while it is
-  speaking, so it can't hear itself.
+  speaking, so it can't hear itself. Each sentence gets a voice for its own language, and punctuation is never sent
+  to the voice.
 - **Hindi → English capitals**: `src/lib/translit.js` turns recognised Devanagari into the usual Indian English
   spelling (रमेश कुमार → RAMESH KUMAR). Names have no single correct spelling, so the result is always shown large,
   read back, and editable, and staff check it against the passbook.
 - **Printing**: HTML and CSS with `window.print()`. "Save as PDF" in the print dialog gives a PDF.
 - **Fonts**: Noto Sans Devanagari is bundled, so Hindi renders even on machines without a Hindi font.
+- **Tests**: about 620 unit tests (Vitest) for the parsers, validators, matcher, speech wrapper, flow engine, print
+  layout and both demo scripts.
 
 ## Privacy
 
-Bol-Form never asks for Aadhaar, PAN, PIN or OTP. Account numbers are typed on an on-screen keypad, not spoken.
-Nothing is stored: the form is cleared after printing. The forms are branded "Demo Bank" and use mock data only.
+Bol-Form never asks for Aadhaar, PAN, a bank PIN or an OTP (the FD form asks for the postal PIN code, and says so).
+Account numbers are typed on an on-screen keypad, not spoken. Nothing is stored: the form is cleared after printing,
+or after two minutes without activity. The forms are branded "Demo Bank" and use mock data only.
 
 ## Limitations
 
@@ -80,6 +124,8 @@ Nothing is stored: the form is cleared after printing. The forms are branded "De
 - Recognition of elderly and rural Hindi speech is not proven. That's why every answer is read back, every field can
   be corrected by voice or typing, and staff can take over.
 - Name spellings vary (VERMA/VARMA). Staff should check names before the form is signed.
+- Numbers spoken as words inside an address stay words ("गली नंबर तीन" → GALI NUMBER TIN). Chrome usually writes
+  them as digits, which print as digits.
 
 ## Built hands-free with Wispr Flow
 
