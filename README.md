@@ -19,6 +19,15 @@ Then open **http://localhost:8080** in **Google Chrome** or **Microsoft Edge**.
   `docker compose up --build`.
 - Stop it with `Ctrl+C`, then `docker compose down`.
 
+### Live demo
+
+**Live link: TODO(owner): paste the Vercel URL here after deploying.**
+
+The app is a static site with no backend, so it can be hosted as is. `vercel.json` is included: on vercel.com,
+import the GitHub repo and deploy with the defaults (it runs `npm ci` and `npm run build` and serves `dist/`, with a
+rewrite so every path opens the app; `/lab.html` is still served as itself). Or from a terminal: `npx vercel --prod`.
+The live link is HTTPS, so the microphone works there too. Open it in Chrome or Edge.
+
 ### No microphone? Watch a demo
 
 The start screen has two demo buttons: **Withdrawal slip demo** and **FD form demo**. A demo plays scripted answers
