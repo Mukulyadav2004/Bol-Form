@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { initialState, reduce, P, join, nextTimeout, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS } from './flow.js';
+import { initialState, reduce, P, join, nextTimeout, openingQuestion, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS } from './flow.js';
+import { mapRecognitionError } from '../lib/speech.js';
 import { FORMS } from '../forms/index.js';
 
 const NOW = new Date(2026, 10, 29, 10, 0).getTime();
@@ -293,8 +294,9 @@ describe('silence and recognition errors', () => {
 
   it('turns the mic off when it is blocked, but keeps talking and takes typed answers', () => {
     const state = play(...atName, blocked);
-    expect(state).toMatchObject({ micOff: true, typedOpen: true });
-    expect(state.turn).toMatchObject({ say: { hi: 'माइक की अनुमति नहीं है।' }, listen: false });
+    expect(state).toMatchObject({ micOff: true, typedOpen: true, notice: null, micError: { code: 'not-allowed' } });
+    expect(state.turn).toMatchObject({ say: { hi: 'माइक की अनुमति नहीं है। कृपया बटन दबाइए, या नीचे लिखिए।' }, listen: false });
+    expect(state.prompt.hi).toBe('खाताधारक का पूरा नाम बताइए।'); // the question stays on screen
     const next = play(...atName, blocked, typed('Ramesh Kumar'), { type: 'YES' }, keypad('123456789012'), { type: 'YES' });
     expect(next.fieldId).toBe('amount');
     expect(next.turn.listen).toBe(false);
@@ -302,9 +304,27 @@ describe('silence and recognition errors', () => {
 
   it('tries the mic again from the mic button, without repeating the question', () => {
     const state = play(...atName, blocked, { type: 'LISTEN' });
-    expect(state).toMatchObject({ micOff: false, silences: 0 });
+    expect(state).toMatchObject({ micOff: false, micError: null, silences: 0 });
     expect(state.turn).toMatchObject({ say: null, listen: true });
-    expect(state.prompt).toEqual({ hi: 'माइक की अनुमति नहीं है।', en: 'Mic blocked.' });
+    expect(state.prompt.hi).toBe('खाताधारक का पूरा नाम बताइए।');
+  });
+
+  it('shows why an opening question is asked again, and clears it on the next step', () => {
+    expect(play(START, 'पता नहीं')).toMatchObject({ phase: 'language', notice: P.unclear });
+    expect(play(START, 'पता नहीं', 'हिंदी')).toMatchObject({ phase: 'consent', notice: null });
+    expect(play(START, 'हिंदी', 'हम्म', 'हाँ')).toMatchObject({ phase: 'choose_form', notice: null });
+  });
+
+  it('keeps the steps to fix a mic problem, and the opening question, on screen', () => {
+    const error = mapRecognitionError('not-allowed');
+    const state = play(START, { type: 'RECOG_ERROR', error });
+    expect(state).toMatchObject({ phase: 'language', micOff: true, micError: { code: 'not-allowed', kind: 'permission' } });
+    expect(state.micError.fix.hi).toMatch(/Allow/);
+    expect(state.prompt).toEqual(P.language);
+    expect(openingQuestion(state)).toEqual(P.language);
+    for (const code of ['network', 'audio-capture', 'service-not-allowed', 'language-not-supported']) {
+      expect(play(START, { type: 'RECOG_ERROR', error: mapRecognitionError(code) }).micError.fix, code).not.toBeNull();
+    }
   });
 
   it('closes the mic when the typed box is opened', () => {

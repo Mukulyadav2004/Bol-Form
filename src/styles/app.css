@@ -385,6 +385,40 @@ body {
   font-weight: 700;
 }
 
+/* The mic can't work (blocked, missing, network…): what happened and how to fix it. */
+.mic-problem {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  padding: 0.7rem 1rem;
+  border: 3px solid var(--danger);
+  border-radius: 14px;
+  background: #ffe3e3;
+}
+
+.mic-problem__icon {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.mic-problem__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.mic-problem .say {
+  margin: 0;
+}
+
+.mic-problem__message .say__main {
+  font-weight: 700;
+}
+
+.mic-problem__fix {
+  font-size: 22px;
+}
+
 .answer-caps {
   margin: 0;
   padding: 0.5rem 0.9rem;

@@ -18,6 +18,7 @@ export default function ReviewScreen({ state, status, dispatch, children }) {
         onEdit={(fieldId) => dispatch({ type: 'EDIT', fieldId })}
       />
       <section className="panel review__side">
+        {state.notice && <Say text={state.notice} lang={state.lang} className="notice" />}
         <Say text={{ hi: 'फ़ॉर्म जाँचिए', en: 'Please check the form' }} lang={state.lang} as="h1" className="question__text" />
         <p className="staff-banner" role="note">
           <span className="staff-banner__icon" aria-hidden="true">

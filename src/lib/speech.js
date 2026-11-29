@@ -38,26 +38,36 @@ const RECOGNITION_ERRORS = {
   'audio-capture': {
     kind: 'mic', retry: false, typed: true,
     hi: 'माइक नहीं मिला, कृपया लिखकर जवाब दीजिए।', en: 'No microphone was found, please type your answer.',
+    fix_hi: 'माइक या हेडसेट ठीक से लगाइए, फिर 🎤 बटन दबाइए।',
+    fix_en: 'Plug in or switch on a microphone or headset, then press the 🎤 button. On a Mac, also allow Chrome in System Settings → Privacy & Security → Microphone.',
   },
   'not-allowed': {
     kind: 'permission', retry: false, typed: true,
     hi: 'माइक की अनुमति नहीं है, ऊपर ताले के निशान से अनुमति दीजिए।',
     en: 'The microphone is blocked, allow it from the lock icon in the address bar.',
+    fix_hi: 'पता-बार में बाईं ओर के निशान पर दबाइए, फिर माइक्रोफ़ोन → Allow चुनिए। फिर 🎤 बटन दबाइए।',
+    fix_en: 'Click the icon at the left of the address bar → Microphone → Allow. Then press the 🎤 button (reload the page if it still does not listen).',
   },
   network: {
     kind: 'browser', retry: false, typed: true,
     hi: 'इंटरनेट या ब्राउज़र की समस्या है, Chrome या Edge इस्तेमाल करें।',
     en: 'Internet or browser problem, please use Chrome or Edge.',
+    fix_hi: 'इंटरनेट जाँचिए। Brave या Opera में आवाज़ नहीं पहचानी जाती, Google Chrome या Microsoft Edge में खोलिए। फिर 🎤 बटन दबाइए।',
+    fix_en: "Chrome sends speech to Google's service, so check the internet connection. Brave, Opera and Vivaldi are refused by it: use Google Chrome or Microsoft Edge. Then press the 🎤 button.",
   },
   'language-not-supported': {
     kind: 'browser', retry: false, typed: true,
     hi: 'यह ब्राउज़र यह भाषा नहीं पहचानता, कृपया लिखकर जवाब दीजिए।',
     en: "This browser can't recognise this language, please type your answer.",
+    fix_hi: 'Google Chrome या Microsoft Edge में खोलिए।',
+    fix_en: 'This browser has no Hindi or Indian English recognition. Use Google Chrome or Microsoft Edge.',
   },
   unsupported: {
     kind: 'browser', retry: false, typed: true,
     hi: 'यह ब्राउज़र आवाज़ नहीं पहचानता, Chrome या Edge इस्तेमाल करें।',
     en: "This browser can't listen, please use Chrome or Edge.",
+    fix_hi: 'Google Chrome या Microsoft Edge में खोलिए।',
+    fix_en: 'Open this page in Google Chrome or Microsoft Edge.',
   },
   unknown: {
     kind: 'unknown', retry: true, typed: true,
@@ -67,10 +77,14 @@ const RECOGNITION_ERRORS = {
 // Brave, Opera and Vivaldi expose the API but the service refuses them (PROJECT_CONTEXT T1).
 RECOGNITION_ERRORS['service-not-allowed'] = RECOGNITION_ERRORS.network;
 
-/** { code, kind, retry, typedFallback, message: { hi, en } } for a SpeechRecognition error code. */
+/**
+ * { code, kind, retry, typedFallback, message: { hi, en }, fix: { hi, en } | null } for a SpeechRecognition error
+ * code. `message` is spoken (one short sentence); `fix` is the steps to solve it, shown on screen.
+ */
 export function mapRecognitionError(code) {
   const e = RECOGNITION_ERRORS[code] || RECOGNITION_ERRORS.unknown;
-  return { code, kind: e.kind, retry: e.retry, typedFallback: e.typed, message: { hi: e.hi, en: e.en } };
+  const fix = e.fix_hi ? { hi: e.fix_hi, en: e.fix_en } : null;
+  return { code, kind: e.kind, retry: e.retry, typedFallback: e.typed, message: { hi: e.hi, en: e.en }, fix };
 }
 
 /** The real browser objects, or nulls where the browser lacks them. */

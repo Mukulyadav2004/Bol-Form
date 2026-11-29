@@ -130,6 +130,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     silences: 0, // no-speech results in a row
     typedOpen: false, // the typed answer box is open
     micOff: false, // recognition can't work here (blocked, unsupported, network): keep talking, stop listening
+    micError: null, // why the mic is off: { code, kind, message, fix } from speech.js, shown until the mic works
     paused: false, // "रुको": nothing is said or heard until the continue button
     warned: false, // the inactivity warning is showing
     heard: null, // the last thing heard or typed, for the screen
@@ -175,16 +176,17 @@ export function yesNoOf(alternatives) {
 // ---------------------------------------------------------------------------------------------------------
 // Opening: language, consent, form choice (decision C: language first, so consent is in the chosen language)
 
+// The prefix (why it is asked again) is also the notice on screen; a new step starts without one.
 function enterLanguage(state, prefix = null) {
-  return withTurn({ ...state, phase: 'language' }, join(prefix, P.language));
+  return withTurn({ ...state, phase: 'language', notice: prefix }, join(prefix, P.language));
 }
 
 function enterConsent(state, prefix = null) {
-  return withTurn({ ...state, phase: 'consent' }, join(prefix, P.consent));
+  return withTurn({ ...state, phase: 'consent', notice: prefix }, join(prefix, P.consent));
 }
 
 function enterChooseForm(state, prefix = null) {
-  return withTurn({ ...state, phase: 'choose_form' }, join(prefix, P.chooseForm(state.forms)));
+  return withTurn({ ...state, phase: 'choose_form', notice: prefix }, join(prefix, P.chooseForm(state.forms)));
 }
 
 function chooseForm(state, formId) {
@@ -199,6 +201,14 @@ function enterField(state, fieldId, prefix = null) {
   const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, attempts: 0, silences: 0, typedOpen: state.micOff, notice: null };
   const field = currentField(next);
   return withTurn(next, join(prefix, questionOf(field)), { listen: listensFor(field) });
+}
+
+/** The question of an opening step, for the screen (the spoken turn may also carry a notice in front). */
+export function openingQuestion(state) {
+  if (state.phase === 'language') return P.language;
+  if (state.phase === 'consent') return P.consent;
+  if (state.phase === 'choose_form') return P.chooseForm(state.forms);
+  return null;
 }
 
 /** Say the current phase's question again (after silence, "repeat", an unclear answer…). */
@@ -423,8 +433,11 @@ function recognitionError(state, error) {
     }
     return reask({ ...state, silences }, message);
   }
-  // The mic can't work here (blocked, missing, network, unsupported): keep talking, take typed answers.
-  return withTurn({ ...state, micOff: true, typedOpen: true, notice: message }, message, { listen: false });
+  // The mic can't work here (blocked, missing, network, unsupported): keep talking, take typed answers. The
+  // screen keeps the question and shows the problem with steps to fix it (micError); the mic button retries.
+  const micError = { code: error?.code ?? 'unknown', kind: error?.kind ?? 'unknown', message, fix: error?.fix ?? null };
+  const next = withTurn({ ...state, micOff: true, typedOpen: true, micError, notice: null }, join(message, P.typeOrTap), { listen: false });
+  return { ...next, prompt: state.prompt };
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -483,7 +496,7 @@ export function reduce(state, action) {
 
     case 'LISTEN':
       // The mic button: try the mic again (even after it was blocked), without repeating the question.
-      return state.phase === 'idle' ? state : withTurn({ ...state, micOff: false, silences: 0, notice: null }, null);
+      return state.phase === 'idle' ? state : withTurn({ ...state, micOff: false, micError: null, silences: 0, notice: null }, null);
 
     case 'OPEN_TYPED':
       // Typing: close the mic so it doesn't time out and talk over the person typing.

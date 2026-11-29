@@ -7,6 +7,7 @@ import Say from './components/Say.jsx';
 import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
+import MicProblem from './components/MicProblem.jsx';
 import AfterPrint from './components/AfterPrint.jsx';
 import { HindiVoiceBanner, VoiceDebug, VOICE_DEBUG } from './components/VoiceBanner.jsx';
 import { BrowserBanner, useBrowserCheck } from './components/BrowserBanner.jsx';
@@ -57,6 +58,7 @@ export default function App() {
   const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
   const controls = (
     <>
+      {state.micOff && state.micError && <MicProblem error={state.micError} lang={state.lang} />}
       {keypadOpen && <Keypad key={`${field.id}-${state.attempts}-${state.turn?.id}`} lang={state.lang} onSubmit={submitKeypad} />}
       <AnswerButtons state={state} status={status} dispatch={dispatch} />
       {field?.type !== 'keypad' && (
