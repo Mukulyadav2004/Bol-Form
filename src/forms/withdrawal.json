@@ -1,0 +1,90 @@
+{
+  "id": "withdrawal",
+  "title_en": "Cash withdrawal slip",
+  "title_hi": "पैसे निकालने की पर्ची",
+  "choice": {
+    "label_hi": "पैसे निकालने की पर्ची",
+    "label_en": "Withdrawal slip",
+    "synonyms": ["पर्ची", "निकालना", "निकालने", "निकालनी", "निकासी", "विड्रॉल", "withdrawal", "withdraw", "slip", "cash"]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "name",
+      "required": true,
+      "label_en": "Account holder's name",
+      "label_hi": "खाताधारक का नाम",
+      "question_hi": "खाताधारक का पूरा नाम बताइए।",
+      "question_en": "What is the account holder's full name?",
+      "help_hi": "खाते में जो नाम है वही बोलिए, जैसे रमेश कुमार शर्मा।",
+      "help_en": "Say the name on the account, for example Ramesh Kumar Sharma.",
+      "aliases": ["नाम", "name", "खाताधारक"]
+    },
+    {
+      "id": "account",
+      "type": "keypad",
+      "required": true,
+      "label_en": "Account number",
+      "label_hi": "खाता संख्या",
+      "question_hi": "खाता संख्या नीचे के बटनों से दबाइए।",
+      "question_en": "Please enter the account number on the keypad below.",
+      "help_hi": "खाता संख्या पासबुक के पहले पन्ने पर लिखी होती है।",
+      "help_en": "The account number is on the first page of the passbook.",
+      "aliases": ["खाता", "खाता नंबर", "अकाउंट", "अकाउंट नंबर", "account", "account number"]
+    },
+    {
+      "id": "amount",
+      "type": "amount",
+      "required": true,
+      "min": 1,
+      "max": 9999999,
+      "label_en": "Amount",
+      "label_hi": "रकम",
+      "question_hi": "कितने रुपये निकालने हैं?",
+      "question_en": "How much money do you want to withdraw?",
+      "help_hi": "रकम बोलिए, जैसे पाँच हज़ार, या डेढ़ लाख।",
+      "help_en": "Say the amount, for example five thousand rupees.",
+      "aliases": ["रकम", "राशि", "पैसे", "रुपये", "amount", "money"]
+    },
+    {
+      "id": "amount_words",
+      "type": "derived",
+      "derive": "amountWords",
+      "from": "amount",
+      "label_en": "Rupees in words",
+      "label_hi": "रुपये शब्दों में"
+    },
+    {
+      "id": "date",
+      "type": "derived",
+      "derive": "today",
+      "label_en": "Date",
+      "label_hi": "तारीख"
+    },
+    {
+      "id": "mobile",
+      "type": "mobile",
+      "required": false,
+      "label_en": "Mobile number",
+      "label_hi": "मोबाइल नंबर",
+      "question_hi": "आपका मोबाइल नंबर क्या है? न देना हो तो बोलिए, छोड़ो।",
+      "question_en": "What is your mobile number? Say skip if you don't want to give it.",
+      "help_hi": "दस अंकों का नंबर बोलिए, दो-दो अंक करके भी बोल सकते हैं।",
+      "help_en": "Say the ten-digit number. You can say it two digits at a time.",
+      "aliases": ["मोबाइल", "फ़ोन", "फ़ोन नंबर", "mobile", "phone", "phone number"]
+    }
+  ],
+  "print": {
+    "title_en": "CASH WITHDRAWAL SLIP",
+    "title_hi": "नकद निकासी पर्ची",
+    "rows": [
+      [{ "field": "date", "style": "date", "align": "end" }],
+      [{ "field": "name", "boxes": 26 }],
+      [{ "field": "account", "boxes": 18 }],
+      [{ "field": "amount_words", "style": "line" }],
+      [{ "field": "amount", "style": "amount" }, { "field": "mobile", "boxes": 10 }]
+    ],
+    "signature_en": "Signature or thumb impression of the account holder",
+    "signature_hi": "खाताधारक के हस्ताक्षर या अँगूठे का निशान"
+  }
+}

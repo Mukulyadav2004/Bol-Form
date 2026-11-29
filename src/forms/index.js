@@ -1,0 +1,51 @@
+// The form registry. Each paper form is one JSON file (fields, questions, print layout); adding a form means
+// adding a JSON file here, with no engine changes (PROJECT_CONTEXT §7). Pure: no browser APIs.
+//
+// Field types are the ones validate() knows (name, text, address, mobile, pin, keypad, amount, date, choice,
+// months), plus `derived`: filled in automatically, never asked (amount in words, today's date).
+
+import withdrawal from './withdrawal.json';
+import { amountToWordsEN, formatDate, todayParts } from '../lib/numbers.js';
+import { formatIndian } from '../lib/validators.js';
+
+export const FORMS = [withdrawal];
+
+export const getForm = (forms, id) => forms.find((form) => form.id === id) || null;
+export const isAskable = (field) => field.type !== 'derived';
+export const askableFields = (form) => (form ? form.fields.filter(isAskable) : []);
+
+// Derived fields. `startedAt` is when the session started (ms), so "today" stays fixed while filling.
+const DERIVE = {
+  amountWords: (field, values) => {
+    const amount = values[field.from]?.value;
+    return Number.isInteger(amount) ? amountToWordsEN(amount) : '';
+  },
+  today: (field, values, startedAt) => formatDate(todayParts(new Date(startedAt))),
+};
+
+export const DERIVE_KINDS = Object.keys(DERIVE);
+
+/** What the screen shows for a field: the confirmed display text or derived value; '' if empty or skipped. */
+export function displayText(field, values, startedAt) {
+  if (field.type === 'derived') return DERIVE[field.derive](field, values, startedAt);
+  return values[field.id]?.display ?? '';
+}
+
+/** What the printed form shows for a field: BLOCK CAPITALS and digits only (PROJECT_CONTEXT T10). */
+export function printText(field, values, startedAt) {
+  if (field.type === 'derived') return DERIVE[field.derive](field, values, startedAt);
+  const entry = values[field.id];
+  if (!entry || entry.value === null || entry.value === undefined) return '';
+  switch (field.type) {
+    case 'amount':
+      return `${formatIndian(entry.value)}/-`;
+    case 'mobile':
+    case 'pin':
+    case 'keypad':
+      return String(entry.value);
+    case 'date':
+      return formatDate(entry.value);
+    default:
+      return String(entry.display).toUpperCase();
+  }
+}

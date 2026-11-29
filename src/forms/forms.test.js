@@ -1,0 +1,92 @@
+import { describe, it, expect } from 'vitest';
+import { FORMS, getForm, askableFields, displayText, printText, DERIVE_KINDS } from './index.js';
+import { validate, matchChoice } from '../lib/validators.js';
+import { matchCommand } from '../lib/commands.js';
+
+const STARTED = new Date(2026, 10, 29, 10, 0).getTime();
+const TEXT_KEYS = ['label_en', 'label_hi'];
+const ASK_KEYS = ['question_hi', 'question_en', 'help_hi', 'help_en'];
+
+describe.each(FORMS.map((form) => [form.id, form]))('form %s', (id, form) => {
+  it('has unique field ids and the texts every field needs', () => {
+    const ids = form.fields.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const field of form.fields) {
+      for (const key of TEXT_KEYS) expect(field[key], `${field.id}.${key}`).toBeTruthy();
+      if (field.type === 'derived') {
+        expect(DERIVE_KINDS).toContain(field.derive);
+      } else {
+        for (const key of ASK_KEYS) expect(field[key], `${field.id}.${key}`).toBeTruthy();
+        expect(typeof field.required, `${field.id}.required`).toBe('boolean');
+      }
+    }
+  });
+
+  it('only uses field types the validators know', () => {
+    for (const field of askableFields(form)) expect(() => validate(field, 'x')).not.toThrow();
+  });
+
+  it('asks one short sentence per question (TTS rule T6)', () => {
+    for (const field of askableFields(form)) {
+      for (const key of ASK_KEYS) expect(field[key].length, `${field.id}.${key}`).toBeLessThan(90);
+    }
+  });
+
+  it('resolves "<label> बदलो" and "change <label>" to the right field', () => {
+    const fields = askableFields(form);
+    for (const field of fields) {
+      expect(matchCommand(`${field.label_hi} बदलो`, { fields })).toEqual({ type: 'change', fieldId: field.id });
+      expect(matchCommand(`change ${field.label_en}`, { fields })).toEqual({ type: 'change', fieldId: field.id });
+      for (const alias of field.aliases || []) {
+        expect(matchCommand(`${alias} बदलो`, { fields }), alias).toEqual({ type: 'change', fieldId: field.id });
+      }
+    }
+  });
+
+  it('has a print layout that only names real fields', () => {
+    const ids = new Set(form.fields.map((f) => f.id));
+    for (const cell of form.print.rows.flat()) expect(ids.has(cell.field), cell.field).toBe(true);
+    expect(form.print.title_en).toBe(form.print.title_en.toUpperCase());
+  });
+});
+
+describe('choosing a form by voice', () => {
+  const choices = FORMS.map((f) => ({ id: f.id, ...f.choice }));
+  it.each([
+    ['पैसे निकालने की पर्ची', 'withdrawal'],
+    ['पर्ची भरनी है', 'withdrawal'],
+    ['withdrawal slip', 'withdrawal'],
+    ['पैसे निकालने हैं', 'withdrawal'],
+  ])('%s -> %s', (said, expected) => {
+    expect(matchChoice(said, choices)?.id).toBe(expected);
+  });
+});
+
+describe('withdrawal slip values', () => {
+  const form = getForm(FORMS, 'withdrawal');
+  const field = (id) => form.fields.find((f) => f.id === id);
+  const values = {
+    name: { value: 'RAMESH KUMAR', display: 'RAMESH KUMAR' },
+    account: { value: '123456789012', display: '1234 5678 9012' },
+    amount: { value: 12500, display: '₹12,500' },
+    mobile: { value: null, display: '' },
+  };
+
+  it('asks name, account, amount and mobile, in that order', () => {
+    expect(askableFields(form).map((f) => f.id)).toEqual(['name', 'account', 'amount', 'mobile']);
+  });
+
+  it('derives the amount in words and today\'s date', () => {
+    expect(displayText(field('amount_words'), values, STARTED)).toBe('RUPEES TWELVE THOUSAND FIVE HUNDRED ONLY');
+    expect(displayText(field('amount_words'), {}, STARTED)).toBe('');
+    expect(displayText(field('date'), values, STARTED)).toBe('29/11/2026');
+  });
+
+  it('prints capitals and plain digits, and nothing for a skipped field', () => {
+    expect(printText(field('name'), values, STARTED)).toBe('RAMESH KUMAR');
+    expect(printText(field('account'), values, STARTED)).toBe('123456789012');
+    expect(printText(field('amount'), values, STARTED)).toBe('12,500/-');
+    expect(printText(field('mobile'), values, STARTED)).toBe('');
+    expect(printText(field('name'), {}, STARTED)).toBe('');
+  });
+});
