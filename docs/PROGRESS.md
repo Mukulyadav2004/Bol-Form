@@ -153,15 +153,66 @@ was fine.
    the slip.
 7. Block the mic from the lock icon and reload: you get the spoken message and the typed box.
 
+## Fixes from the first real Chrome test (29 Nov, 11:10–11:40)
+
+The owner ran M3 in Chrome on a Mac and found two bugs. Both are fixed, with tests, before M4.
+
+**Bug 1: Hindi prompts were spoken as "comma, question mark".** Devanagari reached an English voice, which skips
+the words and reads only the symbols. Measured in Chrome here: Rishi (en-IN) gets through a Hindi sentence in 0.4 s,
+while Lekha and Google हिन्दी take about 2.5 s. Rishi is also this Mac's default system voice, so any utterance
+without an explicit Hindi voice goes to it. The old code could do that: it kept the first voice list it saw and fell
+back to en-IN when that list had no Hindi voice. Fixes:
+- Each sentence gets its `lang` from its own text (hi-IN if it has any Devanagari, otherwise en-IN) and a voice to
+  match: for Hindi, Google हिन्दी, then Lekha, then any hi-* voice. The voice list is read again for every utterance,
+  and the first one waits up to 2 s for a Hindi voice.
+- Devanagari is never given to a non-Hindi voice. With no Hindi voice it isn't spoken; a red banner says so in
+  Hindi, with the Mac steps (Spoken Content → Manage Voices → Hindi, Lekha), and the text stays on screen.
+- No symbol reaches the voice. Sentences are split at । ? ! and full stops; commas, colons, quotes, brackets,
+  slashes and dashes become spaces. Digit read-backs are now groups (98765, then 43210), one sentence each, since
+  commas no longer make the pauses.
+- `?debug=1` shows a small line: the voice for Hindi and for English, and the last sentence with the voice that
+  spoke it. The speech lab shows the same choice.
+
+**Bug 2: answers had to match the button phrase.** "आगे बढ़े और हाँ" didn't count as "हाँ, आगे बढ़ें". Fixes in
+`commands.js`:
+- Yes/no works by intent: any negation (नहीं, ना, मत, गलत, no, nahi, mat) means no; otherwise any yes word (हाँ,
+  जी, सही, ठीक, आगे, चलो, बढ़…, yes, ok, haan) means yes; "हाँ नहीं" means ask again. Spelling variants are folded
+  first (हाँ/हां/हा, every form of बढ़ना, okay/ओके, theek).
+- One option matcher (`matchChoice`) for the language, the form and choice fields: keyword hits in any order, plus
+  ordinals (पहला वाला, दूसरा, first, 2) that count less than any keyword. A tie asks again. The schema field is now
+  `keywords`.
+- Short labels: the buttons say हाँ / नहीं and पर्ची, and yes/no questions end with "हाँ या नहीं बोलिए". An unclear
+  answer is asked again with "आप नीचे बटन भी दबा सकते हैं", shown on screen too.
+
+**Found while checking on :8080:** at the name read-back, "हाँ नहीं" went down the "maybe this is the corrected value"
+path and passed as a name (HAAN NAHIN). A contradictory yes/no is now asked again and is never taken as a value.
+
+**How it was checked:** 566 unit tests, including every case in the bug report. In headless Chrome on :8080, a full
+slip was filled with "आगे बढ़े और हाँ", "पैसे निकालने हैं", "हाँ नहीं", "हां जी", "ok चलो" and "सही है ना"; the slip printed.
+Every utterance was logged with its lang and voice: 51 utterances, all Hindi on Google हिन्दी, none containing
+punctuation. With the Hindi voices hidden, the banner appeared in Hindi mode and went away in English mode.
+
+**Re-test by hand in Chrome** (hard-refresh http://localhost:8080/?debug=1 with Cmd+Shift+R)
+1. Tap start. The prompts are spoken in Hindi, with no "comma" or "question mark". The debug line under the footer
+   says which voice spoke.
+2. At consent say "आगे बढ़े और हाँ", then "पहला वाला" for the form.
+3. At the name read-back say "हाँ नहीं": it asks again and the name doesn't change. Then "हां जी".
+4. Say a mobile number: it is read back in two groups of five.
+5. Optional: Chrome menu → More tools → Developer tools → Network → Offline (Google हिन्दी needs internet), reload, and
+   check that Lekha takes over (debug line), or that the red banner appears if Lekha isn't installed.
+
 ## Next
 
-1. **Owner:** check M3 by hand (above) and run the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
-   test case and a `fix(numbers)` commit.
+1. **Owner:** re-test the two fixes (above), then the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes
+   a test case and a `fix(numbers)` commit.
 2. **M4:** demo mode, FD form, "Use Chrome/Edge" banner and error messages.
 
 ## Limitations found
 
-- Headless Chrome has no TTS voices and never fires `voiceschanged`. `speech.js` now waits 2 s and continues silently.
+- Headless Chrome on Linux has no TTS voices and never fires `voiceschanged`; `speech.js` waits 2 s and continues
+  silently. Headless Chrome on this Mac does list all voices (199, Google हिन्दी last) but won't speak without a tap.
+- Google हिन्दी (preferred) needs internet and starts about 0.6 s later than Lekha, which is local.
+- Every read-back now ends with "हाँ या नहीं बोलिए", about a second longer each time.
 - Chrome 158 (headless) says on-device recognition is "downloadable" for en-IN as well as hi-IN. This contradicts
   PROJECT_CONTEXT T2; check it in a normal window.
 - Romanised Hindi number words cover only common spellings (0–20, the tens, a few others). If en-IN returns many more,
