@@ -11,11 +11,18 @@ const CONS = {
   'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n',
   'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh',
   'ष':'sh','स':'s','ह':'h','ळ':'l',
+  // added 29 Nov: rarer consonants (nukta forms, Marwari and Sindhi letters), so nothing prints as Devanagari
+  'ऩ':'n','ऱ':'r','ऴ':'l','ॸ':'d','ॹ':'z','ॺ':'y','ॻ':'g','ॼ':'j','ॾ':'d','ॿ':'b',
 };
 const NUKTA = { 'क':'q','ख':'kh','ग':'g','ज':'z','फ':'f','ड':'r','ढ':'rh' };
 const PRECOMPOSED = { 'क़':'क़','ख़':'ख़','ग़':'ग़','ज़':'ज़','ड़':'ड़','ढ़':'ढ़','फ़':'फ़' };
-const VOWELS = { 'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऑ':'o' };
-const MATRAS = { 'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॉ':'o' };
+const VOWELS = { 'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऑ':'o',
+  // added 29 Nov: rarer signs used to pass through as Devanagari and reach the printed form
+  'ऍ':'e','ऎ':'e','ऒ':'o','ॠ':'ri','ऌ':'li','ॡ':'li','ऄ':'a','ॲ':'a','ॳ':'o','ॴ':'o','ॵ':'au','ॶ':'u','ॷ':'u' };
+const MATRAS = { 'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॉ':'o',
+  'ॅ':'e','ॆ':'e','ॊ':'o','ॄ':'ri','ॢ':'li','ॣ':'li','ॏ':'au','ऺ':'e','ऻ':'e','ॎ':'e','ॕ':'e','ॖ':'u','ॗ':'u' };
+// Signs that aren't letters: avagraha is silent, ॐ is OM, the abbreviation sign is a full stop.
+const SIGNS = { 'ऽ':'', 'ॐ':'om', '॰':'.', 'ऀ':'', '॑':'', '॒':'', '॓':'', '॔':'', 'ॱ':'', 'ॽ':'' };
 const VIRAMA = '्', NUKTA_SIGN = '़', ANUSVARA = 'ं', CHANDRA = 'ँ', VISARGA = 'ः';
 const DIGITS = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
 
@@ -62,6 +69,12 @@ function tokenize(word) {
       units.push({ type: 'X', val: 'h' });
     } else if (DIGITS[ch]) {
       units.push({ type: 'X', val: DIGITS[ch] });
+    } else if (ch in SIGNS) {
+      units.push({ type: 'X', val: SIGNS[ch] });
+    } else if (MATRAS[ch]) {
+      units.push({ type: 'V', val: MATRAS[ch], nasal: false }); // a vowel sign with no consonant before it
+    } else if (ch === VIRAMA || ch === NUKTA_SIGN) {
+      // a stray virama or nukta: nothing to print
     } else {
       units.push({ type: 'X', val: ch });
     }

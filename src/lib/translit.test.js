@@ -48,3 +48,23 @@ const places = [
 describe('toBlockCapitals: places and address words (EXCEPTIONS)', () => {
   for (const [hi, en] of places) it(`${hi} -> ${en}`, () => expect(toBlockCapitals(hi)).toBe(en));
 });
+
+// 29 Nov: a real test printed part of an address in Devanagari. Every sign in the Devanagari block must now come
+// out as Latin capitals, digits or nothing.
+describe('no Devanagari left behind', () => {
+  it.each([
+    ['कॅम', 'KEM'], ['ऍप', 'EP'], ['ॐ प्रकाश', 'OM PRAKASH'], ['घर नंबर ४१४', 'GHAR NUMBER 414'], ['ऋषि', 'RISHI'],
+  ])('%s -> %s', (hi, en) => expect(toBlockCapitals(hi)).toBe(en));
+
+  it('leaves no Devanagari letter, sign or digit in any word', () => {
+    const block = Array.from({ length: 0x80 }, (_, i) => String.fromCharCode(0x0900 + i));
+    const leftovers = [];
+    for (const ch of block) {
+      for (const word of [ch, `क${ch}`, `${ch}क`, `रा${ch}म`]) {
+        const out = toBlockCapitals(word);
+        if (/[\u0900-\u097F]/.test(out)) leftovers.push(`${word} -> ${out}`);
+      }
+    }
+    expect(leftovers).toEqual([]);
+  });
+});
