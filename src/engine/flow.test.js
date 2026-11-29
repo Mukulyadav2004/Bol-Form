@@ -173,6 +173,13 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(no).toMatchObject({ fieldId: 'name', step: 'ask', attempts: 1, pending: null });
   });
 
+  it('keeps the reason for asking again as a notice for the screen, and clears it on the next question', () => {
+    const toMobile = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ'];
+    expect(play(...toMobile, '98765').notice.hi).toBe('मोबाइल नंबर में दस अंक होने चाहिए, आपने पाँच बोले।');
+    expect(play(...toMobile, '98765', '9876543210').notice).toBeNull();
+    expect(play(...atName, silence).notice.hi).toBe('आवाज़ नहीं आई, कृपया बोलिए।');
+  });
+
   it('asks again on "no" to a misheard answer', () => {
     const state = play(...atName, 'रमेश कुमार', 'नहीं');
     expect(state).toMatchObject({ fieldId: 'name', step: 'ask', attempts: 1 });

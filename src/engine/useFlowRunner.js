@@ -1,0 +1,25 @@
+import { useEffect, useRef, useState } from 'react';
+import { createRunner } from './runner.js';
+
+/**
+ * Runs each new turn of the reducer through speech.js (see runner.js) and returns the live status:
+ * { mode: 'idle' | 'speaking' | 'listening', interim }.
+ */
+export function useFlowRunner(state, dispatch, speech) {
+  const [status, setStatus] = useState({ mode: 'idle', interim: '' });
+  const runner = useRef(null);
+  if (!runner.current) {
+    runner.current = createRunner({ speech, dispatch, print: () => window.print(), onStatus: setStatus });
+  }
+
+  const { turn, lang } = state;
+  useEffect(() => {
+    runner.current.run(turn, lang);
+    // Only a new turn id starts new speech; lang is read as it was when the turn was made.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turn?.id]);
+
+  useEffect(() => () => runner.current.stop(), []);
+
+  return status;
+}

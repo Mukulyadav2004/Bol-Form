@@ -61,9 +61,16 @@ body {
 
 .app__main {
   flex: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 1.5rem;
+}
+
+.app__main--field,
+.app__main--review {
+  justify-content: flex-start;
 }
 
 .footer {
@@ -165,10 +172,242 @@ body {
   color: var(--ink-soft);
 }
 
-.placeholder {
-  max-width: 34rem;
-  padding: 2rem;
+
+/* ---------- panels and bilingual text ---------- */
+.panel {
+  padding: 1.4rem 1.6rem;
+  border: 2px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
+}
+
+.say {
+  margin: 0;
+}
+
+.say__main {
+  display: block;
+}
+
+.say__sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7em;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.prompt-screen {
+  width: min(100%, 900px);
   text-align: center;
+}
+
+.prompt-screen__text {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* ---------- status: speaking / listening and the live transcript ---------- */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  min-height: 2.4em;
+  margin: 1rem 0 0.4rem;
+  font-size: 26px;
+  color: var(--ink-soft);
+}
+
+.status__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.status--listening .status__label {
+  color: #b00000;
+}
+
+.status--listening .status__icon {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.status__interim {
+  flex-basis: 100%;
+  font-size: 30px;
+  color: var(--ink);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(1.15);
+  }
+}
+
+/* ---------- filling: question panel + form preview ---------- */
+.fill,
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem;
+  align-items: start;
+  width: min(100%, 1280px);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.question__progress {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.question__text {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.question__label {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.question__heard {
+  margin: 0;
+  font-size: 24px;
+  color: var(--ink-soft);
+}
+
+.question__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.notice {
+  padding: 0.7rem 1rem;
+  border-left: 10px solid #d99a00;
+  border-radius: 12px;
+  background: #fff4d1;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.answer-caps {
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border: 3px solid var(--brand);
+  border-radius: 14px;
+  background: #eef4ff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+.preview__title {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.6rem;
+  font-size: 26px;
+}
+
+.preview__title [lang='en'] {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.preview__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview__row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.4rem 0.8rem;
+  border: 3px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.preview__row--edit {
+  padding-right: 2.8rem;
+  cursor: pointer;
+}
+
+.preview__row--edit:hover {
+  border-color: var(--brand);
+}
+
+.preview__row--current {
+  border-color: #b38f00;
+  background: var(--highlight);
+}
+
+.preview__label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.preview__label [lang='en'] {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.preview__value {
+  min-height: 1.4em;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.preview__edit {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  font-size: 22px;
+}
+
+@media (max-width: 960px) {
+  .fill,
+  .review {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status--listening .status__icon {
+    animation: none;
+  }
 }

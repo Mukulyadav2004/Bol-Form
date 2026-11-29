@@ -91,6 +91,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     micOff: false, // recognition can't work here (blocked, unsupported, network): keep talking, stop listening
     paused: false, // "रुको": nothing is said or heard until the continue button
     heard: null, // the last thing heard or typed, for the screen
+    notice: null, // why the question is being asked again ({ hi, en }), for the screen
     prompt: null, // the last thing said, for the screen (stays when a turn says nothing)
     seq, // turn counter, kept across resets so every turn id is new
     turn: null,
@@ -150,13 +151,14 @@ function chooseForm(state, formId) {
 
 /** Ask a field's question from scratch. */
 function enterField(state, fieldId, prefix = null) {
-  const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, attempts: 0, silences: 0, typedOpen: state.micOff };
+  const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, attempts: 0, silences: 0, typedOpen: state.micOff, notice: null };
   const field = currentField(next);
   return withTurn(next, join(prefix, questionOf(field)), { listen: listensFor(field) });
 }
 
 /** Say the current phase's question again (after silence, "repeat", an unclear answer…). */
 export function reask(state, prefix = null) {
+  state = { ...state, notice: prefix };
   switch (state.phase) {
     case 'language':
       return enterLanguage(state, prefix);
@@ -231,7 +233,7 @@ function answerField(state, alternatives, via) {
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
 function toConfirm(state, result, via) {
   const pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
-  return withTurn({ ...state, step: 'confirm', pending }, P.confirm(pending));
+  return withTurn({ ...state, step: 'confirm', pending, notice: null }, P.confirm(pending));
 }
 
 function acceptPending(state) {
@@ -252,7 +254,10 @@ function failAttempt(state, error) {
 function retryField(state, reason) {
   const attempts = state.attempts + 1;
   const next = { ...state, step: 'ask', pending: null, attempts };
-  if (attempts >= MAX_ATTEMPTS) return withTurn({ ...next, typedOpen: true }, join(reason, P.staff), { listen: false });
+  if (attempts >= MAX_ATTEMPTS) {
+    const handOff = join(reason, P.staff);
+    return withTurn({ ...next, typedOpen: true, notice: handOff }, handOff, { listen: false });
+  }
   return reask(next, join(reason, attempts === MAX_ATTEMPTS - 1 ? P.slowly : null));
 }
 
@@ -263,7 +268,7 @@ function goNext(state, prefix = null) {
 }
 
 function enterReview(state, prefix = null) {
-  return withTurn({ ...state, phase: 'review', fieldId: null, step: 'ask', pending: null }, join(prefix, P.filled), { listen: false });
+  return withTurn({ ...state, phase: 'review', fieldId: null, step: 'ask', pending: null, notice: null }, join(prefix, P.filled), { listen: false });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -308,12 +313,13 @@ function recognitionError(state, error) {
   if (error?.retry) {
     const silences = state.silences + 1;
     if (silences >= MAX_SILENCES) {
-      return withTurn({ ...state, silences, typedOpen: true }, join(message, P.typeOrTap), { listen: false });
+      const stop = join(message, P.typeOrTap);
+      return withTurn({ ...state, silences, typedOpen: true, notice: stop }, stop, { listen: false });
     }
     return reask({ ...state, silences }, message);
   }
   // The mic can't work here (blocked, missing, network, unsupported): keep talking, take typed answers.
-  return withTurn({ ...state, micOff: true, typedOpen: true }, message, { listen: false });
+  return withTurn({ ...state, micOff: true, typedOpen: true, notice: message }, message, { listen: false });
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -347,7 +353,7 @@ export function reduce(state, action) {
 
     case 'LISTEN':
       // The mic button: try the mic again (even after it was blocked), without repeating the question.
-      return state.phase === 'idle' ? state : withTurn({ ...state, micOff: false, silences: 0 }, null);
+      return state.phase === 'idle' ? state : withTurn({ ...state, micOff: false, silences: 0, notice: null }, null);
 
     case 'OPEN_TYPED':
       // Typing: close the mic so it doesn't time out and talk over the person typing.
