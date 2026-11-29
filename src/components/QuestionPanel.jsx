@@ -28,7 +28,7 @@ export default function QuestionPanel({ state, status, field, index, total, chil
         <>
           {notice && <Say text={notice} lang={lang} className="notice" />}
           <Say text={{ hi: field.question_hi, en: field.question_en }} lang={lang} as="h1" className="question__text" />
-          {notice && state.heard && (
+          {notice && state.heard && field.type !== 'keypad' && (
             <p className="question__heard">
               <span lang="hi">सुना:</span> <span lang="hi">{state.heard}</span>
             </p>

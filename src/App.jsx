@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import StartScreen from './components/StartScreen.jsx';
 import PromptScreen from './components/PromptScreen.jsx';
 import FieldScreen from './components/FieldScreen.jsx';
@@ -7,6 +7,7 @@ import Say from './components/Say.jsx';
 import StatusLine from './components/StatusLine.jsx';
 import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
+import Keypad from './components/Keypad.jsx';
 import { FORMS } from './forms/index.js';
 import { initialState, reduce, currentForm, currentField } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
@@ -25,8 +26,11 @@ export default function App() {
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
   const form = currentForm(state);
   const field = currentField(state);
+  const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
+  const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
   const controls = (
     <>
+      {keypadOpen && <Keypad key={`${field.id}-${state.attempts}-${state.turn?.id}`} lang={state.lang} onSubmit={submitKeypad} />}
       <AnswerButtons state={state} status={status} dispatch={dispatch} />
       {field?.type !== 'keypad' && (
         <TypedAnswer open={state.typedOpen} lang={state.lang} fieldType={field?.type} dispatch={dispatch} />

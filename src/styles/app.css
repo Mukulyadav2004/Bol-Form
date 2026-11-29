@@ -508,3 +508,87 @@ body {
   font: inherit;
   font-size: 32px;
 }
+
+/* ---------- keypad (account number) ---------- */
+.keypad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.keypad__display {
+  display: block;
+  width: 100%;
+  min-height: 1.6em;
+  padding: 0.3rem 0.8rem;
+  border: 3px solid var(--brand);
+  border-radius: 14px;
+  background: #eef4ff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.keypad__placeholder {
+  color: #9aa3b2;
+}
+
+.keypad__note {
+  margin: 0;
+  font-size: 20px;
+  color: var(--ink-soft);
+}
+
+.keypad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: min(100%, 420px);
+}
+
+.keypad__key {
+  min-height: 84px;
+  border: 3px solid var(--brand);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 40px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.keypad__key:active {
+  transform: translateY(2px);
+  background: #e3ebfa;
+}
+
+.keypad__key--del {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.keypad__key--ok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.keypad__key--ok [lang='en'] {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.keypad__key--ok:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
