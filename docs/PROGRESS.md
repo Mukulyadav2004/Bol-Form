@@ -201,18 +201,72 @@ punctuation. With the Hindi voices hidden, the banner appeared in Hindi mode and
 5. Optional: Chrome menu → More tools → Developer tools → Network → Offline (Google हिन्दी needs internet), reload, and
    check that Lekha takes over (debug line), or that the red banner appears if Lekha isn't installed.
 
+## After the re-test (29 Nov, 11:45–11:50)
+
+- Hindi voice order is now: an installed (local) voice first (Lekha on a Mac, Kalpana or Hemant on Windows), then
+  Google हिन्दी, then any Hindi voice. Local voices start at once, work offline and avoid Chrome's cut-off on long
+  network utterances. The debug line says local or network.
+- "हाँ या नहीं बोलिए" is said on the first two read-backs of a session only. It comes back when a read-back is asked
+  again (unclear answer, दोबारा, silence) and on the read-back of a field that has already failed once.
+
+## M4: demo mode, FD form, errors (done, 29 Nov, 11:50–12:20)
+
+**What works**
+- **Browser banner** (`src/lib/browser.js`, pure and tested), shown from the start screen:
+  - opened on a LAN IP instead of localhost: "open http://localhost:8080"
+  - no recognition API (Firefox): "use Chrome or Edge"
+  - the API is there but fails (Brave, Opera, Vivaldi, Chromium, Safari): "use Chrome or Edge"
+  Typing and buttons work everywhere. Without the API, or on an insecure page, the flow starts with typing open.
+- **Mic errors** (not-allowed, audio-capture, network, language-not-supported): the app says the short message and
+  "please press a button or type". A red box with the steps to fix it stays on screen until the 🎤 button works
+  again. The question stays on screen, and the opening steps and the review screen now show notices too.
+- **Demo mode**: "Withdrawal slip demo" and "FD form demo" on the start screen. `withDemo()` wraps the speech
+  object: prompts are spoken for real, and `listen()` "hears" the next scripted answer, word by word in the live
+  transcript, without opening the mic. Reducer, runner, validation, read-back and print are unchanged. A purple
+  banner says the answers are scripted, captions the video moments, and has Stop.
+  - Withdrawal: "वर्मा" misheard for "शर्मा" and caught by the read-back; a nine-digit mobile number rejected.
+  - FD: ₹500 rejected (minimum ₹1,000); varied yes answers; the full 12 questions.
+- **FD form** (`src/forms/fd.json`): name, date of birth (18+), gender, mobile, address, city, PIN code (the help
+  says it is the postal code, not a bank PIN), savings account on the keypad, amount (≥ ₹1,000), period (1, 2, 3 or
+  5 years), nominee name and relation, plus the amount in words and the date. No engine changes were needed.
+- **Option buttons** for gender, relation and period; a tap is read back as "आपने चुना: महिला। सही है?".
+- **FD print**: one A4 page, with tick boxes (X) for gender, period and relation.
+- "नॉमिनी का नाम बदलो" now changes the nominee, not the name (labels compared without possessives, longest match wins).
+
+**How it was checked**
+- 618 unit tests. `demo.test.js` plays both demo scripts through the reducer: each answer must land where the app
+  listens, the form must reach review and print, and end back at the start.
+- Headless Chrome on :8080:
+  - both demos end to end, with no JS errors and the mic never opened;
+  - the FD form filled with the scripted recogniser and printed to PDF: one page, capitals in boxes, the right
+    boxes ticked;
+  - the browser banner as Chrome (none), pretend-Brave, without the API, and on the LAN IP;
+  - a blocked mic: the red box, the question still on screen, the typed box open.
+
+**Check by hand in Chrome** (hard-refresh http://localhost:8080)
+1. Press **FD form demo** and watch it to the end. Save the print as PDF and check it is one page with ticks.
+2. Press **Withdrawal slip demo**. The captions appear at the misheard name and the nine-digit mobile number.
+3. Fill the FD form by voice. At gender, try the buttons; at period say "दो साल"; at the end say "नॉमिनी का नाम बदलो".
+4. Block the mic (lock icon → Microphone → Block) and reload: the red box explains how to allow it.
+
+**New limitations**
+- Number words inside an address stay words in capitals ("गली नंबर तीन" → GALI NUMBER TIN). Chrome usually writes
+  them as digits.
+- Relations other than wife, husband, son or daughter print as OTHER (mother, brother…).
+- In demo mode the print dialog still opens at "प्रिंट करो"; it has to be closed for the demo to carry on.
+
 ## Next
 
-1. **Owner:** re-test the two fixes (above), then the short day-1 test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes
-   a test case and a `fix(numbers)` commit.
-2. **M4:** demo mode, FD form, "Use Chrome/Edge" banner and error messages.
+1. **Owner:** the M4 hand check (above) and the day-1 speech test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
+   test case and a `fix(numbers)` commit.
+2. **M5:** status indicators, elderly UI pass on sizes and contrast, fixes from testing, final README, fresh-clone
+   Docker test.
 
 ## Limitations found
 
 - Headless Chrome on Linux has no TTS voices and never fires `voiceschanged`; `speech.js` waits 2 s and continues
   silently. Headless Chrome on this Mac does list all voices (199, Google हिन्दी last) but won't speak without a tap.
-- Google हिन्दी (preferred) needs internet and starts about 0.6 s later than Lekha, which is local.
-- Every read-back now ends with "हाँ या नहीं बोलिए", about a second longer each time.
+- Google हिन्दी (used only when no local Hindi voice is installed) needs internet and starts about 0.6 s later.
 - Chrome 158 (headless) says on-device recognition is "downloadable" for en-IN as well as hi-IN. This contradicts
   PROJECT_CONTEXT T2; check it in a normal window.
 - Romanised Hindi number words cover only common spellings (0–20, the tens, a few others). If en-IN returns many more,

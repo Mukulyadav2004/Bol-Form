@@ -62,13 +62,16 @@ If the start slips, shift the clock. The order and the 17:00 freeze matter more 
 - [x] `docs: M3 progress`
 
 ### M4: demo mode, FD form, errors
-- [ ] `feat(demo): scripted demo through the same engine` (includes one misheard answer corrected and one invalid
+- [x] `feat(ui): "Use Chrome or Edge" banner`
+- [x] `feat(ui): mic error messages with steps to fix, on every screen` (network, not-allowed, no-speech, audio-capture)
+- [x] `feat(demo): scripted demo through the same engine` (includes one misheard answer corrected and one invalid
       mobile number rejected: the two video moments)
-- [ ] `feat(forms): FD opening form schema`
-- [ ] `feat(print): FD print layout`
-- [ ] `feat(demo): FD demo script`
-- [ ] `feat(ui): "Use Chrome/Edge" banner and error messages (network, not-allowed, no-speech, audio-capture)`
-- [ ] `docs: M4 progress`
+- [x] `feat(forms): FD opening form schema`
+- [x] `feat(ui): big buttons for choice and period questions`
+- [x] `feat(print): FD print layout with tick boxes`
+- [x] `feat(demo): FD demo script`
+- [x] `docs: README for demo mode, the FD form, browsers and voices`
+- [x] `docs: M4 progress`
 
 ### M5: polish
 - [ ] `style: status indicators (pulsing mic, speaker icon) and "4 / 6" progress`
