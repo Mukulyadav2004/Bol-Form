@@ -74,11 +74,15 @@ If the start slips, shift the clock. The order and the 17:00 freeze matter more 
 - [x] `docs: M4 progress`
 
 ### M5: polish
-- [ ] `style: status indicators (pulsing mic, speaker icon) and "4 / 6" progress`
-- [ ] `style: elderly UI pass on sizes, contrast and spacing`
-- [ ] `fix: …` (one commit per bug found in testing)
-- [ ] `docs: final README (demo mode, limitations, screenshots)`
-- [ ] `docs: M5 progress`
+- [x] `feat(forms): house number optional, like the gali`
+- [x] `feat(forms): more nominee relations; any other relation printed as said`
+- [x] `feat(demo): end on the filled form with a big Print button`
+- [x] `style: status indicators and an elderly UI pass` (pill indicators, progress bar, sizes, reduced motion)
+- [x] `fix: …` (one commit per bug found in testing: voices, matching, quiet speech, addresses; see PROGRESS)
+- [x] `docs: fresh-clone test results`
+- [x] `chore(deploy): vercel.json and a Live demo section in the README`
+- [x] `docs: README for submission`
+- [x] `docs: M5 progress and submission checklist`
 
 ## If we fall behind, cut in this order
 

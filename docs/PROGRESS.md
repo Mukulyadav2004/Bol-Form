@@ -349,12 +349,58 @@ audiostart, the timeline shows, and the full withdrawal slip still works by voic
    form with the Print button, without opening the print dialog by themselves.
 3. **After pushing, repeat step 1 once on another machine** (see the submission checklist).
 
+## M5: polish and submission (done, 30 Nov, 00:20–00:55)
+
+**What changed**
+- FD: the house number is optional, like the gali ("नहीं है" skips it); the village, town or city is required.
+- Nominee relation: माँ, पिता, भाई and बहन added (with मम्मी, पापा, भैया, दीदी…). Any other relation ("मेरा भतीजा है")
+  is kept as said and printed in capitals (BHATIJA) on the ticked box instead of OTHER. Unclear answers (a tie, "पता
+  नहीं", a yes/no) are still asked again.
+- Demo: ends on the filled form with a big 🖨️ Print button; the print dialog never opens by itself. After the
+  script it never opens the real mic. The FD print moved the date beside the PIN, so it still fits on one A4 page.
+- Status: one big coloured pill (speaking with moving bars; opening the mic with an hourglass; listening in red with a
+  pulsing mic and "अब बोलिए…"), a progress bar beside "5 / 14", larger preview labels, and no animation with
+  reduced motion.
+- `vercel.json` (SPA rewrite, mic allowed) and a Live demo section in the README; the README rewritten for judges.
+
+**How it was checked:** 691 unit tests (15 files), `npm run build`, the fresh-clone test above, the FD demo on :8080
+(form on screen, Print button works, PDF one page), and screenshots of the new status pill.
+
+**Check by hand in Chrome** (hard-refresh http://localhost:8080)
+1. FD form by voice: at "मकान नंबर" say "नहीं है": it moves on to the gali. At the relation say "मेरा भतीजा है": it
+   reads back "भतीजा"; the printed form shows BHATIJA ticked.
+2. FD demo: it ends on the filled form; press Print → Save as PDF: one page.
+3. The status pill: blue while it speaks, red "अब बोलिए…" while it listens.
+
+## Submission checklist
+
+Done here:
+- [x] `npm test`: 691 tests in 15 files, all passing.
+- [x] `npm run build`: passes.
+- [x] `docker compose up --build`: :8080 healthy; `/` and `/lab.html` load.
+- [x] Fresh clone from GitHub (`ffcf28c`), `docker compose build --no-cache`, both demos run to the end.
+- [x] Fresh clone of the local HEAD (with the M5 commits), both demos end on the filled form with the Print button.
+- [x] README: one-command run, Chrome/Edge, mic test, voice test and demo instructions, Limitations, "Prompts
+      dictated hands-free with Wispr Flow".
+- [x] No API keys, no backend, no pdf-lib; mock data and "Demo Bank" only; no Aadhaar/PAN/PIN/OTP asked.
+
+For the owner:
+- [ ] `git push`: the 8 commits since `ffcf28c` are local only (I never push).
+- [ ] After pushing, repeat the fresh clone once (`git clone … && cd Bol-Form && docker compose up --build`), ideally
+      on another machine, and press both demo buttons.
+- [ ] Deploy to Vercel (import the repo, defaults), open the HTTPS link in Chrome, run the mic test and one demo.
+- [ ] Replace `TODO(owner)` in the README "Live demo" section with the URL; commit and push.
+- [ ] Make sure the GitHub repo is public.
+- [ ] Final hand check in Chrome: one voice run (withdrawal), one typed run, one demo run (as planned for M5).
+- [ ] Record the video (≤ 3 min, PROJECT_CONTEXT §12: the misheard name corrected, the nine-digit mobile rejected,
+      the FD form briefly, the printed PDF in capitals). Upload as unlisted.
+- [ ] Deck PDF, including "What it depends on" (Chrome/Edge cloud speech, no SLA; PROJECT_CONTEXT §13).
+- [ ] Submit the repo link, video, deck and live link before **30 Nov, 23:59 IST**.
+
 ## Next
 
-1. **Owner:** the M4 hand check (above) and the day-1 speech test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
-   test case and a `fix(numbers)` commit.
-2. **M5:** status indicators, elderly UI pass on sizes and contrast, fixes from testing, final README, fresh-clone
-   Docker test.
+No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for
+anything the final hand check finds.
 
 ## Limitations found
 
