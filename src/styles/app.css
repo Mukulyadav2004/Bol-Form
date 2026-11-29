@@ -592,3 +592,42 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ---------- review ---------- */
+.review__side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.review .preview__value {
+  font-size: 28px;
+}
+
+.review__hint {
+  font-size: 24px;
+}
+
+.staff-banner {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 3px solid #d99a00;
+  border-radius: 14px;
+  background: #fff4d1;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.staff-banner [lang='en'] {
+  display: block;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.staff-banner__icon {
+  font-size: 32px;
+  line-height: 1;
+}

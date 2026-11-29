@@ -69,7 +69,18 @@ export const P = {
   required: say('यह भरना ज़रूरी है।', 'This one has to be filled.'),
   skipped: say('ठीक है, छोड़ दिया।', 'OK, skipped.'),
   paused: say('ठीक है, रुक गया हूँ। जारी रखने के लिए बटन दबाइए।', 'OK, I have paused. Press the button to continue.'),
+  reviewHow: say('सब सही है तो बोलिए, प्रिंट करो।', 'If everything is right, say print.'),
+  reviewChange: say('कुछ बदलना हो तो उसका नाम बोलिए, जैसे नाम बदलो।', 'To change something, say its name, like change name.'),
+  reviewWhat: say('क्या बदलना है? उसका नाम बोलिए, या स्क्रीन पर दबाइए।', 'What should I change? Say its name, or tap it on the screen.'),
 };
+
+/** The short spoken summary on the review screen: fields marked "summary" in the form JSON. */
+export function summaryOf(form, values) {
+  const parts = askableFields(form)
+    .filter((f) => f.summary && values[f.id]?.speech)
+    .map((f) => say(`${f.label_hi}: ${values[f.id].speech.hi}।`, `${f.label_en}: ${values[f.id].speech.en}.`));
+  return join(...parts);
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // State
@@ -172,7 +183,7 @@ export function reask(state, prefix = null) {
       return withTurn(state, join(prefix, questionOf(field)), { listen: listensFor(field) });
     }
     case 'review':
-      return withTurn(state, join(prefix, P.filled), { listen: false });
+      return withTurn(state, join(prefix, P.reviewHow));
     default:
       return state;
   }
@@ -267,8 +278,38 @@ function goNext(state, prefix = null) {
   return next ? enterField(state, next.id, prefix) : enterReview(state, prefix);
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Review (PROJECT_CONTEXT §6.7): the whole form on screen, a short summary read out, any field editable.
+
 function enterReview(state, prefix = null) {
-  return withTurn({ ...state, phase: 'review', fieldId: null, step: 'ask', pending: null, notice: null }, join(prefix, P.filled), { listen: false });
+  const next = { ...state, phase: 'review', fieldId: null, step: 'ask', pending: null, attempts: 0, silences: 0, notice: null };
+  return withTurn(next, join(prefix, P.filled, summaryOf(currentForm(state), state.values), P.reviewHow, P.reviewChange));
+}
+
+function reviewCommand(state, command) {
+  switch (command.type) {
+    case 'change':
+      return command.fieldId ? enterField(state, command.fieldId) : reask(state, P.reviewWhat);
+    case 'back':
+      return enterField(state, askableFields(currentForm(state)).at(-1).id);
+    case 'help':
+      return reask(state, P.reviewChange);
+    case 'pause':
+      return pause(state);
+    default:
+      return reask(state);
+  }
+}
+
+function answerReview(state, alternatives) {
+  const fields = askableFields(currentForm(state));
+  const command = matchCommand(firstAlt(alternatives), { fields });
+  if (command) return reviewCommand(state, command);
+  if (yesNoOf(alternatives) === 'no') return reask(state, P.reviewWhat);
+  // Just the field's name ("मोबाइल नंबर") also means change it.
+  const named = alternatives.map((alt) => matchCommand(`${alt} बदलो`, { fields })?.fieldId).find(Boolean);
+  if (named) return enterField(state, named);
+  return reask(state, P.notUnderstood);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -345,6 +386,7 @@ export function reduce(state, action) {
       if (matchCommand(alternatives[0])?.type === 'pause' && state.phase !== 'idle') return pause(heard);
       if (['language', 'consent', 'choose_form'].includes(state.phase)) return answerOpening(heard, alternatives);
       if (state.phase === 'field') return answerField(heard, alternatives, action.via || 'voice');
+      if (state.phase === 'review') return answerReview(heard, alternatives);
       return state;
     }
 
@@ -376,6 +418,7 @@ export function reduce(state, action) {
       // The big buttons: वापस, दोबारा, मदद, छोड़ें, रुकें.
       if (action.command?.type === 'pause' && state.phase !== 'idle') return pause(state);
       if (state.phase === 'field') return fieldCommand(state, action.command);
+      if (state.phase === 'review') return reviewCommand(state, action.command);
       if (state.phase !== 'idle') return reask(state);
       return state;
 

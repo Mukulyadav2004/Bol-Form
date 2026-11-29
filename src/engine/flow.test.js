@@ -157,7 +157,7 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(state.phase).toBe('review');
     expect(Object.keys(state.values)).toEqual(['name', 'account', 'amount', 'mobile']);
     expect(state.values.amount.value).toBe(5000);
-    expect(state.turn.say.hi).toBe('ठीक है। फ़ॉर्म भर गया।');
+    expect(state.turn.say.hi).toMatch(/^ठीक है। फ़ॉर्म भर गया।/);
   });
 
   it('says "आपने लिखा" for a typed answer', () => {
@@ -306,7 +306,7 @@ describe('global commands', () => {
     const skipped = play(...atMobile, 'छोड़ो');
     expect(skipped.phase).toBe('review');
     expect(skipped.values.mobile).toMatchObject({ value: null, via: 'skip' });
-    expect(skipped.turn.say.hi).toBe('ठीक है, छोड़ दिया। फ़ॉर्म भर गया।');
+    expect(skipped.turn.say.hi).toMatch(/^ठीक है, छोड़ दिया। फ़ॉर्म भर गया।/);
     const required = play(...atAmount, 'skip');
     expect(required.fieldId).toBe('amount');
     expect(required.turn.say.hi).toBe('यह भरना ज़रूरी है। कितने रुपये निकालने हैं?');
@@ -354,5 +354,47 @@ describe('global commands', () => {
 
   it('opens a field when it is tapped on the form preview', () => {
     expect(play(...atMobile, { type: 'EDIT', fieldId: 'amount' })).toMatchObject({ fieldId: 'amount', step: 'ask' });
+  });
+});
+
+describe('review', () => {
+  const filled = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', '9876543210', 'हाँ'];
+
+  it('reads a short summary (fields marked "summary"), never the account number, and listens', () => {
+    const state = play(...filled);
+    expect(state.phase).toBe('review');
+    expect(state.turn.say.hi).toBe(
+      'ठीक है। फ़ॉर्म भर गया। खाताधारक का नाम: रमेश कुमार। रकम: पाँच हज़ार रुपये। ' +
+        'सब सही है तो बोलिए, प्रिंट करो। कुछ बदलना हो तो उसका नाम बोलिए, जैसे नाम बदलो।',
+    );
+    expect(state.turn.say.hi).not.toMatch(/\d/);
+    expect(state.turn.listen).toBe(true);
+  });
+
+  it('goes to a field on "<field> बदलो", or on just its name, and comes back to review', () => {
+    expect(play(...filled, 'मोबाइल नंबर बदलो')).toMatchObject({ phase: 'field', fieldId: 'mobile' });
+    expect(play(...filled, 'रकम')).toMatchObject({ phase: 'field', fieldId: 'amount' });
+    const back = play(...filled, 'रकम बदलो', 'दस हज़ार', 'हाँ');
+    expect(back.phase).toBe('review');
+    expect(back.values.amount.value).toBe(10000);
+    expect(back.turn.say.hi).toContain('रकम: दस हज़ार रुपये।');
+  });
+
+  it('opens a tapped field', () => {
+    expect(play(...filled, { type: 'EDIT', fieldId: 'name' })).toMatchObject({ phase: 'field', fieldId: 'name' });
+  });
+
+  it('asks what to change on "no" or an unclear change', () => {
+    expect(play(...filled, 'नहीं').turn.say.hi).toMatch(/^क्या बदलना है\?/);
+    expect(play(...filled, 'बदलना है').turn.say.hi).toMatch(/^क्या बदलना है\?/);
+    expect(play(...filled, 'नहीं').phase).toBe('review');
+  });
+
+  it('goes back to the last question on "वापस", and explains on "मदद"', () => {
+    expect(play(...filled, 'वापस')).toMatchObject({ phase: 'field', fieldId: 'mobile' });
+    expect(play(...filled, 'मदद').turn.say.hi).toMatch(/^कुछ बदलना हो तो/);
+    expect(play(...filled, { type: 'COMMAND', command: { type: 'repeat' } }).turn.say.hi).toBe(
+      'सब सही है तो बोलिए, प्रिंट करो।',
+    );
   });
 });

@@ -18,7 +18,8 @@
       "question_en": "What is the account holder's full name?",
       "help_hi": "खाते में जो नाम है वही बोलिए, जैसे रमेश कुमार शर्मा।",
       "help_en": "Say the name on the account, for example Ramesh Kumar Sharma.",
-      "aliases": ["नाम", "name", "खाताधारक"]
+      "aliases": ["नाम", "name", "खाताधारक"],
+      "summary": true
     },
     {
       "id": "account",
@@ -44,7 +45,8 @@
       "question_en": "How much money do you want to withdraw?",
       "help_hi": "रकम बोलिए, जैसे पाँच हज़ार, या डेढ़ लाख।",
       "help_en": "Say the amount, for example five thousand rupees.",
-      "aliases": ["रकम", "राशि", "पैसे", "रुपये", "amount", "money"]
+      "aliases": ["रकम", "राशि", "पैसे", "रुपये", "amount", "money"],
+      "summary": true
     },
     {
       "id": "amount_words",

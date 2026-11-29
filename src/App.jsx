@@ -2,14 +2,13 @@ import { useCallback, useEffect, useReducer, useState } from 'react';
 import StartScreen from './components/StartScreen.jsx';
 import PromptScreen from './components/PromptScreen.jsx';
 import FieldScreen from './components/FieldScreen.jsx';
-import FormPreview from './components/FormPreview.jsx';
+import ReviewScreen from './components/ReviewScreen.jsx';
 import Say from './components/Say.jsx';
-import StatusLine from './components/StatusLine.jsx';
 import AnswerButtons from './components/AnswerButtons.jsx';
 import TypedAnswer from './components/TypedAnswer.jsx';
 import Keypad from './components/Keypad.jsx';
 import { FORMS } from './forms/index.js';
-import { initialState, reduce, currentForm, currentField } from './engine/flow.js';
+import { initialState, reduce, currentField } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 
@@ -24,7 +23,6 @@ export default function App() {
   }, [speech]);
 
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen: speech.canListen() });
-  const form = currentForm(state);
   const field = currentField(state);
   const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
   const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
@@ -61,13 +59,9 @@ export default function App() {
       break;
     case 'review':
       screen = (
-        <div className="review">
-          <section className="panel">
-            <Say text={state.prompt} lang={state.lang} />
-            <StatusLine status={status} lang={state.lang} />
-          </section>
-          <FormPreview form={form} values={state.values} startedAt={state.startedAt} lang={state.lang} />
-        </div>
+        <ReviewScreen state={state} status={status} dispatch={dispatch}>
+          {controls}
+        </ReviewScreen>
       );
       break;
     default:
