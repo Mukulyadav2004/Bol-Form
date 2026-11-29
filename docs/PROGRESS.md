@@ -338,6 +338,17 @@ audiostart, the timeline shows, and the full withdrawal slip still works by voic
 5. Open DevTools → Console: each listen logs `[listen +ms] audiostart / speechstart / result … / end`. If it still
    misses you, copy those lines; they show exactly where it went wrong.
 
+## Fresh-clone test (30 Nov)
+
+1. `git clone https://github.com/Mukulyadav2004/Bol-Form` into an empty temp folder (GitHub had `ffcf28c`; the
+   four M5 commits after it were not pushed yet), then `docker compose build --no-cache` and `docker compose up`.
+   `npm ci` (40 packages) and `vite build` ran inside Docker; only the node and nginx base images came from cache.
+   `/`, `/lab.html` and an unknown path returned 200. Both demos ran to the end in Chrome (headless) with no JS
+   errors and the mic never opened.
+2. The same with a clean clone of the local HEAD (`8db7a70`, with the M5 commits): both demos ended on the filled
+   form with the Print button, without opening the print dialog by themselves.
+3. **After pushing, repeat step 1 once on another machine** (see the submission checklist).
+
 ## Next
 
 1. **Owner:** the M4 hand check (above) and the day-1 speech test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
