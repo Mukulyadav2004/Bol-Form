@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classifyYesNo, matchCommand } from './commands.js';
+import { answerTokens, classifyYesNo, matchCommand } from './commands.js';
 
 describe('classifyYesNo', () => {
   // PROJECT_CONTEXT §7 lexicon
@@ -22,6 +22,29 @@ describe('classifyYesNo', () => {
     ['रमेश कुमार', null], ['पाँच हज़ार', null], ['', null],
   ];
   for (const [text, answer] of cases) it(`${JSON.stringify(text)} -> ${answer}`, () => expect(classifyYesNo(text)).toBe(answer));
+
+  // Bug from the first real Chrome test: "आगे बढ़े और हाँ" did not count as "हाँ, आगे बढ़ें". Intent and keywords
+  // in any order, never the exact button phrase.
+  const byIntent = [
+    ['आगे बढ़े और हाँ', 'yes'], ['हां जी', 'yes'], ['ok चलो', 'yes'],
+    ['नहीं मत बढ़ो', 'no'], ['मत बढ़ो', 'no'], ['जी नहीं', 'no'],
+    ['हाँ नहीं', null],
+    // more of the same
+    ['आगे बढ़ें', 'yes'], ['बढ़िए', 'yes'], ['चलिए', 'yes'], ['हाँ, आगे बढ़ो', 'yes'], ['आगे बढ़ो ना', 'yes'],
+    ['ठीक है ना', 'yes'], ['theek hai', 'yes'], ['okay', 'yes'], ['haan ji', 'yes'], ['जी', 'yes'], ['सही है जी', 'yes'],
+    ['आगे मत बढ़ो', 'no'], ['nahi', 'no'], ['mat karo', 'no'], ['नहीं, गलत है', 'no'], ['wrong', 'no'], ['ना जी ना', 'no'],
+    ['ok नहीं', 'no'], ['yes no', null], ['हाँ मत करो', null],
+  ];
+  for (const [text, answer] of byIntent) it(`${JSON.stringify(text)} -> ${answer}`, () => expect(classifyYesNo(text)).toBe(answer));
+});
+
+describe('answerTokens', () => {
+  it('removes punctuation and folds spelling variants to one token', () => {
+    expect(answerTokens('हां जी, आगे बढ़ें!')).toEqual(['हाँ', 'जी', 'आगे', 'बढ़']);
+    expect(answerTokens('हाँ हा haan ha')).toEqual(['हाँ', 'हाँ', 'हाँ', 'हाँ']);
+    expect(answerTokens('बढ़े बढ़ें बढ़ो बढ़िए')).toEqual(['बढ़', 'बढ़', 'बढ़', 'बढ़']);
+    expect(answerTokens('OK okay ओके  theek  nahi नही')).toEqual(['ok', 'ok', 'ok', 'ठीक', 'नहीं', 'नहीं']);
+  });
 });
 
 const FIELDS = [

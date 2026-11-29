@@ -1,48 +1,73 @@
-// Yes/no answers and global voice commands (PROJECT_CONTEXT §6). Pure functions, no browser APIs.
-// All matching is on wordKey()s, so हाँ/हां, छोड़ो/छोडो etc. are the same word.
+// Yes/no answers, choices among options, and global voice commands (PROJECT_CONTEXT §6). Pure functions, no
+// browser APIs. Answers are matched by intent and keywords in any order, never as exact phrases: the
+// button says "हाँ", but people say "आगे बढ़े और हाँ", "हां जी", "ok चलो".
 
-import { wordKeys } from './text.js';
+import { wordKeys, keyTable } from './text.js';
 
 const set = (words) => new Set(wordKeys(words));
 
 // ---------------------------------------------------------------------------------------------------------
-// Yes / no
-//
-// PROJECT_CONTEXT §7 lexicon, plus English words that Chrome hi-IN writes in Devanagari (यस, नो, ओके).
-// Rules, in order:
-//   - A trailing ना/न after a positive word is a tag question, not a no: "सही है ना" = "it's right, isn't it?"
-//   - "गलत नहीं" (not wrong) and "हाँ नहीं" contradict themselves: return null so the flow asks again.
-//   - Anything with गलत/wrong is a no ("हाँ, गलत है").
-//   - Any negation is a no: "जी नहीं", "ठीक नहीं", "not correct". जी is politeness, not agreement.
-//   - Otherwise a yes word means yes; nothing recognisable means null.
+// Normalising. wordKey() already removes punctuation and folds spellings (हाँ/हां, ँ→ं, nukta, ॉ). On top of
+// that, each word is mapped to one canonical token, so the rules below need one spelling per word: Hindi,
+// Hinglish, English, and English as Chrome hi-IN writes it in Devanagari (यस, ओके, नो).
 
-const NEGATORS = set('नहीं नही ना न no not nahi nahin nai na nope नो नॉट');
-const WRONG = set('गलत galat wrong incorrect रॉन्ग');
-const AFFIRM = set('हाँ हा yes haan han ha yeah yep yup यस');
-const POSITIVE = set('सही ठीक correct right ok okay ओके बिल्कुल बिलकुल ज़रूर sure sahi theek thik करेक्ट राइट');
-const POLITE = set('जी ji');
-const TAGS = set('ना न na');
+const CANONICAL = keyTable({
+  'हाँ हा हान haan haa han ha hanji हांजी': 'हाँ',
+  'yes yeah yep yup यस येस': 'yes',
+  'ok okay okey ओके ओकै ओक': 'ok',
+  'ठीक theek thik thek': 'ठीक',
+  'सही sahi sahee': 'सही',
+  'जी ji jee': 'जी',
+  'चलो चलिए चलिये चलें chalo chaliye': 'चलो',
+  'आगे aage': 'आगे',
+  'नहीं नही नहि nahi nahin nahee nai नइ': 'नहीं',
+  'ना na naa': 'ना',
+  'मत mat': 'मत',
+  'गलत galat ghalat wrong incorrect रॉन्ग': 'गलत',
+  'no नो nope': 'no',
+});
+// आगे बढ़ें / बढ़ो / बढ़िए / बढ़े / बढ़ते: any form of बढ़ना ("go ahead").
+const STEMS = [[/^बढ/, 'बढ़']];
+
+/** The canonical tokens of an answer, in order: "हां जी, आगे बढ़ें!" -> ['हाँ', 'जी', 'आगे', 'बढ़']. */
+export function answerTokens(text) {
+  return wordKeys(text).map((key) => CANONICAL.get(key) ?? STEMS.find(([re]) => re.test(key))?.[1] ?? key);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Yes / no. Rules, in order:
+//   - A trailing ना/न after a yes word is a tag question, not a no: "सही है ना" = "it's right, isn't it?"
+//   - "गलत नहीं" / "not wrong" (a double negative) is unclear: ask again.
+//   - A clear yes (हाँ, yes) together with a negation ("हाँ नहीं") contradicts itself: ask again.
+//   - Any negation is a no: "जी नहीं", "मत बढ़ो", "नहीं मत बढ़ो", "ठीक नहीं", "हाँ, गलत है".
+//   - Otherwise any yes word is a yes: "आगे बढ़े और हाँ", "हां जी", "ok चलो", "सही है".
+//   - Neither: ask again, with the buttons.
+
+const NEGATIONS = new Set(['नहीं', 'ना', 'न', 'मत', 'गलत', 'no', 'not']);
+const CLEAR_YES = new Set(['हाँ', 'yes']);
+const YES_WORDS = new Set([
+  ...CLEAR_YES, 'जी', 'सही', 'ठीक', 'ok', 'आगे', 'चलो', 'बढ़',
+  ...wordKeys('correct right sure बिल्कुल बिलकुल ज़रूर करेक्ट राइट'),
+]);
+const TAGS = new Set(['ना', 'न']);
+const doubleNegative = (tokens) =>
+  tokens.some((t, i) => (t === 'गलत' && ['नहीं', 'ना', 'न'].includes(tokens[i + 1])) || (t === 'not' && tokens[i + 1] === 'गलत'));
 
 /** 'yes' | 'no' | null (not a yes/no answer, or contradictory: ask again). */
 export function classifyYesNo(text) {
-  let keys = wordKeys(text);
-  if (!keys.length) return null;
+  let tokens = answerTokens(text);
+  if (!tokens.length) return null;
 
-  const isNegative = (k) => NEGATORS.has(k) || WRONG.has(k);
-  const isPositive = (k) => AFFIRM.has(k) || POSITIVE.has(k) || POLITE.has(k);
-  while (keys.length > 1 && TAGS.has(keys.at(-1)) && keys.slice(0, -1).some(isPositive) && !keys.slice(0, -1).some(isNegative)) {
-    keys = keys.slice(0, -1);
+  const isNegation = (t) => NEGATIONS.has(t);
+  while (tokens.length > 1 && TAGS.has(tokens.at(-1)) && tokens.slice(0, -1).some((t) => YES_WORDS.has(t)) && !tokens.slice(0, -1).some(isNegation)) {
+    tokens = tokens.slice(0, -1);
   }
 
-  const negated = keys.some((k) => NEGATORS.has(k));
-  const wrong = keys.some((k) => WRONG.has(k));
-  const affirmed = keys.some((k) => AFFIRM.has(k));
-
-  if (wrong && negated) return null;
-  if (wrong) return 'no';
-  if (negated && affirmed) return null;
+  if (doubleNegative(tokens)) return null;
+  const negated = tokens.some(isNegation);
+  if (negated && tokens.some((t) => CLEAR_YES.has(t)) && !tokens.includes('गलत')) return null;
   if (negated) return 'no';
-  if (keys.some(isPositive)) return 'yes';
+  if (tokens.some((t) => YES_WORDS.has(t))) return 'yes';
   return null;
 }
 
