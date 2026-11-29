@@ -149,7 +149,7 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(amount.pending.value).toBe(150000);
     expect(amount.turn.say.hi).toBe('आपने कहा: एक लाख पचास हज़ार रुपये। सही है?');
     const mobile = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', '98765 43210');
-    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ, आठ, सात, छह, पाँच, चार, तीन, दो, एक, शून्य। सही है?');
+    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है?');
   });
 
   it('fills the whole slip and reaches review', () => {

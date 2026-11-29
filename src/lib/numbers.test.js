@@ -117,8 +117,11 @@ describe('Hindi words for read-back', () => {
     expect(amountToSpeech(5000, 'en')).toBe('five thousand rupees');
   });
   it('digitsToSpeech', () => {
-    expect(digitsToSpeech('9876543210')).toBe('नौ, आठ, सात, छह, पाँच, चार, तीन, दो, एक, शून्य');
-    expect(digitsToSpeech('226001', 'en')).toBe('two, two, six, zero, zero, one');
+    expect(digitsToSpeech('9876543210')).toBe('नौ आठ सात छह पाँच। चार तीन दो एक शून्य');
+    expect(digitsToSpeech('226001', 'en')).toBe('two two six. zero zero one');
+    expect(digitsToSpeech('12345678')).toBe('एक दो तीन चार। पाँच छह सात आठ');
+    expect(digitsToSpeech('105')).toBe('एक शून्य पाँच');
+    expect(digitsToSpeech('')).toBe('');
   });
   it('yearToWordsHI', () => {
     expect(yearToWordsHI(1958)).toBe('उन्नीस सौ अट्ठावन');

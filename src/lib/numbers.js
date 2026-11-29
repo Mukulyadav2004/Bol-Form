@@ -262,14 +262,22 @@ export function amountToSpeech(n, lang = 'hi') {
   return `${numberToWordsHI(n)} ${n === 1 ? 'रुपया' : 'रुपये'}`;
 }
 
-/** Digit-by-digit read-back with commas, so the voice pauses: "9876" -> "नौ, आठ, सात, छह". */
+/** How a digit string is grouped when read back, the way people say it: 98765 43210, 226 001, 1234 5678. */
+function digitGroups(digits) {
+  const n = digits.length;
+  const size = n <= 5 ? n : n === 6 ? 3 : n === 10 ? 5 : 4;
+  return digits.match(new RegExp(`.{1,${size || 1}}`, 'g')) || [];
+}
+
+/**
+ * Digit-by-digit read-back in groups, one sentence per group so the voice pauses between them:
+ * "9876543210" -> "नौ आठ सात छह पाँच। चार तीन दो एक शून्य". (Commas would be dropped before speaking.)
+ */
 export function digitsToSpeech(digits, lang = 'hi') {
   const names = lang === 'en' ? ENGLISH_ONES : HINDI_NUMBER_WORDS;
-  return String(digits)
-    .replace(/\D/g, '')
-    .split('')
-    .map((d) => names[Number(d)])
-    .join(', ');
+  return digitGroups(String(digits).replace(/\D/g, ''))
+    .map((group) => group.split('').map((d) => names[Number(d)]).join(' '))
+    .join(lang === 'en' ? '. ' : '। ');
 }
 
 /** Years the way people say them: 1958 -> "उन्नीस सौ अट्ठावन", 2025 -> "दो हज़ार पच्चीस". */

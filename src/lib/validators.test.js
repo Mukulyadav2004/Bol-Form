@@ -60,8 +60,8 @@ describe('validateMobile', () => {
       value: '9876543210',
       display: '98765 43210',
       speech: {
-        hi: 'नौ, आठ, सात, छह, पाँच, चार, तीन, दो, एक, शून्य',
-        en: 'nine, eight, seven, six, five, four, three, two, one, zero',
+        hi: 'नौ आठ सात छह पाँच। चार तीन दो एक शून्य',
+        en: 'nine eight seven six five. four three two one zero',
       },
     });
   });
