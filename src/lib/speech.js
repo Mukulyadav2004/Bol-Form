@@ -9,7 +9,15 @@
 //   T4  continuous = false, interimResults = true (live transcript only), maxAlternatives = 3, one session per question
 //   T5  strict half-duplex: speaking closes the mic; listening waits for speech to end plus GAP_MS
 //   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel()
-//   T7  voices load asynchronously: wait for 'voiceschanged', but never forever; prefer hi, then en-IN, then any
+//   T7  voices load asynchronously: wait for 'voiceschanged', but never forever
+//
+// Voices (bug found in the first real Chrome test on a Mac): Chrome lists the system voices first and adds its
+// own Google voices (such as "Google हिन्दी") a moment later. Keeping the first list meant a Mac without the
+// Lekha voice got an English voice, which skips Devanagari and reads only the punctuation. So:
+//   - the voice list is read again for every utterance, never kept;
+//   - each sentence gets its lang from its own text ('hi-IN' if it has any Devanagari, else 'en-IN');
+//   - Devanagari is only ever spoken by a Hindi voice. With no Hindi voice it isn't spoken at all (the text
+//     stays on screen, and the app shows how to install one).
 
 export const VOICE_WAIT_MS = 2000;
 export const MAX_UTTERANCE_MS = 12000;
@@ -73,15 +81,43 @@ export function browserSpeechEnv(win = globalThis) {
   };
 }
 
-/** Voice preference (T7): Hindi prompts want a hi voice, then en-IN, then anything; English prompts the reverse. */
-export function pickVoice(voices, lang = 'hi') {
-  const order = lang === 'en' ? [/^en[-_]IN$/i, /^en\b/i, /^hi\b/i] : [/^hi[-_]IN$/i, /^hi\b/i, /^en[-_]IN$/i];
-  for (const pattern of order) {
-    const voice = voices.find((v) => pattern.test(v.lang));
-    if (voice) return voice;
-  }
-  return voices[0] || null;
+const DEVANAGARI = /[\u0900-\u097F]/;
+const HINDI_VOICE = /^hi(?:[-_]|$)/i;
+const INDIAN_ENGLISH_VOICE = /^en[-_]IN$/i;
+const ENGLISH_VOICE = /^en(?:[-_]|$)/i;
+
+/** The language to speak a piece of text in: 'hi-IN' if it has any Devanagari, otherwise 'en-IN'. */
+export function textLang(text) {
+  return DEVANAGARI.test(String(text ?? '')) ? 'hi-IN' : 'en-IN';
 }
+
+/** A Hindi voice: "Google हिन्दी" (Chrome), then Lekha (macOS), then any hi-* voice. null if there is none. */
+export function pickHindiVoice(voices) {
+  const hindi = (voices || []).filter((v) => HINDI_VOICE.test(v.lang || ''));
+  return hindi.find((v) => /google/i.test(v.name)) || hindi.find((v) => /lekha/i.test(v.name)) || hindi[0] || null;
+}
+
+/** A voice for English text: en-IN, then the Hindi voice (Indian accent, reads English well), then any en-*. */
+export function pickEnglishVoice(voices) {
+  const list = voices || [];
+  return (
+    list.find((v) => INDIAN_ENGLISH_VOICE.test(v.lang || '')) ||
+    pickHindiVoice(list) ||
+    list.find((v) => ENGLISH_VOICE.test(v.lang || '')) ||
+    null
+  );
+}
+
+/**
+ * The voice for one sentence in `lang` ('hi-IN' or 'en-IN', see textLang). Hindi text only ever gets a Hindi
+ * voice: null means "don't speak it". For English text, null means "let the browser choose".
+ */
+export function pickVoice(voices, lang) {
+  return /^hi/i.test(lang) ? pickHindiVoice(voices) : pickEnglishVoice(voices);
+}
+
+const voiceInfo = (voice) => (voice ? { name: voice.name, lang: voice.lang } : null);
+const sameVoice = (a, b) => a?.name === b?.name && a?.lang === b?.lang;
 
 /** Watchdog budget for one utterance: generous for its length, never more than MAX_UTTERANCE_MS (T6). */
 export function estimateSpeechMs(text, rate = DEFAULT_RATE) {
@@ -105,19 +141,45 @@ export function createSpeech(env) {
   let finishCurrent = null; // resolves the utterance in flight
   const alive = new Set(); // Chrome can garbage-collect an utterance mid-speech and never fire onend; keep refs
 
+  // What the app shows about voices: the Hindi-voice banner, and the ?debug=1 line.
+  //   ready    the first wait for voices is over
+  //   hindi    { name, lang } of the voice Hindi text gets, or null (Hindi text is then not spoken)
+  //   english  the voice English text gets, or null (browser default)
+  //   last     the last sentence: { text, lang, voice: name | null, spoken: false when skipped }
+  let report = { ready: false, hindi: null, english: null, last: null };
+  const watchers = new Set();
+  const setReport = (patch) => {
+    report = { ...report, ...patch };
+    watchers.forEach((fn) => fn(report));
+  };
+  const currentVoices = () => (synth ? synth.getVoices() || [] : []);
+  function refreshVoices() {
+    const voices = currentVoices();
+    const hindi = voiceInfo(pickHindiVoice(voices));
+    const english = voiceInfo(pickEnglishVoice(voices));
+    if (!sameVoice(hindi, report.hindi) || !sameVoice(english, report.english)) setReport({ hindi, english });
+  }
+  // Voices can arrive or change at any time (Chrome's Google voices load late; a newly installed voice).
+  synth?.addEventListener?.('voiceschanged', refreshVoices);
+
+  /** Wait (once) until a Hindi voice is listed, or VOICE_WAIT_MS at most. Resolves to the voice list. */
   function loadVoices(timeoutMs = VOICE_WAIT_MS) {
-    if (!synth) return Promise.resolve([]);
+    if (!synth) {
+      if (!report.ready) setReport({ ready: true });
+      return Promise.resolve([]);
+    }
     if (!voicesPromise) {
       voicesPromise = new Promise((resolve) => {
-        const now = synth.getVoices();
-        if (now.length) return resolve(now);
         let timer = null;
         const done = () => {
           env.clearTimeout(timer);
           synth.removeEventListener?.('voiceschanged', onChange);
-          resolve(synth.getVoices());
+          refreshVoices();
+          setReport({ ready: true });
+          resolve(currentVoices());
         };
-        const onChange = () => synth.getVoices().length && done();
+        const onChange = () => pickHindiVoice(currentVoices()) && done();
+        if (pickHindiVoice(currentVoices())) return done();
         timer = env.setTimeout(done, timeoutMs); // some Linux / headless builds never fire voiceschanged
         synth.addEventListener?.('voiceschanged', onChange);
       });
@@ -132,8 +194,8 @@ export function createSpeech(env) {
     }
     return new Promise((resolve) => {
       const utterance = new Utterance(sentence);
+      utterance.lang = lang; // from the text itself, not the voice or the UI language
       if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang || (lang === 'en' ? 'en-IN' : 'hi-IN');
       utterance.rate = rate;
 
       let settled = false;
@@ -160,24 +222,37 @@ export function createSpeech(env) {
   }
 
   /**
-   * Speak text, one sentence per utterance. Never rejects. Resolves to:
+   * Speak text, one sentence per utterance, each with the voice for its own language. Never rejects.
+   * Resolves to:
    *   'end'       every sentence finished
+   *   'no-voice'  some Hindi text was not spoken because there is no Hindi voice (it stays on screen)
    *   'watchdog'  a sentence hung and was cancelled (the flow carries on; the text is on screen)
    *   'error'     the synthesizer reported an error
    *   'cancelled' cancelSpeech() was called
    *   'silent'    no synthesizer or no voices: nothing was spoken (headless, some Linux builds)
+   * The language comes from the text (textLang), so the UI language option is not needed.
    */
-  async function speakSentences(text, { lang = 'hi', rate = DEFAULT_RATE } = {}) {
+  async function speakSentences(text, { rate = DEFAULT_RATE } = {}) {
     const sentences = splitSentences(text);
     if (!synth || !Utterance || !sentences.length) return 'silent';
     const myGeneration = generation;
-    const voices = await loadVoices();
-    if (!voices.length) return 'silent';
+    await loadVoices();
     if (myGeneration !== generation) return 'cancelled';
-    const voice = pickVoice(voices, lang);
+    const voices = currentVoices(); // read now, not when loading: Chrome adds its Google voices late
+    if (!voices.length) return 'silent';
+    refreshVoices();
 
     let outcome = 'end';
     for (const sentence of sentences) {
+      const lang = textLang(sentence);
+      const voice = pickVoice(voices, lang);
+      if (!voice && lang === 'hi-IN') {
+        // Never hand Devanagari to an English voice: it would skip the words and read the punctuation.
+        setReport({ last: { text: sentence, lang, voice: null, spoken: false } });
+        outcome = 'no-voice';
+        continue;
+      }
+      setReport({ last: { text: sentence, lang, voice: voice?.name ?? null, spoken: true } });
       const how = await speakOne(sentence, voice, lang, rate);
       if (myGeneration !== generation || how === 'cancelled') return 'cancelled';
       if (how !== 'end') outcome = how;
@@ -327,8 +402,8 @@ export function createSpeech(env) {
   }
 
   /** Speak a prompt, then listen for the answer. Resolves to the listen outcome plus { spoken }. */
-  async function ask(prompt, { speakLang = 'hi', rate, ...listenOptions } = {}) {
-    const spoken = speak(prompt, { lang: speakLang, rate });
+  async function ask(prompt, { rate, ...listenOptions } = {}) {
+    const spoken = speak(prompt, { rate });
     const heard = await listen(listenOptions);
     return { ...heard, spoken: await spoken };
   }
@@ -348,6 +423,13 @@ export function createSpeech(env) {
 
   return {
     loadVoices,
+    /** The current voice report (see setReport above). Same object until something changes. */
+    voiceReport: () => report,
+    /** Call fn(report) whenever the voice report changes. Returns an unsubscribe function. */
+    subscribeVoices: (fn) => {
+      watchers.add(fn);
+      return () => watchers.delete(fn);
+    },
     speak,
     cancelSpeech,
     isSpeaking: () => speaking > 0 || Boolean(finishCurrent),

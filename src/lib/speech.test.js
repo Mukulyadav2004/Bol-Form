@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  createSpeech, pickVoice, estimateSpeechMs, splitSentences, mapRecognitionError,
+  createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, mapRecognitionError,
   MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
@@ -24,15 +24,46 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-describe('pickVoice (T7)', () => {
-  it('prefers Hindi for Hindi prompts, en-IN for English ones', () => {
-    expect(pickVoice(VOICES, 'hi').name).toBe('Google हिन्दी');
-    expect(pickVoice(VOICES, 'en').name).toBe('Rishi');
+// A Mac without the Lekha voice: Chrome lists the system voices first, its Google voices a moment later.
+const MAC_SYSTEM = [
+  { name: 'Samantha', lang: 'en-US' },
+  { name: 'Rishi', lang: 'en-IN' },
+];
+const GOOGLE = [
+  { name: 'Google US English', lang: 'en-US' },
+  { name: 'Google हिन्दी', lang: 'hi-IN' },
+];
+
+describe('voices (T7)', () => {
+  it('textLang: any Devanagari is Hindi, everything else English', () => {
+    expect(textLang('आपका नाम क्या है?')).toBe('hi-IN');
+    expect(textLang('आपने कहा: Ramesh Kumar')).toBe('hi-IN');
+    expect(textLang('Is that right?')).toBe('en-IN');
+    expect(textLang('')).toBe('en-IN');
   });
-  it('falls back to en-IN, then any voice, then null', () => {
-    expect(pickVoice(VOICES.filter((v) => !v.lang.startsWith('hi')), 'hi').name).toBe('Rishi');
-    expect(pickVoice([{ name: 'X', lang: 'fr-FR' }], 'hi').name).toBe('X');
-    expect(pickVoice([], 'hi')).toBeNull();
+
+  it('Hindi voice: Google हिन्दी, then Lekha, then any hi-*', () => {
+    const lekha = { name: 'Lekha', lang: 'hi-IN' };
+    const other = { name: 'Microsoft Swara Online (Natural) - Hindi (India)', lang: 'hi-IN' };
+    expect(pickHindiVoice([other, lekha, ...MAC_SYSTEM, ...GOOGLE]).name).toBe('Google हिन्दी');
+    expect(pickHindiVoice([other, lekha, ...MAC_SYSTEM]).name).toBe('Lekha');
+    expect(pickHindiVoice([...MAC_SYSTEM, other]).name).toBe(other.name);
+    expect(pickHindiVoice([{ name: 'Hilda', lang: 'hil-PH' }, ...MAC_SYSTEM])).toBeNull();
+    expect(pickHindiVoice([])).toBeNull();
+  });
+
+  it('English voice: en-IN, then the Hindi voice, then any en-*, else the browser default', () => {
+    expect(pickEnglishVoice(VOICES).name).toBe('Rishi');
+    expect(pickEnglishVoice(GOOGLE).name).toBe('Google हिन्दी');
+    expect(pickEnglishVoice([{ name: 'Samantha', lang: 'en-US' }]).name).toBe('Samantha');
+    expect(pickEnglishVoice([{ name: 'Amélie', lang: 'fr-CA' }])).toBeNull();
+  });
+
+  it('Hindi text never gets a non-Hindi voice', () => {
+    expect(pickVoice(VOICES, 'hi-IN').name).toBe('Google हिन्दी');
+    expect(pickVoice(VOICES, 'en-IN').name).toBe('Rishi');
+    expect(pickVoice(MAC_SYSTEM, 'hi-IN')).toBeNull();
+    expect(pickVoice([{ name: 'X', lang: 'fr-FR' }], 'hi-IN')).toBeNull();
   });
 });
 
@@ -67,9 +98,21 @@ describe('speak', () => {
 
   it('uses an English voice for English prompts', async () => {
     const { synth, speech } = setup();
-    speech.speak('Is that right?', { lang: 'en' });
+    speech.speak('Is that right?');
     await flush();
     expect(synth.spoken[0]).toMatchObject({ lang: 'en-IN', voice: { name: 'Rishi' } });
+  });
+
+  it('picks the voice for each sentence from its own text', async () => {
+    const { synth, speech } = setup();
+    speech.speak('हिंदी या इंग्लिश? Hindi or English?');
+    await flush();
+    synth.finishCurrent();
+    await flush();
+    expect(synth.spoken.map((u) => [u.text, u.lang, u.voice.name])).toEqual([
+      ['हिंदी या इंग्लिश?', 'hi-IN', 'Google हिन्दी'],
+      ['Hindi or English?', 'en-IN', 'Rishi'],
+    ]);
   });
 
   it("waits for 'voiceschanged' when voices load late", async () => {
@@ -83,6 +126,67 @@ describe('speak', () => {
     expect(synth.spoken).toHaveLength(1);
     synth.finishCurrent();
     await expect(done).resolves.toBe('end');
+  });
+
+  it("Mac bug: waits for Chrome's Google हिन्दी instead of using the English system voices listed first", async () => {
+    const synth = new FakeSynth(MAC_SYSTEM);
+    const { speech } = setup({ synth });
+    const done = speech.speak('आपका नाम क्या है?');
+    await flush();
+    expect(synth.spoken).toHaveLength(0); // an English voice would read only the "?"
+    synth.loadVoices([...MAC_SYSTEM, ...GOOGLE]);
+    await flush();
+    expect(synth.spoken[0]).toMatchObject({ text: 'आपका नाम क्या है?', lang: 'hi-IN', voice: { name: 'Google हिन्दी' } });
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('end');
+  });
+
+  it('uses voices that arrive after the first wait is over', async () => {
+    const synth = new FakeSynth(MAC_SYSTEM);
+    const { speech } = setup({ synth });
+    speech.loadVoices();
+    await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
+    synth.loadVoices([...MAC_SYSTEM, ...GOOGLE]); // e.g. a slow network
+    speech.speak('नमस्ते।');
+    await flush();
+    expect(synth.spoken[0]).toMatchObject({ lang: 'hi-IN', voice: { name: 'Google हिन्दी' } });
+  });
+
+  it('without a Hindi voice, Hindi text is not spoken at all; English text still is', async () => {
+    const synth = new FakeSynth(MAC_SYSTEM);
+    const { speech } = setup({ synth });
+    const done = speech.speak('हिंदी या इंग्लिश? Hindi or English?');
+    await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
+    expect(synth.spoken.map((u) => [u.text, u.lang, u.voice.name])).toEqual([['Hindi or English?', 'en-IN', 'Rishi']]);
+    synth.finishCurrent();
+    await expect(done).resolves.toBe('no-voice');
+
+    const onlyHindi = speech.speak('आपका नाम क्या है?');
+    await expect(onlyHindi).resolves.toBe('no-voice');
+    expect(synth.spoken).toHaveLength(1);
+  });
+
+  it('reports the voices for the banner and the debug line, and updates when a Hindi voice appears', async () => {
+    const synth = new FakeSynth(MAC_SYSTEM);
+    const { speech } = setup({ synth });
+    const seen = [];
+    speech.subscribeVoices((report) => seen.push(report));
+    expect(speech.voiceReport()).toMatchObject({ ready: false });
+
+    speech.speak('नमस्ते।');
+    await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
+    expect(speech.voiceReport()).toMatchObject({
+      ready: true, hindi: null, english: { name: 'Rishi', lang: 'en-IN' },
+      last: { text: 'नमस्ते।', lang: 'hi-IN', voice: null, spoken: false },
+    });
+
+    synth.loadVoices([...MAC_SYSTEM, { name: 'Lekha', lang: 'hi-IN' }]); // installed while the page is open
+    expect(speech.voiceReport().hindi).toEqual({ name: 'Lekha', lang: 'hi-IN' });
+    expect(seen.at(-1).hindi.name).toBe('Lekha');
+
+    const report = speech.voiceReport();
+    synth.loadVoices([...MAC_SYSTEM, { name: 'Lekha', lang: 'hi-IN' }]);
+    expect(speech.voiceReport()).toBe(report); // nothing changed: same object, no re-render
   });
 
   it('carries on silently when no voices ever load (headless Chrome)', async () => {
