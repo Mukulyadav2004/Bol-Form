@@ -47,8 +47,12 @@ form.
   voice plays, a red banner says so and the questions stay on screen. On a Mac: System Settings → Accessibility →
   Spoken Content → System Voice → Manage Voices → Hindi → Lekha, then reload the page.
 - **🔊 Test voice** on the start screen says one sentence and shows which voice spoke it, or why nothing played.
+- **🎤 Mic test** on the start screen shows a live level bar: at a normal speaking voice the green bar should reach
+  the halfway line. If it doesn't, raise the input volume (Mac: System Settings → Sound → Input). Wait for
+  "🎤 अब बोलिए" before answering; you can speak quietly and pause, as the app waits 1.8 s after your last word.
 - Add **`?debug=1`** to the address (http://localhost:8080/?debug=1) to see which voice speaks each sentence and
-  which voices were dropped.
+  which voices were dropped, and the timeline of each listen (audiostart, speechstart, results, end, with ms), which
+  is also logged to the console.
 
 ## What it does
 

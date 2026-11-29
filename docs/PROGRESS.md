@@ -299,6 +299,45 @@ was saved whole, Hindi filler words and all. Now:
 3. Fill the FD form. At "मकान नंबर" say the long sentence. It reads back "मकान नंबर 414, गाँव बलेवा", then asks the district.
 4. At the end, print to PDF: ADDRESS reads HOUSE NO 414, VILLAGE BALEVA, DISTRICT …, all in capitals.
 
+## Quiet speakers missed (29 Nov, 13:05–13:20)
+
+Real test: our app needed a loud voice; Google's Web Speech demo heard the same person at normal volume.
+
+**Audit.** Nothing reads `confidence`. There's no minimum length, no volume or noise threshold, and no
+getUserMedia, AudioContext or level meter next to recognition. The losses came from how a listening session ran:
+- words Chrome never marked final (common with quiet speech) were thrown away as silence;
+- a silent session ended in "आवाज़ नहीं आई" and a spoken re-ask;
+- `continuous=false` let Chrome end at the first short pause;
+- the listening cue showed before the mic captured, so first words could be lost.
+
+**Fixes** (`speech.js`, `runner.js`):
+- **Interim-as-final:** if Chrome ends without a final result, the interim words are the answer.
+- **Silent auto-restart:** a session ending in silence is restarted without a word, within a 12 s window. Real
+  errors (blocked, no mic, network) still end it at once.
+- **Desktop:** `continuous=true`, and the answer ends 1.8 s after the last words. Mobile keeps `continuous=false`.
+  CLAUDE.md rule 2 is updated (owner decision).
+- **The cue:** "⏳ माइक चालू हो रहा है…" while the mic opens, then "🎤 अब बोलिए…" only on `onaudiostart` (or the first
+  sound, speech or words).
+- **Timeline:** every listen records start, audiostart, soundstart, speechstart, result interim/final, speechend,
+  end, error, stop and restart with ms. It shows under `?debug=1` and is logged to the console with `?debug=1`.
+- **🎤 माइक टेस्ट** on the start screen: a getUserMedia level bar (start screen only), with a halfway mark and a verdict
+  ("आवाज़ धीमी आ रही है" plus how to raise the input volume). The stream is fully stopped on Stop, after 10 s, on
+  Start, on a demo and when the screen changes.
+
+**How it was checked:** 689 unit tests (interim-as-final, a single quiet "हाँ", silent restart, the window, the 1.8 s
+end with a mid-answer pause, the cue, the timeline, real errors not retried, and the meter releasing every track).
+Headless Chrome on :8080, with Chrome's fake mic: the bar moves, 0 live mic tracks after Start, the cue switches on
+audiostart, the timeline shows, and the full withdrawal slip still works by voice.
+
+**Re-test by hand in Chrome** (hard-refresh http://localhost:8080/?debug=1, normal speaking voice)
+1. **🎤 माइक टेस्ट**: speak normally. The green bar should pass the dashed halfway line. If it doesn't, the verdict
+   says how to raise the input volume; that alone can explain the "speak loudly" problem.
+2. Tap start. Wait for "🎤 अब बोलिए…" (not "⏳ माइक चालू हो रहा है…") before answering.
+3. Answer quietly, and pause mid-answer ("रमेश… कुमार शर्मा"): it should wait for the whole answer.
+4. Stay silent for a few seconds, then answer: no "आवाज़ नहीं आई", it just keeps listening (up to 12 s).
+5. Open DevTools → Console: each listen logs `[listen +ms] audiostart / speechstart / result … / end`. If it still
+   misses you, copy those lines; they show exactly where it went wrong.
+
 ## Next
 
 1. **Owner:** the M4 hand check (above) and the day-1 speech test (`docs/TEST_NOTES.md`); every ✗ or ~ becomes a
