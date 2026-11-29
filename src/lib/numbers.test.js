@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseDigitString,
-  numberToWordsEN, amountToWordsEN, numberToWordsHI, amountToSpeech, digitsToSpeech, yearToWordsHI,
+  numberToWordsEN, amountToWordsEN, numberToWordsHI, amountToSpeech, digitsToSpeech, yearToWordsHI, numberWordsToDigits, isNumberWord,
   parseDate, parseDay, parseMonth, parseYear, formatDate, dateToSpeech, todayParts, ageOn,
 } from './numbers.js';
 
@@ -220,4 +220,28 @@ describe('date output and age', () => {
     expect(ageOn({ day: 29, month: 11, year: 2008 }, today)).toBe(18);
     expect(ageOn({ day: 30, month: 11, year: 2008 }, today)).toBe(17);
   });
+});
+
+describe('numberWordsToDigits', () => {
+  it.each([
+    ['मकान नंबर चार सौ चौदह, गली तीन', 'मकान नंबर 414, गली 3'],
+    ['पिन दो दो छह शून्य शून्य एक', 'पिन 226001'],
+    ['house number twenty two', 'house number 22'],
+    ['रकम 1,50,000 है', 'रकम 1,50,000 है'],
+    ['226 001', '226 001'],
+    ['गली नंबर बारह, मोहल्ला', 'गली नंबर 12, मोहल्ला'],
+    ['', ''],
+  ])('%s -> %s', (text, out) => expect(numberWordsToDigits(text)).toBe(out));
+
+  it('knows number words, सौ / हज़ार and डबल', () => {
+    for (const w of ['चौदह', 'सौ', 'हज़ार', 'डबल', '414', 'twenty']) expect(isNumberWord(w), w).toBe(true);
+    for (const w of ['नंबर', 'गली', 'लाख', 'साथ']) expect(isNumberWord(w), w).toBe(false);
+  });
+});
+
+describe('parseDigitString: English tens and ones', () => {
+  it.each([
+    ['twenty two', '22'], ['ninety eight seventy six', '9876'], ['nine eight seventy six five four', '987654'],
+    ['twenty', '20'], ['twenty zero', '200'], ['nine hundred eighty one', '981'], ['double nine twenty two', '9922'],
+  ])('%s -> %s', (text, digits) => expect(parseDigitString(text)).toBe(digits));
 });

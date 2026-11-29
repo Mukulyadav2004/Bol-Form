@@ -13,7 +13,7 @@ import { matchChoice } from './commands.js';
 import { wordKey, wordKeys } from './text.js';
 import {
   parseAmount, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
-  numberToWordsHI, numberToWordsEN,
+  numberToWordsHI, numberToWordsEN, numberWordsToDigits,
 } from './numbers.js';
 
 const DEVANAGARI = /[ऀ-ॿ]/;
@@ -87,7 +87,7 @@ export function validateName(text) {
 export function validateText(text, { address = false } = {}) {
   const spoken = stripFillers(text, address ? ADDRESS_LEAD : []);
   if (!spoken) return fail(String(text ?? '').trim() ? 'text_short' : 'empty');
-  const caps = toBlockCapitals(spoken);
+  const caps = toBlockCapitals(numberWordsToDigits(spoken)); // "गली नंबर तीन" -> GALI NUMBER 3
   if (caps.replace(/[^A-Z0-9]/g, '').length < 2) return fail('text_short');
   if (caps.length > 120) return fail('text_long');
   return { ok: true, value: caps, display: caps, speech: { hi: spoken, en: titleCase(caps) } };

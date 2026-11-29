@@ -12,7 +12,7 @@
 // Chrome usually returns no punctuation, so clauses come from the keywords, not from commas.
 
 import { words, wordKey } from './text.js';
-import { isNumberWord, parseDigitString, digitsToSpeech } from './numbers.js';
+import { numberWordsToDigits, digitsToSpeech } from './numbers.js';
 import { toBlockCapitals } from './translit.js';
 
 export const SLOT_ORDER = ['house', 'gali', 'village', 'district', 'pin'];
@@ -55,29 +55,7 @@ const isDigits = (token) => /^\d+$/.test(token.raw);
 
 /** Words of the answer as { raw, key }, with spoken numbers turned into digits. */
 function tokenize(text) {
-  const out = [];
-  let run = [];
-  const flush = () => {
-    if (!run.length) return;
-    // Digits alone stay as they are ("226 001" is not joined); a run with number words becomes one number.
-    if (run.every((w) => /^\d+$/.test(w))) run.forEach((w) => out.push({ raw: w, key: w }));
-    else {
-      const digits = parseDigitString(run.join(' '));
-      if (digits) out.push({ raw: digits, key: digits });
-    }
-    run = [];
-  };
-  for (const word of words(text)) {
-    const raw = word.replace(/,/g, '');
-    if (isNumberWord(raw)) {
-      run.push(raw);
-      continue;
-    }
-    flush();
-    out.push({ raw, key: wordKey(raw) });
-  }
-  flush();
-  return out;
+  return words(numberWordsToDigits(text)).map((raw) => ({ raw, key: wordKey(raw) }));
 }
 
 /** Drop the markers after a keyword: "नंबर", "no", "कोड". न and no only count when a number follows. */

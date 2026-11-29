@@ -162,6 +162,7 @@ export function parseDigitString(text) {
   const chunks = [];
   let repeat = 1;
   let openScale = null; // index of a chunk that just took सौ/हज़ार and can still absorb "अस्सी" etc.
+  let openTens = null; // index of a chunk that is a bare tens word ("twenty") and can still take "two"
 
   for (const word of words(text)) {
     const key = wordKey(word);
@@ -170,6 +171,7 @@ export function parseDigitString(text) {
       chunks.push(word.replace(/\D/g, '').repeat(repeat));
       repeat = 1;
       openScale = null;
+      openTens = null;
       continue;
     }
 
@@ -177,8 +179,15 @@ export function parseDigitString(text) {
     if (value !== undefined) {
       if (openScale !== null && repeat === 1) {
         chunks[openScale] = String(Number(chunks[openScale]) + value); // नौ सौ + अस्सी = 980
+        openTens = /^[a-z]+$/i.test(word) && value >= 20 && value % 10 === 0 ? openScale : null; // nine hundred eighty one
+      } else if (openTens !== null && repeat === 1 && value >= 1 && value <= 9) {
+        chunks[openTens] = String(Number(chunks[openTens]) + value); // twenty + two = 22, not 202
+        openTens = null;
       } else {
         chunks.push(String(value).repeat(repeat));
+        // Only English says 22 in two words; Hindi has one word for every number up to 99.
+        const englishTens = /^[a-z]+$/i.test(word) && value >= 20 && value <= 90 && value % 10 === 0;
+        openTens = repeat === 1 && englishTens ? chunks.length - 1 : null;
       }
       repeat = 1;
       openScale = null;
@@ -195,6 +204,7 @@ export function parseDigitString(text) {
       const last = chunks.length ? chunks.pop() : '1';
       chunks.push(String(Number(last) * scale));
       openScale = chunks.length - 1;
+      openTens = null;
     }
     // Anything else (मेरा, नंबर, है, mobile, number…) is a filler word.
   }
@@ -207,6 +217,34 @@ export function isNumberWord(word) {
   const key = wordKey(word);
   const scale = SCALES.get(key);
   return DIGITS_TOKEN.test(word) || NUMBER_WORDS.has(key) || scale === 100 || scale === 1000 || REPEATERS.has(key);
+}
+
+/**
+ * "मकान नंबर चार सौ चौदह, गली तीन" -> "मकान नंबर 414, गली 3": each run of number words becomes digits; every
+ * other word, and the punctuation after a word, is kept. Numbers already in digits are left exactly as written.
+ */
+export function numberWordsToDigits(text) {
+  const out = [];
+  let run = []; // { token, core } number words in a row
+  const flush = (tail = '') => {
+    if (!run.length) return;
+    if (run.every((w) => /^\d+$/.test(w.core))) out.push(...run.map((w) => w.token));
+    else out.push((parseDigitString(run.map((w) => w.core).join(' ')) ?? run.map((w) => w.token).join(' ')) + tail);
+    run = [];
+  };
+  for (const token of String(text ?? '').trim().split(/\s+/).filter(Boolean)) {
+    const [, word, punct] = /^(.*?)([,।॥.?!;:]*)$/u.exec(token);
+    const core = word.replace(/,/g, '');
+    if (core && isNumberWord(core)) {
+      run.push({ token, core });
+      if (punct) flush(punct); // "बारह," ends the number
+    } else {
+      flush();
+      out.push(token);
+    }
+  }
+  flush();
+  return out.join(' ');
 }
 
 // ---------------------------------------------------------------------------------------------------------
