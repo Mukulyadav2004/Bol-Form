@@ -7,6 +7,7 @@ import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-devanagari/700.css';
 import './lab.css';
 import { toBlockCapitals } from '../lib/translit.js';
+import { pickHindiVoice, pickEnglishVoice } from '../lib/speech.js';
 import { REC_ITEMS, TTS_ITEMS } from './items.js';
 import { parseRow } from './parse.js';
 
@@ -149,14 +150,23 @@ function checkEnvironment() {
   fill('micPermission', micPermission());
   fill('onDeviceHi', onDeviceStatus('hi-IN'));
   fill('onDeviceEn', onDeviceStatus('en-IN'));
-  loadVoices().then((voices) => {
-    state.voices = voices;
-    state.env.voices = voices.length;
-    state.env.hindiVoices = voices.filter((v) => /^hi/i.test(v.lang)).map(voiceLabel).join('; ') || 'NONE';
-    renderEnv();
-    renderVoices();
-  });
+  loadVoices().then(showVoices);
 }
+
+// Chrome lists the system voices first and adds its Google voices later, so keep listening for changes.
+function showVoices(voices = synth ? synth.getVoices() : []) {
+  state.voices = voices;
+  state.env.voices = voices.length;
+  state.env.hindiVoices = voices.filter((v) => /^hi/i.test(v.lang)).map(voiceLabel).join('; ') || 'NONE';
+  // The same choice the app makes (speech.js): Hindi text only ever gets a Hindi voice.
+  const hindi = pickHindiVoice(voices);
+  const english = pickEnglishVoice(voices);
+  state.env.appHindiVoice = hindi ? voiceLabel(hindi) : 'NONE: the app will not speak Hindi text';
+  state.env.appEnglishVoice = english ? voiceLabel(english) : 'browser default';
+  renderEnv();
+  renderVoices();
+}
+synth?.addEventListener('voiceschanged', () => showVoices());
 
 const ENV_LABELS = {
   browser: 'Browser',
@@ -168,6 +178,8 @@ const ENV_LABELS = {
   onDeviceEn: 'On-device en-IN',
   voices: 'TTS voices',
   hindiVoices: 'Hindi voices',
+  appHindiVoice: 'App speaks Hindi with',
+  appEnglishVoice: 'App speaks English with',
 };
 
 function renderEnv() {
@@ -179,7 +191,7 @@ function renderEnv() {
 function renderVoices() {
   $('voice-count').textContent = state.voices.length;
   $('voice-list').replaceChildren(...state.voices.map((v) => el('li', {}, voiceLabel(v))));
-  // Same preference order the app will use (PROJECT_CONTEXT T7): Hindi, then en-IN, then anything.
+  // The app's Hindi voice first, then other Hindi voices, then en-IN, then anything.
   const sorted = [...state.voices].sort((a, b) => rankVoice(a) - rankVoice(b));
   const select = $('voice');
   const previous = select.value;
@@ -188,9 +200,10 @@ function renderVoices() {
 }
 
 function rankVoice(v) {
-  if (/^hi/i.test(v.lang)) return 0;
-  if (/^en[-_]IN/i.test(v.lang)) return 1;
-  return 2;
+  if (v === pickHindiVoice(state.voices)) return 0; // the app's own choice comes first, so it is the default
+  if (/^hi/i.test(v.lang)) return 1;
+  if (/^en[-_]IN/i.test(v.lang)) return 2;
+  return 3;
 }
 
 // ---------------------------------------------------------------- Step 1: TTS
@@ -245,7 +258,7 @@ function sayNow(id, text) {
 
   utterance.onstart = () => {
     startMs = Math.round(performance.now() - t0);
-    $('tts-status').textContent = `speaking ${id}…`;
+    $('tts-status').textContent = `speaking ${id} with ${voice ? voice.name : 'the browser default voice'}…`;
   };
   utterance.onend = () => finish('onend');
   utterance.onerror = (e) => finish(`error: ${e.error}`);
