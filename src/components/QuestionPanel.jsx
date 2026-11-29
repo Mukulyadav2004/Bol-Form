@@ -18,7 +18,7 @@ export default function QuestionPanel({ state, status, field, index, total, chil
           <p className="answer-caps" lang="en">
             {pending.display}
           </p>
-          {pending.speech && pending.text && pending.text !== pending.display && (
+          {pending.speech && pending.text && pending.text !== pending.display && pending.via !== 'button' && (
             <p className="question__heard">
               <span lang="hi">{pending.via === 'typed' ? 'लिखा' : 'सुना'}:</span> <span lang="hi">{pending.text}</span>
             </p>

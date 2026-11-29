@@ -70,11 +70,8 @@ export const P = {
     if (!pending.speech) {
       return say(`स्क्रीन पर लिखा नंबर देखिए। सही है?${tail.hi}`, `Please check the number on the screen. Is it right?${tail.en}`);
     }
-    const typed = pending.via === 'typed';
-    return say(
-      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है?${tail.hi}`,
-      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right?${tail.en}`,
-    );
+    const [hi, en] = { typed: ['लिखा', 'typed'], button: ['चुना', 'chose'] }[pending.via] || ['कहा', 'said'];
+    return say(`आपने ${hi}: ${pending.speech.hi}। सही है?${tail.hi}`, `You ${en}: ${pending.speech.en}. Is that right?${tail.en}`);
   },
   ok: say('ठीक है।', 'OK.'),
   again: say('ठीक है, फिर से बताइए।', 'All right, please tell me again.'),

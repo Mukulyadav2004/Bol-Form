@@ -162,6 +162,16 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है?');
   });
 
+  it('reads back a tapped option as "आपने चुना", through the same validation', () => {
+    const toGender = [START, 'हिंदी', 'हाँ', 'एफडी', 'सीता देवी', 'हाँ', '15 मार्च 1958', 'हाँ'];
+    const asked = play(...toGender);
+    expect(asked.fieldId).toBe('gender');
+    const tapped = play(...toGender, { type: 'ANSWER', alternatives: ['Female'], via: 'button' });
+    expect(tapped).toMatchObject({ step: 'confirm', pending: { value: 'female', display: 'FEMALE', via: 'button' } });
+    expect(tapped.turn.say.hi).toBe('आपने चुना: महिला। सही है?');
+    expect(tapped.turn.say.en).toBe('You chose: Female. Is that right?');
+  });
+
   it('says "हाँ या नहीं बोलिए" on the first two read-backs of a session, and again on any re-ask', () => {
     const HINT = 'हाँ या नहीं बोलिए।';
     const toAmount = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ'];

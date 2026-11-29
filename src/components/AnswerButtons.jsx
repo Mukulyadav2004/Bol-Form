@@ -1,4 +1,5 @@
 import { LANGUAGES, currentField } from '../engine/flow.js';
+import { numberToWordsHI } from '../lib/numbers.js';
 
 // Every voice step also has big buttons (CLAUDE.md rule 6). They dispatch the same actions the voice
 // answers turn into, so the flow can't tell a tap from a spoken हाँ.
@@ -18,6 +19,22 @@ function Label({ hi, en, lang, icon }) {
       </span>
     </>
   );
+}
+
+/** The options of a choice or period question, as { key, hi, en, answer } (answer is what a tap "says"). */
+function optionsOf(field) {
+  if (field?.type === 'choice') {
+    return field.choices.map((c) => ({ key: c.id, hi: c.label_hi, en: c.label_en, answer: c.label_en }));
+  }
+  if (field?.type === 'months') {
+    return field.allowed.map((m) => {
+      const years = m / 12;
+      return Number.isInteger(years)
+        ? { key: m, hi: `${numberToWordsHI(years)} साल`, en: `${years} ${years === 1 ? 'year' : 'years'}`, answer: `${m} months` }
+        : { key: m, hi: `${numberToWordsHI(m)} महीने`, en: `${m} months`, answer: `${m} months` };
+    });
+  }
+  return [];
 }
 
 function Btn({ onClick, kind = 'secondary', ...label }) {
@@ -47,6 +64,19 @@ export default function AnswerButtons({ state, status, dispatch }) {
         <Btn kind="no" icon="✘" hi="नहीं" en="No" lang={lang} onClick={() => dispatch({ type: 'NO' })} />
       </>
     );
+  } else if (phase === 'field' && step === 'ask' && optionsOf(field).length) {
+    // A choice question gets one big button per option. A tap is an answer like any other: validated and
+    // read back ("आपने चुना: महिला। सही है?").
+    main = optionsOf(field).map((o) => (
+      <Btn
+        key={o.key}
+        kind="primary"
+        hi={o.hi}
+        en={o.en}
+        lang={lang}
+        onClick={() => dispatch({ type: 'ANSWER', alternatives: [o.answer], via: 'button' })}
+      />
+    ));
   } else if (phase === 'review') {
     main = <Btn kind="print" icon="🖨️" hi="प्रिंट करें" en="Print the form" lang={lang} onClick={() => dispatch({ type: 'PRINT' })} />;
   } else if (phase === 'choose_form') {
