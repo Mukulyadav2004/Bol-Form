@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, mapRecognitionError,
+  createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, cleanForSpeech,
+  mapRecognitionError,
   MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
@@ -72,10 +73,29 @@ describe('helpers', () => {
     expect(estimateSpeechMs('हाँ')).toBe(2500);
     expect(estimateSpeechMs('क'.repeat(500))).toBe(MAX_UTTERANCE_MS);
   });
-  it('splitSentences gives one sentence per utterance', () => {
-    expect(splitSentences('आपने कहा: रमेश कुमार। सही है?')).toEqual(['आपने कहा: रमेश कुमार।', 'सही है?']);
-    expect(splitSentences('Date 15.03.1958 is fine. Next?')).toEqual(['Date 15.03.1958 is fine.', 'Next?']);
+  it('splitSentences gives one sentence per utterance, without the marks', () => {
+    expect(splitSentences('आपने कहा: रमेश कुमार। सही है?')).toEqual(['आपने कहा रमेश कुमार', 'सही है']);
+    expect(splitSentences('Date 15.03.1958 is fine. Next?')).toEqual(['Date 15.03.1958 is fine', 'Next']);
+    expect(splitSentences('हिंदी या इंग्लिश? Hindi or English?')).toEqual(['हिंदी या इंग्लिश', 'Hindi or English']);
+    expect(splitSentences('रुकिए!! ठीक है॥ ... ✅')).toEqual(['रुकिए', 'ठीक है']);
     expect(splitSentences('  ')).toEqual([]);
+  });
+
+  it('cleanForSpeech sends no symbol that a voice could read aloud', () => {
+    const cases = [
+      ['आपकी जानकारी सिर्फ़ फ़ॉर्म भरने के लिए है, कुछ भी सेव नहीं होगा', 'आपकी जानकारी सिर्फ़ फ़ॉर्म भरने के लिए है कुछ भी सेव नहीं होगा'],
+      ['आपने कहा: "रमेश कुमार" (नाम)', 'आपने कहा रमेश कुमार नाम'],
+      ['कृपया धीरे-धीरे बोलिए; खाता/अकाउंट', 'कृपया धीरे धीरे बोलिए खाता अकाउंट'],
+      ["I didn't hear anything, please speak", "I didn't hear anything please speak"],
+      ["'quoted' — dashes – and/or", 'quoted dashes and or'],
+      ['₹1,50,000', '150000 rupees'],
+      ['रकम: ₹5,000', 'रकम 5000 रुपये'],
+      ['1.5 लाख', '1.5 लाख'],
+    ];
+    for (const [text, spoken] of cases) expect(cleanForSpeech(text), text).toBe(spoken);
+    // Nothing but letters, digits, spaces and the two kept marks ever reaches the voice.
+    const prompt = 'आपने कहा: नौ, आठ, सात। सही है? (हाँ/नहीं) "OK" — 1,000; ₹ 5 * # @ & % … ✅';
+    for (const sentence of splitSentences(prompt)) expect(sentence).toMatch(/^[\p{L}\p{M}\p{N} .']*$/u);
   });
 });
 
@@ -84,13 +104,13 @@ describe('speak', () => {
     const { synth, speech } = setup();
     const done = speech.speak('आपने कहा: रमेश कुमार। सही है?');
     await flush();
-    expect(synth.spoken.map((u) => u.text)).toEqual(['आपने कहा: रमेश कुमार।']);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['आपने कहा रमेश कुमार']);
     expect(synth.spoken[0]).toMatchObject({ lang: 'hi-IN', rate: 0.9, voice: { name: 'Google हिन्दी' } });
     expect(speech.isSpeaking()).toBe(true);
 
     synth.finishCurrent();
     await flush();
-    expect(synth.spoken.map((u) => u.text)).toEqual(['आपने कहा: रमेश कुमार।', 'सही है?']);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['आपने कहा रमेश कुमार', 'सही है']);
     synth.finishCurrent();
     await expect(done).resolves.toBe('end');
     expect(speech.isSpeaking()).toBe(false);
@@ -110,8 +130,8 @@ describe('speak', () => {
     synth.finishCurrent();
     await flush();
     expect(synth.spoken.map((u) => [u.text, u.lang, u.voice.name])).toEqual([
-      ['हिंदी या इंग्लिश?', 'hi-IN', 'Google हिन्दी'],
-      ['Hindi or English?', 'en-IN', 'Rishi'],
+      ['हिंदी या इंग्लिश', 'hi-IN', 'Google हिन्दी'],
+      ['Hindi or English', 'en-IN', 'Rishi'],
     ]);
   });
 
@@ -136,7 +156,7 @@ describe('speak', () => {
     expect(synth.spoken).toHaveLength(0); // an English voice would read only the "?"
     synth.loadVoices([...MAC_SYSTEM, ...GOOGLE]);
     await flush();
-    expect(synth.spoken[0]).toMatchObject({ text: 'आपका नाम क्या है?', lang: 'hi-IN', voice: { name: 'Google हिन्दी' } });
+    expect(synth.spoken[0]).toMatchObject({ text: 'आपका नाम क्या है', lang: 'hi-IN', voice: { name: 'Google हिन्दी' } });
     synth.finishCurrent();
     await expect(done).resolves.toBe('end');
   });
@@ -157,7 +177,7 @@ describe('speak', () => {
     const { speech } = setup({ synth });
     const done = speech.speak('हिंदी या इंग्लिश? Hindi or English?');
     await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
-    expect(synth.spoken.map((u) => [u.text, u.lang, u.voice.name])).toEqual([['Hindi or English?', 'en-IN', 'Rishi']]);
+    expect(synth.spoken.map((u) => [u.text, u.lang, u.voice.name])).toEqual([['Hindi or English', 'en-IN', 'Rishi']]);
     synth.finishCurrent();
     await expect(done).resolves.toBe('no-voice');
 
@@ -177,7 +197,7 @@ describe('speak', () => {
     await vi.advanceTimersByTimeAsync(VOICE_WAIT_MS);
     expect(speech.voiceReport()).toMatchObject({
       ready: true, hindi: null, english: { name: 'Rishi', lang: 'en-IN' },
-      last: { text: 'नमस्ते।', lang: 'hi-IN', voice: null, spoken: false },
+      last: { text: 'नमस्ते', lang: 'hi-IN', voice: null, spoken: false },
     });
 
     synth.loadVoices([...MAC_SYSTEM, { name: 'Lekha', lang: 'hi-IN' }]); // installed while the page is open
@@ -217,7 +237,7 @@ describe('speak', () => {
     const done = speech.speak('पहला। दूसरा।');
     await flush();
     await vi.advanceTimersByTimeAsync(estimateSpeechMs('पहला।') + 100);
-    expect(synth.spoken.map((u) => u.text)).toEqual(['पहला।', 'दूसरा।']);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['पहला', 'दूसरा']);
     synth.finishCurrent();
     await expect(done).resolves.toBe('watchdog');
   });
@@ -229,7 +249,7 @@ describe('speak', () => {
     speech.cancelSpeech();
     await expect(done).resolves.toBe('cancelled');
     await flush();
-    expect(synth.spoken.map((u) => u.text)).toEqual(['पहला वाक्य।']);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['पहला वाक्य']);
   });
 
   it('reports a synthesizer error but still speaks the remaining sentences', async () => {
@@ -426,7 +446,7 @@ describe('half-duplex (T5): never listen while speaking', () => {
     const { synth, speech } = setup();
     const answer = speech.ask('आपका नाम क्या है?', { lang: 'hi-IN' });
     await flush();
-    expect(synth.spoken.map((u) => u.text)).toEqual(['आपका नाम क्या है?']);
+    expect(synth.spoken.map((u) => u.text)).toEqual(['आपका नाम क्या है']);
     expect(FakeRecognition.instances).toHaveLength(0);
     synth.finishCurrent();
     await vi.advanceTimersByTimeAsync(GAP_MS);

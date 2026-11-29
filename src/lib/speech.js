@@ -8,7 +8,8 @@
 //   T3  `confidence` is never read; callers get the alternatives in Chrome's order and validate them
 //   T4  continuous = false, interimResults = true (live transcript only), maxAlternatives = 3, one session per question
 //   T5  strict half-duplex: speaking closes the mic; listening waits for speech to end plus GAP_MS
-//   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel()
+//   T6  one short sentence per utterance, with a length-based watchdog (max ~12 s) that calls cancel();
+//       punctuation is never sent to the voice (cleanForSpeech)
 //   T7  voices load asynchronously: wait for 'voiceschanged', but never forever
 //
 // Voices (bug found in the first real Chrome test on a Mac): Chrome lists the system voices first and adds its
@@ -124,11 +125,36 @@ export function estimateSpeechMs(text, rate = DEFAULT_RATE) {
   return Math.round(Math.min(MAX_UTTERANCE_MS, Math.max(2500, 1500 + (String(text).length * 110) / rate)));
 }
 
-/** One sentence per utterance: split after । ? ! or a full stop followed by a space. */
+/**
+ * Make one sentence safe to speak: no symbol may reach the voice, because a voice that can't read the words
+ * reads the symbols instead ("comma, question mark"). Commas, colons, quotes, brackets, slashes, dashes and
+ * the like become spaces. Kept: letters, digits, "1,50,000" as 150000, a decimal point (1.5) and the
+ * apostrophe inside an English word (didn't), which no voice reads aloud.
+ */
+export function cleanForSpeech(sentence) {
+  const rupees = textLang(sentence) === 'hi-IN' ? 'रुपये' : 'rupees';
+  return String(sentence ?? '')
+    .normalize('NFC')
+    .replace(/[‌‍]/g, '') // zero-width (non-)joiners are part of a Devanagari word, not a gap
+    .replace(/(\d),(?=\d)/g, '$1') // 1,50,000 -> 150000
+    .replace(/₹\s*([\d.]+)/g, `$1 ${rupees}`)
+    .replace(/([A-Za-z])['’](?=[A-Za-z])/g, '$1\u0001') // keep didn't, it's
+    .replace(/(\d)\.(?=\d)/g, '$1\u0002') // keep 1.5
+    .replace(/[^\p{L}\p{M}\p{N}\s\u0001\u0002]/gu, ' ')
+    .replace(/\u0001/g, "'")
+    .replace(/\u0002/g, '.')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * One sentence per utterance (T6), cleaned for speaking: split at । ॥ ? ! and at a full stop that isn't a
+ * decimal point; those marks are dropped, and so is everything cleanForSpeech removes.
+ */
 export function splitSentences(text) {
   return String(text ?? '')
-    .split(/(?<=[।?!.])\s+/)
-    .map((s) => s.trim())
+    .split(/[।॥?!]+|(?<!\d)\.|\.(?!\d)/)
+    .map(cleanForSpeech)
     .filter(Boolean);
 }
 
