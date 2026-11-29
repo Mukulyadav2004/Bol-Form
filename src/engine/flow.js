@@ -21,6 +21,10 @@ export const WARN_AFTER_MS = 90_000; // no activity: "are you still there?"
 export const RESET_AFTER_MS = 120_000; // no activity: clear everything and go back to the start screen
 export const AFTER_PRINT_MS = 60_000; // after printing: clear everything (afterprint can't tell print from cancel)
 
+// "हाँ या नहीं बोलिए" ends the first read-backs of a session only; by then people know what to say. It comes back
+// whenever a read-back is asked again (unclear answer, "दोबारा", silence) or the field has already failed once.
+export const YES_NO_HINTS = 2;
+
 export const LANGUAGES = [
   { id: 'hi', label_hi: 'हिंदी', label_en: 'Hindi', keywords: ['हिन्दी', 'hindi'] },
   { id: 'en', label_hi: 'इंग्लिश', label_en: 'English', keywords: ['अंग्रेज़ी', 'अंग्रेजी', 'angrezi', 'english'] },
@@ -60,14 +64,16 @@ export const P = {
   // A yes/no or a choice that was unclear (nothing matched, a tie, "हाँ नहीं"): ask again, pointing at the buttons.
   unclear: say('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं।', "Sorry, I didn't catch that. You can also press a button below."),
   notUnderstood: say('माफ़ कीजिए, समझ नहीं आया।', "Sorry, I didn't understand."),
-  confirm: (pending) => {
+  // The read-back. `hint` adds "हाँ या नहीं बोलिए" (see YES_NO_HINTS).
+  confirm: (pending, { hint = true } = {}) => {
+    const tail = hint ? { hi: ' हाँ या नहीं बोलिए।', en: ' Say yes or no.' } : { hi: '', en: '' };
     if (!pending.speech) {
-      return say('स्क्रीन पर लिखा नंबर देखिए। सही है? हाँ या नहीं बोलिए।', 'Please check the number on the screen. Is it right? Say yes or no.');
+      return say(`स्क्रीन पर लिखा नंबर देखिए। सही है?${tail.hi}`, `Please check the number on the screen. Is it right?${tail.en}`);
     }
     const typed = pending.via === 'typed';
     return say(
-      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है? हाँ या नहीं बोलिए।`,
-      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right? Say yes or no.`,
+      `आपने ${typed ? 'लिखा' : 'कहा'}: ${pending.speech.hi}। सही है?${tail.hi}`,
+      `You ${typed ? 'typed' : 'said'}: ${pending.speech.en}. Is that right?${tail.en}`,
     );
   },
   ok: say('ठीक है।', 'OK.'),
@@ -119,6 +125,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     step: 'ask', // field phase: 'ask' (waiting for an answer) or 'confirm' (waiting for yes/no on `pending`)
     values: {}, // fieldId -> { value, display, speech, text, via }; value null = skipped
     pending: null, // the answer being read back in the confirm step
+    readBacks: 0, // read-backs said this session (see YES_NO_HINTS)
     attempts: 0, // failed answers on the current field (invalid, or "no" to the read-back)
     silences: 0, // no-speech results in a row
     typedOpen: false, // the typed answer box is open
@@ -206,7 +213,7 @@ export function reask(state, prefix = null) {
       return enterChooseForm(state, prefix);
     case 'field': {
       const field = currentField(state);
-      if (state.step === 'confirm') return withTurn(state, join(prefix, P.confirm(state.pending)));
+      if (state.step === 'confirm') return withTurn(state, join(prefix, P.confirm(state.pending, { hint: true })));
       return withTurn(state, join(prefix, questionOf(field)), { listen: listensFor(field) });
     }
     case 'review':
@@ -275,7 +282,8 @@ function answerField(state, alternatives, via) {
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
 function toConfirm(state, result, via) {
   const pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
-  return withTurn({ ...state, step: 'confirm', pending, notice: null }, P.confirm(pending));
+  const hint = state.readBacks < YES_NO_HINTS || state.attempts > 0;
+  return withTurn({ ...state, step: 'confirm', pending, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
 }
 
 function acceptPending(state) {

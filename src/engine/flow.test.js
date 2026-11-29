@@ -156,9 +156,32 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
   it('reads an amount back in words and a mobile number digit by digit', () => {
     const amount = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'डेढ़ लाख');
     expect(amount.pending.value).toBe(150000);
-    expect(amount.turn.say.hi).toBe('आपने कहा: एक लाख पचास हज़ार रुपये। सही है? हाँ या नहीं बोलिए।');
+    expect(amount.turn.say.hi).toBe('आपने कहा: एक लाख पचास हज़ार रुपये। सही है?'); // the third read-back: no hint
     const mobile = play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ', 'पाँच हज़ार', 'हाँ', '98765 43210');
-    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है? हाँ या नहीं बोलिए।');
+    expect(mobile.turn.say.hi).toBe('आपने कहा: नौ आठ सात छह पाँच। चार तीन दो एक शून्य। सही है?');
+  });
+
+  it('says "हाँ या नहीं बोलिए" on the first two read-backs of a session, and again on any re-ask', () => {
+    const HINT = 'हाँ या नहीं बोलिए।';
+    const toAmount = [...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012'), 'हाँ'];
+    expect(play(...atName, 'रमेश कुमार').turn.say.hi).toMatch(new RegExp(`सही है\\? ${HINT}$`)); // 1st
+    expect(play(...atName, 'रमेश कुमार', 'हाँ', keypad('123456789012')).turn.say.hi).toMatch(new RegExp(`${HINT}$`)); // 2nd
+    const third = play(...toAmount, 'पाँच हज़ार');
+    expect(third.turn.say.hi).toBe('आपने कहा: पाँच हज़ार रुपये। सही है?');
+    expect(third.readBacks).toBe(3);
+
+    // An unclear answer, "दोबारा" or a silence asks the read-back again, with the hint.
+    expect(play(...toAmount, 'पाँच हज़ार', 'क्या पता').turn.say.hi).toMatch(new RegExp(`सही है\\? ${HINT}$`));
+    expect(play(...toAmount, 'पाँच हज़ार', 'दोबारा').turn.say.hi).toBe(`आपने कहा: पाँच हज़ार रुपये। सही है? ${HINT}`);
+    expect(play(...toAmount, 'पाँच हज़ार', silence).turn.say.hi).toMatch(new RegExp(`${HINT}$`));
+    // After a "no" the field is asked again, and its next read-back has the hint.
+    expect(play(...toAmount, 'पाँच हज़ार', 'नहीं', 'छह हज़ार').turn.say.hi).toBe(`आपने कहा: छह हज़ार रुपये। सही है? ${HINT}`);
+    // The next field starts afresh: no hint.
+    expect(play(...toAmount, 'पाँच हज़ार', 'नहीं', 'छह हज़ार', 'हाँ', '9876543210').turn.say.hi).not.toContain(HINT);
+
+    // A new session counts from zero again.
+    const again = play(...toAmount, 'पाँच हज़ार', 'हाँ', '9876543210', 'हाँ', { type: 'NEW_FORM' }, ...atName, 'सीता देवी');
+    expect(again.turn.say.hi).toBe(`आपने कहा: सीता देवी। सही है? ${HINT}`);
   });
 
   it('fills the whole slip and reaches review', () => {
