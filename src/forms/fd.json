@@ -211,16 +211,18 @@
         { "id": "husband", "label_hi": "पति", "label_en": "Husband", "keywords": ["हसबैंड", "घरवाला", "पतिदेव", "husband"] },
         { "id": "son", "label_hi": "बेटा", "label_en": "Son", "keywords": ["बेटे", "पुत्र", "लड़का", "सन", "son"] },
         { "id": "daughter", "label_hi": "बेटी", "label_en": "Daughter", "keywords": ["बिटिया", "पुत्री", "लड़की", "डॉटर", "daughter"] },
-        {
-          "id": "other", "label_hi": "अन्य", "label_en": "Other",
-          "keywords": ["कोई और", "दूसरा कोई", "माँ", "मां", "पिता", "भाई", "बहन", "other", "mother", "father", "brother", "sister"]
-        }
+        { "id": "mother", "label_hi": "माँ", "label_en": "Mother", "keywords": ["मां", "माता", "माताजी", "अम्मा", "मम्मी", "mother", "mummy", "mom"] },
+        { "id": "father", "label_hi": "पिता", "label_en": "Father", "keywords": ["पिताजी", "पापा", "बाबूजी", "बापू", "father", "papa", "dad"] },
+        { "id": "brother", "label_hi": "भाई", "label_en": "Brother", "keywords": ["भैया", "भइया", "brother", "bhai"] },
+        { "id": "sister", "label_hi": "बहन", "label_en": "Sister", "keywords": ["बहिन", "दीदी", "sister", "didi"] },
+        { "id": "other", "label_hi": "अन्य", "label_en": "Other", "keywords": ["कोई और", "दूसरा कोई", "other"] }
       ],
+      "free_other": true,
       "label_en": "Relation to you",
       "label_hi": "आपसे रिश्ता",
-      "question_hi": "नॉमिनी आपके क्या लगते हैं? पत्नी, पति, बेटा, बेटी, या अन्य।",
-      "question_en": "How is the nominee related to you? Wife, husband, son, daughter or other.",
-      "help_hi": "रिश्ता बोलिए, जैसे पत्नी, या नीचे बटन दबाइए।",
+      "question_hi": "नॉमिनी आपके क्या लगते हैं? जैसे पत्नी, बेटा, बेटी, माँ, या भाई।",
+      "question_en": "How is the nominee related to you? For example wife, son, daughter, mother or brother.",
+      "help_hi": "रिश्ता बोलिए, जैसे पत्नी या भतीजा, या नीचे बटन दबाइए।",
       "help_en": "Say the relation, for example wife, or press a button below.",
       "aliases": ["रिश्ता", "संबंध", "relation", "relationship"]
     },

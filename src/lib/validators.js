@@ -9,7 +9,7 @@
 // Failure: { ok: false, error: { code, ...details } }. explainError() turns it into one short sentence.
 
 import { toBlockCapitals } from './translit.js';
-import { matchChoice } from './commands.js';
+import { matchChoice, scoreOptions, yesNoIntent } from './commands.js';
 import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
@@ -150,12 +150,28 @@ export function validateDate(text, { today = new Date(), minAge = null, maxAge =
 }
 
 /** A choice field: the option the answer picks (commands.js matchChoice: keywords in any order, ordinals). */
-export function validateChoice(text, choices) {
+const FREE_FILLERS = new Set(
+  wordKeys('मेरा मेरी मेरे हमारा हमारी हमारे अपना अपनी अपने वो वह ये यह है हैं था थी जी लगते लगती लगता होते होती नॉमिनी my our is the he she they nominee'),
+);
+
+/**
+ * A choice field. With `freeOther` (the nominee relation), an answer that names no option but is clearly a
+ * relation ("भतीजा") is kept as said: value 'other', display in capitals ("BHATIJA"), printed instead of OTHER.
+ * Never for an unclear answer: a tie between options, a yes/no, or nothing but fillers.
+ */
+export function validateChoice(text, choices, { freeOther = false } = {}) {
   const choice = matchChoice(text, choices);
-  if (!choice) {
-    return fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
+  const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
+  if (choice) {
+    return { ok: true, value: choice.id, display: choice.label_en.toUpperCase(), speech: { hi: choice.label_hi, en: choice.label_en } };
   }
-  return { ok: true, value: choice.id, display: choice.label_en.toUpperCase(), speech: { hi: choice.label_hi, en: choice.label_en } };
+  if (!freeOther || !choices.some((c) => c.id === 'other')) return unclear();
+  if (Math.max(0, ...scoreOptions(text, choices)) > 0 || yesNoIntent(text) !== null) return unclear(); // a tie, "पता नहीं"
+  const kept = String(text ?? '').trim().split(/\s+/).filter((w) => w && !FREE_FILLERS.has(wordKey(w.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))));
+  const spoken = kept.join(' ').replace(/[,।.?!]+$/u, '');
+  const caps = toBlockCapitals(spoken).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (caps.replace(/ /g, '').length < 2 || kept.length > 3) return unclear();
+  return { ok: true, value: 'other', display: caps, speech: { hi: spoken, en: titleCase(caps) } };
 }
 
 const YEAR_WORDS = new Set(wordKeys('साल सालों वर्ष बरस year years saal sal'));
@@ -204,7 +220,7 @@ export function validate(field, text, options = {}) {
     case 'date':
       return validateDate(text, { today, minAge: field.minAge ?? null, maxAge: field.maxAge ?? null });
     case 'choice':
-      return validateChoice(text, field.choices);
+      return validateChoice(text, field.choices, { freeOther: field.free_other === true });
     case 'months':
       return validateMonths(text, { allowed: field.allowed });
     case 'address_part':

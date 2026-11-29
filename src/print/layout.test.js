@@ -99,8 +99,16 @@ describe('FD form print layout', () => {
   });
 
   it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {
-    expect(choiceOptions(fd.fields.find((f) => f.id === 'gender'), null).every((o) => !o.ticked)).toBe(true);
-    expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), 'x')).toThrow(/choice or months/);
+    expect(choiceOptions(fd.fields.find((f) => f.id === 'gender'), undefined).every((o) => !o.ticked)).toBe(true);
+    expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), { value: 'x' })).toThrow(/choice or months/);
+  });
+
+  it('prints a relation said in words on the ticked box instead of OTHER', () => {
+    const relation = fd.fields.find((f) => f.id === 'relation');
+    const options = choiceOptions(relation, { value: 'other', display: 'BHATIJA' });
+    expect(options.filter((o) => o.ticked)).toEqual([{ label: 'BHATIJA', ticked: true }]);
+    expect(options.map((o) => o.label)).toEqual(['WIFE', 'HUSBAND', 'SON', 'DAUGHTER', 'MOTHER', 'FATHER', 'BROTHER', 'SISTER', 'BHATIJA']);
+    expect(choiceOptions(relation, { value: 'other', display: 'OTHER' }).at(-1)).toEqual({ label: 'OTHER', ticked: true });
   });
 });
 

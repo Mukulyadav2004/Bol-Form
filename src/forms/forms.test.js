@@ -120,7 +120,23 @@ describe('FD form values', () => {
     expect(validate(field('gender'), 'जी मैं औरत हूँ')).toMatchObject({ ok: true, value: 'female', display: 'FEMALE' });
     expect(validate(field('relation'), 'मेरी पत्नी है')).toMatchObject({ ok: true, value: 'wife' });
     expect(validate(field('relation'), 'बिटिया')).toMatchObject({ ok: true, value: 'daughter' });
-    expect(validate(field('relation'), 'मेरा भाई')).toMatchObject({ ok: true, value: 'other' });
+    expect(validate(field('relation'), 'मेरा भाई')).toMatchObject({ ok: true, value: 'brother', display: 'BROTHER' });
+    expect(validate(field('relation'), 'मेरी माँ हैं')).toMatchObject({ ok: true, value: 'mother' });
+    expect(validate(field('relation'), 'पापा')).toMatchObject({ ok: true, value: 'father' });
+    expect(validate(field('relation'), 'दीदी')).toMatchObject({ ok: true, value: 'sister' });
+  });
+
+  it('keeps any other relation as said, in capitals, but never an unclear answer', () => {
+    expect(validate(field('relation'), 'मेरा भतीजा है')).toMatchObject({
+      ok: true, value: 'other', display: 'BHATIJA', speech: { hi: 'भतीजा', en: 'Bhatija' },
+    });
+    expect(validate(field('relation'), 'nephew')).toMatchObject({ ok: true, value: 'other', display: 'NEPHEW' });
+    expect(validate(field('relation'), 'अन्य')).toMatchObject({ ok: true, value: 'other', display: 'OTHER' });
+    for (const unclear of ['पता नहीं', 'पत्नी या बेटी', 'हाँ', 'है जी', 'मुझे अभी याद नहीं आ रहा है कौन']) {
+      expect(validate(field('relation'), unclear), unclear).toMatchObject({ ok: false, error: { code: 'choice_unclear' } });
+    }
+    // gender has no free answer
+    expect(validate(field('gender'), 'भतीजा')).toMatchObject({ ok: false });
   });
 
   it('tells the PIN code apart from a bank PIN, and keeps the nominee apart from the name', () => {

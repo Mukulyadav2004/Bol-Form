@@ -50,9 +50,19 @@ export function toDateBoxes(text) {
   return match.slice(1).map((part) => [...part]);
 }
 
-/** The options of a choice or period field, each { label, ticked }, for tick boxes. */
-export function choiceOptions(field, value) {
-  if (field.type === 'choice') return field.choices.map((c) => ({ label: printable(c.label_en), ticked: value === c.id }));
+/**
+ * The options of a choice or period field, each { label, ticked }, for tick boxes. `entry` is the confirmed
+ * value. A relation said in words ("भतीजा", stored as other) is printed on the ticked box instead of OTHER.
+ */
+export function choiceOptions(field, entry) {
+  const value = entry?.value ?? null;
+  if (field.type === 'choice') {
+    return field.choices.map((c) => {
+      const ticked = value === c.id;
+      const said = ticked && c.id === 'other' && entry.display && entry.display !== 'OTHER' ? entry.display : null;
+      return { label: printable(said || c.label_en), ticked };
+    });
+  }
   if (field.type === 'months') return field.allowed.map((m) => ({ label: String(m), ticked: value === m })); // label says "(months)"
   throw new Error(`choice style needs a choice or months field, not "${field.type}" (${field.id})`);
 }
@@ -69,7 +79,7 @@ export function printRows(form, values, startedAt) {
       const out = { id: field.id, label_en: field.label_en, label_hi: field.label_hi, style, text, align: cell.align || 'start' };
       if (style === 'boxes') out.boxes = toBoxes(text, cell.boxes);
       if (style === 'date') out.groups = toDateBoxes(text);
-      if (style === 'choice') out.options = choiceOptions(field, values[field.id]?.value ?? null);
+      if (style === 'choice') out.options = choiceOptions(field, values[field.id]);
       return out;
     }),
   );
