@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   formatIndian, validateName, validateText, validateMobile, validatePin, validateAccount, validateAmount,
-  validateDate, matchChoice, validateChoice, validateMonths, validate, pickValid, explainError,
+  validateDate, validateChoice, validateMonths, validate, pickValid, explainError,
 } from './validators.js';
 
 const today = new Date(2026, 10, 29, 12, 0); // 29 Nov 2026, midday
@@ -133,24 +133,16 @@ describe('validateDate (DOB)', () => {
 });
 
 const GENDER = [
-  { id: 'male', label_hi: 'पुरुष', label_en: 'Male', synonyms: ['आदमी', 'मर्द', 'मेल'] },
-  { id: 'female', label_hi: 'महिला', label_en: 'Female', synonyms: ['औरत', 'स्त्री', 'फीमेल'] },
-  { id: 'other', label_hi: 'अन्य', label_en: 'Other', synonyms: ['दूसरा'] },
+  { id: 'male', label_hi: 'पुरुष', label_en: 'Male', keywords: ['आदमी', 'मर्द', 'मेल'] },
+  { id: 'female', label_hi: 'महिला', label_en: 'Female', keywords: ['औरत', 'स्त्री', 'फीमेल'] },
+  { id: 'other', label_hi: 'अन्य', label_en: 'Other', keywords: ['दूसरा'] },
 ];
 
 describe('choices', () => {
-  it('matches labels and synonyms as whole words', () => {
-    expect(matchChoice('महिला', GENDER).id).toBe('female');
-    expect(matchChoice('जी मैं औरत हूँ', GENDER).id).toBe('female');
-    expect(matchChoice('male', GENDER).id).toBe('male');
-    expect(matchChoice('Female', GENDER).id).toBe('female'); // "male" must not match inside "female"
-  });
-  it('returns null for none or more than one', () => {
-    expect(matchChoice('पता नहीं', GENDER)).toBeNull();
-    expect(matchChoice('पुरुष या महिला', GENDER)).toBeNull();
-  });
-  it('validateChoice explains the options', () => {
-    expect(validateChoice('महिला', GENDER)).toMatchObject({ ok: true, value: 'female', display: 'FEMALE' });
+  // Matching itself is commands.js matchChoice (tested in commands.test.js).
+  it('validateChoice gives the option, or explains the options', () => {
+    expect(validateChoice('जी मैं औरत हूँ', GENDER)).toMatchObject({ ok: true, value: 'female', display: 'FEMALE' });
+    expect(validateChoice('पुरुष या महिला', GENDER)).toMatchObject({ ok: false, error: { code: 'choice_unclear' } });
     expect(explainError(validateChoice('हम्म', GENDER).error)).toBe('कृपया बोलिए: पुरुष, महिला या अन्य।');
   });
 });

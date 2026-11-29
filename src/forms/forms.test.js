@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { FORMS, getForm, askableFields, displayText, printText, DERIVE_KINDS } from './index.js';
-import { validate, matchChoice } from '../lib/validators.js';
+import { validate } from '../lib/validators.js';
+import { matchChoice } from '../lib/commands.js';
 import { matchCommand } from '../lib/commands.js';
 
 const STARTED = new Date(2026, 10, 29, 10, 0).getTime();

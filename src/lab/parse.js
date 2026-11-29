@@ -1,8 +1,8 @@
 // What the app's parsers make of each lab transcript. Pure: imported by lab.js and by parse.test.js.
 
 import { parseAmount, parseDigitString, parseDate, formatDate } from '../lib/numbers.js';
-import { classifyYesNo, matchCommand } from '../lib/commands.js';
-import { validateName, validateText, matchChoice } from '../lib/validators.js';
+import { classifyYesNo, matchCommand, matchChoice } from '../lib/commands.js';
+import { validateName, validateText } from '../lib/validators.js';
 
 const LAB_FIELDS = [
   { id: 'name', label_hi: 'नाम', label_en: 'Name' },
@@ -10,8 +10,8 @@ const LAB_FIELDS = [
 ];
 
 const LAB_FORMS = [
-  { id: 'withdrawal', label_hi: 'पैसे निकालने की पर्ची', label_en: 'Withdrawal slip', synonyms: ['withdrawal', 'निकालना', 'निकालने', 'पर्ची', 'निकासी', 'slip'] },
-  { id: 'fd', label_hi: 'एफ़डी फ़ॉर्म', label_en: 'FD form', synonyms: ['fd', 'एफडी', 'एफ डी', 'fixed deposit', 'फिक्स्ड डिपॉजिट', 'जमा'] },
+  { id: 'withdrawal', label_hi: 'पैसे निकालने की पर्ची', label_en: 'Withdrawal slip', keywords: ['withdrawal', 'निकालना', 'निकालने', 'पर्ची', 'निकासी', 'slip'] },
+  { id: 'fd', label_hi: 'एफ़डी फ़ॉर्म', label_en: 'FD form', keywords: ['fd', 'एफडी', 'एफ डी', 'fixed deposit', 'फिक्स्ड डिपॉजिट', 'जमा'] },
 ];
 
 const orError = (result) => (result.ok ? result.value : `✗ ${result.error.code}`);

@@ -9,6 +9,7 @@
 // Failure: { ok: false, error: { code, ...details } }. explainError() turns it into one short sentence.
 
 import { toBlockCapitals } from './translit.js';
+import { matchChoice } from './commands.js';
 import { wordKey, wordKeys } from './text.js';
 import {
   parseAmount, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
@@ -147,23 +148,7 @@ export function validateDate(text, { today = new Date(), minAge = null, maxAge =
   return { ok: true, value: date, display: formatDate(date), speech: { hi: dateToSpeech(date, 'hi'), en: dateToSpeech(date, 'en') } };
 }
 
-/**
- * Choices: [{ id, label_hi, label_en, synonyms: [...] }]. A choice matches when any of its labels or
- * synonyms appears as whole words in the answer. No match, or more than one choice matching, is an error
- * (we ask again rather than guess).
- */
-export function matchChoice(text, choices) {
-  const heard = wordKeys(text);
-  const appears = (phrase) => {
-    const p = wordKeys(phrase);
-    if (!p.length) return false;
-    for (let i = 0; i + p.length <= heard.length; i++) if (p.every((k, j) => heard[i + j] === k)) return true;
-    return false;
-  };
-  const hits = choices.filter((c) => [c.label_hi, c.label_en, ...(c.synonyms || [])].filter(Boolean).some(appears));
-  return hits.length === 1 ? hits[0] : null;
-}
-
+/** A choice field: the option the answer picks (commands.js matchChoice: keywords in any order, ordinals). */
 export function validateChoice(text, choices) {
   const choice = matchChoice(text, choices);
   if (!choice) {

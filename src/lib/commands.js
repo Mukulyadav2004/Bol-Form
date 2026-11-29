@@ -72,6 +72,53 @@ export function classifyYesNo(text) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// Choosing one option (the language, the form, gender, nominee relation…). Options come from the schema:
+//   { id, label_hi, label_en, keywords: [...] }   keywords: Hindi, Hinglish, English, Devanagari English
+// Each option scores a point for every label or keyword heard as whole words, anywhere in the answer.
+// An ordinal ("पहला वाला", "दूसरा", "first", "2") also counts for that option, but less than any keyword, so
+// "पर्ची भर दो" is the slip and not option two. The single highest score wins; nothing, or a tie, asks again.
+
+const ORDINALS = keyTable({
+  'पहला पहली पहले एक first one 1 वन फर्स्ट': 1,
+  'दूसरा दूसरी दूसरे दो second two 2 टू सेकंड': 2,
+  'तीसरा तीसरी तीसरे तीन third three 3 थ्री थर्ड': 3,
+  'चौथा चौथी चौथे चार fourth four 4 फोर': 4,
+});
+const KEYWORD_POINTS = 10;
+const ORDINAL_POINTS = 1;
+
+const containsPhrase = (heard, phrase) => {
+  for (let i = 0; i + phrase.length <= heard.length; i++) if (phrase.every((k, j) => heard[i + j] === k)) return true;
+  return false;
+};
+
+/** Every label and keyword of an option, as key lists, once each. */
+function optionPhrases(option) {
+  const phrases = [option.label_hi, option.label_en, ...(option.keywords || [])].filter(Boolean).map((p) => wordKeys(p));
+  const seen = new Set();
+  return phrases.filter((p) => p.length && !seen.has(p.join(' ')) && seen.add(p.join(' ')));
+}
+
+/** How well the answer fits each option: keyword hits, plus a little for an ordinal. */
+export function scoreOptions(text, options) {
+  const heard = wordKeys(text);
+  const ordinals = new Set(heard.map((k) => ORDINALS.get(k)).filter(Boolean));
+  return options.map((option, i) => {
+    const hits = optionPhrases(option).filter((p) => containsPhrase(heard, p)).length;
+    return hits * KEYWORD_POINTS + (ordinals.has(i + 1) ? ORDINAL_POINTS : 0);
+  });
+}
+
+/** The option the answer picks, or null (nothing matched, or a tie: ask again rather than guess). */
+export function matchChoice(text, options) {
+  const scores = scoreOptions(text, options);
+  const best = Math.max(0, ...scores);
+  if (best === 0) return null;
+  const winners = options.filter((_, i) => scores[i] === best);
+  return winners.length === 1 ? winners[0] : null;
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // Global commands. A command only counts when the whole answer is the command (allowing polite words and
 // verbs such as बोलिए/जाओ/please), so "दोबारा पाँच हज़ार" is an amount, not "repeat".
 

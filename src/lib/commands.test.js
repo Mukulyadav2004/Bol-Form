@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { answerTokens, classifyYesNo, matchCommand } from './commands.js';
+import { answerTokens, classifyYesNo, matchChoice, matchCommand } from './commands.js';
+import { LANGUAGES } from '../engine/flow.js';
+import { FORMS } from '../forms/index.js';
 
 describe('classifyYesNo', () => {
   // PROJECT_CONTEXT §7 lexicon
@@ -44,6 +46,59 @@ describe('answerTokens', () => {
     expect(answerTokens('हाँ हा haan ha')).toEqual(['हाँ', 'हाँ', 'हाँ', 'हाँ']);
     expect(answerTokens('बढ़े बढ़ें बढ़ो बढ़िए')).toEqual(['बढ़', 'बढ़', 'बढ़', 'बढ़']);
     expect(answerTokens('OK okay ओके  theek  nahi नही')).toEqual(['ok', 'ok', 'ok', 'ठीक', 'नहीं', 'नहीं']);
+  });
+});
+
+// The form choice: the real withdrawal slip, and the FD form's keywords (its schema comes in M4).
+const FORM_OPTIONS = [
+  { id: 'withdrawal', ...FORMS.find((f) => f.id === 'withdrawal').choice },
+  {
+    id: 'fd', label_hi: 'एफ़डी', label_en: 'FD',
+    keywords: ['fd', 'f d', 'एफडी', 'एफ डी', 'fixed deposit', 'fixed', 'deposit', 'फिक्स्ड डिपॉजिट', 'फिक्स्ड', 'डिपॉजिट', 'जमा', 'सावधि'],
+  },
+];
+const GENDER = [
+  { id: 'male', label_hi: 'पुरुष', label_en: 'Male', keywords: ['आदमी', 'मर्द', 'मेल'] },
+  { id: 'female', label_hi: 'महिला', label_en: 'Female', keywords: ['औरत', 'स्त्री', 'फीमेल'] },
+  { id: 'other', label_hi: 'अन्य', label_en: 'Other', keywords: ['other'] },
+];
+
+describe('matchChoice', () => {
+  const pick = (text, options = FORM_OPTIONS) => matchChoice(text, options)?.id ?? null;
+
+  // The bug report's cases: keywords in any order, and ordinals.
+  it.each([
+    ['पहला वाला', 'withdrawal'],
+    ['fd करना है', 'fd'],
+    ['पैसे निकालने हैं', 'withdrawal'],
+  ])('%s -> %s', (said, id) => expect(pick(said)).toBe(id));
+
+  it.each([
+    // keywords anywhere, in any spelling Chrome writes
+    ['निकालने हैं पैसे', 'withdrawal'], ['विड्रॉल', 'withdrawal'], ['कैश निकालना है', 'withdrawal'], ['withdrawal slip', 'withdrawal'],
+    ['FD', 'fd'], ['एफ डी', 'fd'], ['f.d.', 'fd'], ['एफ़डी', 'fd'], ['पैसे जमा करने हैं', 'fd'], ['fixed deposit खोलना है', 'fd'],
+    // ordinals
+    ['दूसरा वाला', 'fd'], ['पहले वाला', 'withdrawal'], ['first', 'withdrawal'], ['2', 'fd'], ['दो', 'fd'], ['एक नंबर', 'withdrawal'],
+    // a keyword always beats an ordinal: दो here is "give"
+    ['पर्ची भर दो', 'withdrawal'], ['एक fd बनानी है', 'fd'],
+    // more keyword hits win
+    ['पर्ची नहीं, fixed deposit', 'fd'],
+    // a tie, or nothing: ask again
+    ['पर्ची या एफडी', null], ['एक दो', null], ['हम्म', null], ['', null],
+  ])('%s -> %s', (said, id) => expect(pick(said)).toBe(id));
+
+  it('labels and keywords match whole words only', () => {
+    expect(pick('Female', GENDER)).toBe('female'); // "male" is not inside "female"
+    expect(pick('जी मैं औरत हूँ', GENDER)).toBe('female');
+    expect(pick('पुरुष या महिला', GENDER)).toBeNull();
+    expect(pick('पता नहीं', GENDER)).toBeNull();
+  });
+
+  it('works for the language question too', () => {
+    expect(pick('हिंदी में बोलिए', LANGUAGES)).toBe('hi');
+    expect(pick('English please', LANGUAGES)).toBe('en');
+    expect(pick('अंग्रेजी', LANGUAGES)).toBe('en');
+    expect(pick('दूसरा', LANGUAGES)).toBe('en');
   });
 });
 

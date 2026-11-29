@@ -8,8 +8,8 @@
 //
 // Phases: idle → language → consent → choose_form → field (ask ⇄ confirm)* → review → printed → idle
 
-import { matchChoice, pickValid, explainError } from '../lib/validators.js';
-import { classifyYesNo, matchCommand } from '../lib/commands.js';
+import { pickValid, explainError } from '../lib/validators.js';
+import { classifyYesNo, matchCommand, matchChoice } from '../lib/commands.js';
 import { wordKeys } from '../lib/text.js';
 import { askableFields, getForm } from '../forms/index.js';
 
@@ -22,8 +22,8 @@ export const RESET_AFTER_MS = 120_000; // no activity: clear everything and go b
 export const AFTER_PRINT_MS = 60_000; // after printing: clear everything (afterprint can't tell print from cancel)
 
 export const LANGUAGES = [
-  { id: 'hi', label_hi: 'हिंदी', label_en: 'Hindi', synonyms: ['हिन्दी', 'hindi'] },
-  { id: 'en', label_hi: 'इंग्लिश', label_en: 'English', synonyms: ['अंग्रेज़ी', 'अंग्रेजी', 'angrezi', 'english'] },
+  { id: 'hi', label_hi: 'हिंदी', label_en: 'Hindi', keywords: ['हिन्दी', 'hindi'] },
+  { id: 'en', label_hi: 'इंग्लिश', label_en: 'English', keywords: ['अंग्रेज़ी', 'अंग्रेजी', 'angrezi', 'english'] },
 ];
 
 // ---------------------------------------------------------------------------------------------------------
