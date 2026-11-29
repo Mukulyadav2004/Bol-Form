@@ -16,9 +16,13 @@ import { FORMS } from './forms/index.js';
 import { initialState, reduce, currentField, currentForm, nextTimeout, P } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
+import { withDemo, DEMO_KEYPAD_MS } from './demo/demoSpeech.js';
+import { getDemo } from './demo/scripts.js';
+import DemoBanner from './components/DemoBanner.jsx';
 
 export default function App() {
-  const [speech] = useState(() => createSpeech(browserSpeechEnv()));
+  // The real speech, which demo mode can feed with scripted answers (src/demo).
+  const [speech] = useState(() => withDemo(createSpeech(browserSpeechEnv())));
   const [state, dispatch] = useReducer(reduce, { forms: FORMS }, initialState);
   const status = useFlowRunner(state, dispatch, speech);
   const browser = useBrowserCheck();
@@ -52,10 +56,38 @@ export default function App() {
   // it is tried anyway: the banner warns, and the 'network' error then switches to typing.)
   const canListen = speech.canListen() && browser.problem !== 'insecure';
   const start = () => dispatch({ type: 'START', now: Date.now(), canListen });
+
+  // Demo mode: the same START, with every answer coming from the script (the mic is never opened).
+  const [demo, setDemo] = useState(null); // { id, index, total, note }
+  const startDemo = (id) => {
+    speech.demo.start(getDemo(id).steps, {
+      onStep: (step, index, total) => setDemo((d) => d && { ...d, index, total, note: step.note || null }),
+      onEnd: () => setDemo(null),
+    });
+    setDemo({ id, index: 0, total: getDemo(id).steps.length, note: null });
+    dispatch({ type: 'START', now: Date.now(), canListen: true });
+  };
+  const stopDemo = () => {
+    speech.demo.stop();
+    dispatch({ type: 'NEW_FORM' });
+  };
+  // Back at the start screen (finished, timed out, declined): the demo is over.
+  useEffect(() => {
+    if (state.phase === 'idle') speech.demo.stop();
+  }, [state.phase, speech]);
   const field = currentField(state);
   const form = currentForm(state);
   const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
   const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
+  // In a demo, the account number is "typed" on the keypad once the question has been asked.
+  useEffect(() => {
+    if (!demo || !keypadOpen || status.mode !== 'idle' || !speech.demo.peek()?.keypad) return undefined;
+    const id = setTimeout(() => {
+      const step = speech.demo.take();
+      if (step?.keypad) dispatch({ type: 'ANSWER', alternatives: [step.keypad], via: 'keypad' });
+    }, DEMO_KEYPAD_MS);
+    return () => clearTimeout(id);
+  }, [demo, keypadOpen, status.mode, state.turn?.id, speech]);
   const controls = (
     <>
       {state.micOff && state.micError && <MicProblem error={state.micError} lang={state.lang} />}
@@ -70,7 +102,7 @@ export default function App() {
   let screen;
   switch (state.phase) {
     case 'idle':
-      screen = <StartScreen onStart={start} />;
+      screen = <StartScreen onStart={start} onDemo={startDemo} />;
       break;
     case 'language':
     case 'consent':
@@ -119,7 +151,7 @@ export default function App() {
           </span>
         </header>
 
-        <BrowserBanner check={browser} />
+        {demo ? <DemoBanner demo={demo} lang={state.lang} onStop={stopDemo} /> : <BrowserBanner check={browser} />}
         <HindiVoiceBanner speech={speech} lang={state.lang} />
 
         <main className={`app__main app__main--${state.phase}`}>

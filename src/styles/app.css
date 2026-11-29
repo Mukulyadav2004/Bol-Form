@@ -114,6 +114,56 @@ body {
   line-height: 1.2;
 }
 
+/* Demo mode: scripted answers through the real app (src/demo). */
+.demo-banner {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.2rem;
+  border-bottom: 4px solid #6a3fb5;
+  background: #efe7fb;
+}
+
+.demo-banner__text p {
+  margin: 0;
+}
+
+.demo-banner__title {
+  font-weight: 700;
+}
+
+.demo-banner__en {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.demo-banner__count {
+  font-size: 20px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.demo-banner__note {
+  margin-top: 0.3rem !important;
+  font-size: 26px;
+  font-weight: 700;
+  color: #4a2486;
+}
+
+.demo-banner__stop {
+  min-height: 64px;
+  flex: none;
+}
+
+.start__demos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+
 /* ?debug=1 only */
 .voice-debug {
   margin: 0;

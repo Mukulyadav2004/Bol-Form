@@ -1,0 +1,129 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { DEMOS, getDemo, stepOf } from './scripts.js';
+import { withDemo, DEMO_LEAD_MS, DEMO_TYPE_MS, DEMO_AFTER_MS } from './demoSpeech.js';
+import { initialState, reduce, currentField } from '../engine/flow.js';
+import { FORMS } from '../forms/index.js';
+
+const NOW = new Date(2026, 10, 29, 10, 0).getTime();
+
+/**
+ * Play a demo through the reducer the way the app does: a spoken step is only given when the turn listens,
+ * a keypad step only when the keypad is open. Returns every state along the way.
+ */
+function playDemo(demo) {
+  let state = reduce(initialState({ forms: FORMS }), { type: 'START', now: NOW, canListen: true });
+  const states = [state];
+  demo.steps.map(stepOf).forEach((step, i) => {
+    const where = `step ${i + 1} ${JSON.stringify(step)} in phase ${state.phase}`;
+    if (step.keypad) {
+      expect(currentField(state)?.type === 'keypad' && state.step === 'ask', where).toBe(true);
+      state = reduce(state, { type: 'ANSWER', alternatives: [step.keypad], via: 'keypad' });
+    } else {
+      expect(state.turn?.listen, where).toBe(true);
+      state = reduce(state, { type: 'ANSWER', alternatives: [step.say], via: 'voice' });
+    }
+    states.push(state);
+  });
+  return states;
+}
+
+describe('demo scripts drive the real engine', () => {
+  for (const demo of DEMOS) {
+    it(`${demo.id}: every step lands where the app listens, and the demo ends back at the start`, () => {
+      const states = playDemo(demo);
+      expect(states.some((s) => s.phase === 'review')).toBe(true);
+      expect(states.some((s) => s.turn?.print)).toBe(true);
+      expect(states.at(-1).phase).toBe('idle');
+      expect(states.at(-1).values).toEqual({});
+    });
+  }
+
+  it('withdrawal: a misheard name is corrected and a nine-digit mobile number is rejected (the video moments)', () => {
+    const states = playDemo(getDemo('withdrawal'));
+    const misheard = states.findIndex((s) => s.pending?.value === 'RAMESH KUMAR VERMA');
+    expect(misheard).toBeGreaterThan(0);
+    expect(states[misheard + 1]).toMatchObject({ step: 'ask', fieldId: 'name', attempts: 1, pending: null });
+    expect(states.some((s) => s.fieldId === 'mobile' && s.notice?.hi === 'मोबाइल नंबर में दस अंक होने चाहिए, आपने नौ बोले।')).toBe(true);
+
+    const review = states.find((s) => s.phase === 'review');
+    const values = Object.fromEntries(Object.entries(review.values).map(([id, v]) => [id, v.value]));
+    expect(values).toEqual({ name: 'RAMESH KUMAR SHARMA', account: '123456789012', amount: 7500, mobile: '9876543210' });
+  });
+});
+
+describe('withDemo', () => {
+  let real;
+  let speech;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    real = {
+      speak: vi.fn(async () => 'end'),
+      listen: vi.fn(async () => ({ type: 'result', alternatives: ['from the mic'] })),
+      cancelSpeech: vi.fn(),
+      cancelListening: vi.fn(),
+      canListen: () => false,
+    };
+    speech = withDemo(real, { setTimeout, clearTimeout });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const fullAnswer = (words) => DEMO_LEAD_MS + DEMO_TYPE_MS + DEMO_AFTER_MS + words; // a little slack per word
+
+  it('is the real speech outside a demo', async () => {
+    await expect(speech.listen({ lang: 'hi-IN' })).resolves.toEqual({ type: 'result', alternatives: ['from the mic'] });
+    expect(real.listen).toHaveBeenCalledWith({ lang: 'hi-IN' });
+    expect(speech.demo.active()).toBe(false);
+  });
+
+  it('"hears" the next scripted answer, word by word in the live transcript, without the mic', async () => {
+    const onStep = vi.fn();
+    speech.demo.start(['हिंदी', { say: 'रमेश कुमार वर्मा', note: { hi: 'नोट', en: 'note' } }], { onStep });
+    const interim = [];
+    speech.listen({ onInterim: (text) => interim.push(text) }).then((r) => interim.push(r));
+    await vi.advanceTimersByTimeAsync(fullAnswer(1));
+    expect(interim.at(-1)).toEqual({ type: 'result', alternatives: ['हिंदी'] });
+
+    const heard = speech.listen({ onInterim: (text) => interim.push(text) });
+    await vi.advanceTimersByTimeAsync(fullAnswer(3));
+    await expect(heard).resolves.toEqual({ type: 'result', alternatives: ['रमेश कुमार वर्मा'] });
+    expect(interim.slice(-3)).toEqual(['रमेश', 'रमेश कुमार', 'रमेश कुमार वर्मा']);
+    expect(real.listen).not.toHaveBeenCalled();
+    expect(onStep).toHaveBeenLastCalledWith({ say: 'रमेश कुमार वर्मा', note: { hi: 'नोट', en: 'note' } }, 2, 2);
+  });
+
+  it('a new turn cancels a scripted answer, and the same answer is given at the next listen', async () => {
+    speech.demo.start(['हाँ', 'नहीं']);
+    const first = speech.listen();
+    await vi.advanceTimersByTimeAsync(DEMO_LEAD_MS + 10);
+    speech.cancelAll();
+    await vi.advanceTimersByTimeAsync(fullAnswer(1));
+    await expect(first).resolves.toEqual({ type: 'cancelled' });
+    expect(real.cancelSpeech).toHaveBeenCalled();
+
+    const again = speech.listen();
+    await vi.advanceTimersByTimeAsync(fullAnswer(1));
+    await expect(again).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('keypad steps are taken by the app, not heard; the demo ends after the last step', async () => {
+    const onEnd = vi.fn();
+    speech.demo.start([{ keypad: '1234' }], { onEnd });
+    expect(speech.demo.peek()).toEqual({ keypad: '1234' });
+    expect(speech.demo.take()).toEqual({ keypad: '1234' });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(speech.demo.active()).toBe(false);
+    await speech.listen();
+    expect(real.listen).toHaveBeenCalledTimes(1); // after the demo: the real mic again
+  });
+
+  it('stop() ends a demo early and cancels a scripted answer in progress', async () => {
+    const onEnd = vi.fn();
+    speech.demo.start(['हिंदी', 'हाँ'], { onEnd });
+    const heard = speech.listen();
+    speech.demo.stop();
+    await vi.advanceTimersByTimeAsync(fullAnswer(1));
+    await expect(heard).resolves.toEqual({ type: 'cancelled' });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(speech.demo.peek()).toBeNull();
+  });
+});

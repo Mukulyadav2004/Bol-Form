@@ -1,6 +1,9 @@
+import { DEMOS } from '../demo/scripts.js';
+
 // IDLE screen (PROJECT_CONTEXT §6.1). The tap on the big button is the user gesture that
 // unlocks speechSynthesis (Chrome refuses speak() before one), so it must stay a real button.
-export default function StartScreen({ onStart }) {
+// The demo buttons are for anyone without a microphone (T12): scripted answers through the real app.
+export default function StartScreen({ onStart, onDemo }) {
   return (
     <section className="start" aria-labelledby="start-title">
       <h1 id="start-title" className="start__hello">
@@ -21,6 +24,19 @@ export default function StartScreen({ onStart }) {
           <span lang="en">Tap to start</span>
         </span>
       </button>
+      <div className="start__demos">
+        {DEMOS.map((demo) => (
+          <button key={demo.id} type="button" className="btn btn--secondary" onClick={() => onDemo(demo.id)}>
+            <span className="btn__icon" aria-hidden="true">
+              🎬
+            </span>
+            <span className="btn__text">
+              <span lang="hi">{demo.label_hi}</span>
+              <span lang="en">{demo.label_en}</span>
+            </span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
