@@ -59,6 +59,8 @@ describe('choosing a form by voice', () => {
     ['withdrawal slip', 'withdrawal'],
     ['पैसे निकालने हैं', 'withdrawal'],
     ['fd करना है', 'fd'],
+    // Chrome hi-IN often hears "FD" as "HD" (real test, 30 Nov)
+    ['HD', 'fd'], ['hd करना है', 'fd'], ['एचडी', 'fd'], ['एच डी', 'fd'], ['h.d.', 'fd'],
     ['एफ डी', 'fd'],
     ['फिक्स्ड डिपॉजिट खोलना है', 'fd'],
     ['पैसे जमा करने हैं', 'fd'],
