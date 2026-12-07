@@ -1,0 +1,613 @@
+{
+  "id": "rekyc",
+  "title_en": "Re-KYC form for individuals",
+  "title_hi": "री-केवाईसी फ़ॉर्म",
+  "choice": {
+    "label_hi": "री-केवाईसी",
+    "label_en": "Re-KYC",
+    "keywords": [
+      "kyc", "re kyc", "rekyc", "k y c", "केवाईसी", "केवायसी", "के वाई सी", "री केवाईसी", "रीकेवाईसी", "री के वाई सी",
+      "केवाईसी फॉर्म", "केवाईसी अपडेट", "kyc update"
+    ]
+  },
+  "fields": [
+    {
+      "id": "customer_id",
+      "type": "keypad",
+      "digits": { "min": 6, "max": 12 },
+      "required": true,
+      "label_en": "Customer ID",
+      "label_hi": "कस्टमर आईडी",
+      "question_hi": "अपनी कस्टमर आईडी नीचे के बटनों से दबाइए। यह पासबुक पर लिखी होती है।",
+      "question_en": "Enter your customer ID on the keypad below. It is in your passbook.",
+      "help_hi": "पासबुक के पहले पन्ने पर कस्टमर आईडी लिखी होती है। स्टाफ़ से भी पूछ सकते हैं।",
+      "help_en": "The customer ID is on the first page of the passbook. Staff can help too.",
+      "aliases": ["कस्टमर आईडी", "ग्राहक आईडी", "customer id"]
+    },
+    {
+      "id": "name",
+      "type": "name",
+      "required": true,
+      "label_en": "Customer name",
+      "label_hi": "ग्राहक का नाम",
+      "question_hi": "आपका पूरा नाम क्या है?",
+      "question_en": "What is your full name?",
+      "help_hi": "पासबुक में जो नाम है वही बोलिए, जैसे रामप्रसाद वर्मा।",
+      "help_en": "Say the name in your passbook, for example Ramprasad Verma.",
+      "aliases": ["नाम", "अपना नाम", "name", "my name"],
+      "summary": true
+    },
+    {
+      "id": "relative_name",
+      "type": "name",
+      "required": true,
+      "label_en": "Father/Spouse/Mother",
+      "label_hi": "पिता / पति / माँ का नाम",
+      "question_hi": "पिता, पति या माँ में से किसी एक का पूरा नाम बताइए।",
+      "question_en": "Say the full name of your father, husband or mother.",
+      "help_hi": "जैसे पिता का नाम, शिवप्रसाद वर्मा। शादीशुदा महिलाएँ पति का नाम बता सकती हैं।",
+      "help_en": "For example your father's name. A married woman can give her husband's name.",
+      "aliases": ["पिता का नाम", "पति का नाम", "father name", "husband name"]
+    },
+    {
+      "id": "relation",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "so", "label_hi": "बेटा", "label_en": "S/o", "keywords": ["बेटे", "पुत्र", "लड़का", "son", "सन"] },
+        { "id": "do", "label_hi": "बेटी", "label_en": "D/o", "keywords": ["बिटिया", "पुत्री", "लड़की", "daughter", "डॉटर"] },
+        { "id": "wo", "label_hi": "पत्नी", "label_en": "W/o", "keywords": ["बीवी", "वाइफ", "घरवाली", "धर्मपत्नी", "wife"] }
+      ],
+      "label_en": "Relation (S/o, D/o, W/o)",
+      "label_hi": "उनसे रिश्ता",
+      "question_hi": "आप उनके बेटे हैं, बेटी हैं, या पत्नी?",
+      "question_en": "Are you their son, daughter or wife?",
+      "help_hi": "बेटा, बेटी या पत्नी बोलिए, या नीचे बटन दबाइए।",
+      "help_en": "Say son, daughter or wife, or press a button below.",
+      "aliases": ["रिश्ता", "relation"]
+    },
+    {
+      "id": "dob",
+      "type": "date",
+      "required": true,
+      "minAge": 10,
+      "maxAge": 120,
+      "label_en": "Date of birth",
+      "label_hi": "जन्म तिथि",
+      "question_hi": "आपकी जन्म तिथि क्या है?",
+      "question_en": "What is your date of birth?",
+      "help_hi": "दिन, महीना और साल बोलिए, जैसे पंद्रह मार्च उन्नीस सौ अट्ठावन।",
+      "help_en": "Say the day, month and year, for example 15 March 1958.",
+      "aliases": ["जन्मतिथि", "जन्म तारीख", "जन्मदिन", "date of birth", "birth date", "dob"]
+    },
+    {
+      "id": "gender",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "male", "label_hi": "पुरुष", "label_en": "M - Male", "keywords": ["आदमी", "मर्द", "male", "man", "gents"] },
+        { "id": "female", "label_hi": "महिला", "label_en": "F - Female", "keywords": ["औरत", "स्त्री", "female", "woman", "lady"] },
+        { "id": "transgender", "label_hi": "ट्रांसजेंडर", "label_en": "T - Transgender", "keywords": ["transgender", "थर्ड जेंडर", "third gender"] }
+      ],
+      "label_en": "Gender",
+      "label_hi": "लिंग",
+      "question_hi": "आप पुरुष हैं, महिला हैं, या ट्रांसजेंडर?",
+      "question_en": "Are you male, female or transgender?",
+      "help_hi": "पुरुष, महिला या ट्रांसजेंडर बोलिए, या नीचे बटन दबाइए।",
+      "help_en": "Say male, female or transgender, or press a button below.",
+      "aliases": ["लिंग", "gender"]
+    },
+    {
+      "id": "has_pan",
+      "type": "yesno",
+      "confirm": false,
+      "required": true,
+      "label_en": "Has a PAN card",
+      "label_hi": "पैन कार्ड है",
+      "question_hi": "क्या आपके पास पैन कार्ड है? हाँ या नहीं बोलिए।",
+      "question_en": "Do you have a PAN card? Say yes or no.",
+      "help_hi": "पैन कार्ड न हो तो फ़ॉर्म 60 पर निशान लग जाएगा।",
+      "help_en": "If you have no PAN card, Form 60 is ticked instead.",
+      "aliases": ["पैन कार्ड", "pan card"]
+    },
+    {
+      "id": "pan",
+      "type": "pan",
+      "required": true,
+      "askIf": { "field": "has_pan", "equals": "yes" },
+      "label_en": "PAN number",
+      "label_hi": "पैन नंबर",
+      "question_hi": "पैन कार्ड का नंबर नीचे के बटनों से दबाइए। यह बोला नहीं जाएगा।",
+      "question_en": "Type your PAN on the keypad below. It is never read aloud.",
+      "help_hi": "पैन कार्ड पर पहले पाँच अक्षर, फिर चार अंक, फिर एक अक्षर होता है।",
+      "help_en": "A PAN has five letters, then four digits, then one letter.",
+      "aliases": ["पैन", "पैन नंबर", "pan", "pan number"]
+    },
+    {
+      "id": "id_doc",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "aadhaar", "label_hi": "आधार कार्ड", "label_en": "Aadhaar", "keywords": ["आधार", "aadhaar", "aadhar", "adhar"] },
+        { "id": "voter", "label_hi": "वोटर कार्ड", "label_en": "Voter ID", "keywords": ["वोटर", "मतदाता", "चुनाव", "इलेक्शन", "voter", "election"] },
+        { "id": "passport", "label_hi": "पासपोर्ट", "label_en": "Passport", "keywords": ["passport"] },
+        { "id": "driving", "label_hi": "ड्राइविंग लाइसेंस", "label_en": "Driving Licence", "keywords": ["ड्राइविंग", "लाइसेंस", "driving", "licence", "license"] },
+        { "id": "nrega", "label_hi": "नरेगा जॉब कार्ड", "label_en": "NREGA Job Card", "keywords": ["नरेगा", "मनरेगा", "जॉब कार्ड", "nrega", "mnrega", "job card"] },
+        { "id": "npr", "label_hi": "एनपीआर पत्र", "label_en": "NPR Letter", "keywords": ["एनपीआर", "npr"] }
+      ],
+      "label_en": "Proof of identity and address (document name)",
+      "label_hi": "पहचान का कागज़",
+      "question_hi": "पहचान के लिए कौनसा कागज़ दे रहे हैं? सिर्फ़ नाम बोलिए, नंबर नहीं।",
+      "question_en": "Which document are you giving as proof? Say only its name, not its number.",
+      "help_hi": "जैसे आधार, वोटर कार्ड, या नरेगा कार्ड। उसका नंबर कभी मत बोलिए।",
+      "help_en": "For example Aadhaar, voter ID or NREGA card. Never say its number.",
+      "aliases": ["कागज़", "दस्तावेज़", "document", "proof"]
+    },
+    {
+      "id": "occupation",
+      "type": "choice",
+      "required": true,
+      "free_other": true,
+      "choices": [
+        { "id": "salaried", "label_hi": "नौकरी", "label_en": "Salaried", "keywords": ["सैलरी", "वेतन", "salary", "salaried", "job", "naukri"] },
+        { "id": "self_employed", "label_hi": "अपना काम", "label_en": "Self-Employed", "keywords": ["बिज़नेस", "बिजनेस", "business", "दुकान", "व्यापार", "धंधा", "खेती", "किसान", "किसानी", "खेतीबाड़ी", "farmer", "farming", "self employed"] },
+        { "id": "retired", "label_hi": "रिटायर", "label_en": "Retired", "keywords": ["रिटायर्ड", "retired", "retire", "सेवानिवृत्त", "पेंशनर", "pensioner"] },
+        { "id": "professional", "label_hi": "डॉक्टर या वकील", "label_en": "Self-Employed Professional", "keywords": ["डॉक्टर", "वकील", "doctor", "lawyer", "सीए", "ca", "इंजीनियर", "engineer"] },
+        { "id": "student", "label_hi": "छात्र", "label_en": "Student", "keywords": ["छात्रा", "student", "पढ़ाई", "पढ़ता", "पढ़ती"] },
+        { "id": "housewife", "label_hi": "गृहिणी", "label_en": "Housewife", "keywords": ["हाउसवाइफ", "housewife", "homemaker", "घर का काम", "घरेलू", "गृहस्थी"] },
+        { "id": "politician", "label_hi": "नेता", "label_en": "Politician", "keywords": ["politician", "राजनीति"] },
+        { "id": "other", "label_hi": "अन्य", "label_en": "Others", "keywords": ["other", "others", "कोई और"] }
+      ],
+      "label_en": "Occupation",
+      "label_hi": "काम",
+      "question_hi": "आप क्या काम करते हैं? जैसे रिटायर, खेती, नौकरी, या घर का काम।",
+      "question_en": "What is your occupation? For example retired, farming, a job, or housework.",
+      "help_hi": "अपने शब्दों में बताइए, जैसे रिटायर हूँ, या खेती करता हूँ।",
+      "help_en": "Say it your way, for example I am retired, or I farm.",
+      "aliases": ["काम", "पेशा", "occupation", "job"],
+      "summary": true
+    },
+    {
+      "id": "source_funds",
+      "type": "choice",
+      "required": true,
+      "free_other": true,
+      "choices": [
+        { "id": "salary_pension", "label_hi": "तनख्वाह या पेंशन", "label_en": "Salary/Pension", "keywords": ["पेंशन", "pension", "तनख्वाह", "तनख़्वाह", "सैलरी", "salary", "वेतन"] },
+        { "id": "agriculture", "label_hi": "खेती", "label_en": "Agriculture", "keywords": ["किसानी", "फसल", "खेतीबाड़ी", "agriculture", "farming", "किसान"] },
+        { "id": "business", "label_hi": "बिज़नेस", "label_en": "Business Income", "keywords": ["बिजनेस", "दुकान", "व्यापार", "business", "धंधा"] },
+        { "id": "investment", "label_hi": "ब्याज या किराया", "label_en": "Investment Income", "keywords": ["ब्याज", "interest", "एफडी", "fd", "किराया", "rent", "investment"] },
+        { "id": "other", "label_hi": "अन्य", "label_en": "Others", "keywords": ["other", "others", "कोई और"] }
+      ],
+      "label_en": "Source of funds",
+      "label_hi": "पैसे का स्रोत",
+      "question_hi": "आपका पैसा कहाँ से आता है? जैसे पेंशन, खेती, या ब्याज।",
+      "question_en": "Where does your money come from? For example pension, farming or interest.",
+      "help_hi": "पेंशन, खेती, बिज़नेस, या ब्याज बोलिए, या नीचे बटन दबाइए।",
+      "help_en": "Say pension, farming, business or interest, or press a button below.",
+      "aliases": ["स्रोत", "source of funds", "funds"]
+    },
+    {
+      "id": "income",
+      "type": "band",
+      "required": true,
+      "bands": [
+        { "id": "lt50k", "label_hi": "पचास हज़ार से कम", "label_en": "<50,000", "min": 0, "max": 49999 },
+        { "id": "50k_1l", "label_hi": "पचास हज़ार से एक लाख", "label_en": "50,000-1 Lac", "min": 50000, "max": 100000 },
+        { "id": "1_3l", "label_hi": "एक से तीन लाख", "label_en": "1-3 Lac", "min": 100001, "max": 300000 },
+        { "id": "3_5l", "label_hi": "तीन से पाँच लाख", "label_en": "3-5 Lac", "min": 300001, "max": 500000 },
+        { "id": "5_7_5l", "label_hi": "पाँच से साढ़े सात लाख", "label_en": "5-7.5 Lac", "min": 500001, "max": 750000 },
+        { "id": "7_5_10l", "label_hi": "साढ़े सात से दस लाख", "label_en": "7.5-10 Lac", "min": 750001, "max": 1000000 },
+        { "id": "10_15l", "label_hi": "दस से पंद्रह लाख", "label_en": "10-15 Lac", "min": 1000001, "max": 1500000 },
+        { "id": "gt15l", "label_hi": "पंद्रह लाख से ज़्यादा", "label_en": ">15 Lac", "min": 1500001, "max": null }
+      ],
+      "label_en": "Gross annual income",
+      "label_hi": "साल की कुल कमाई",
+      "question_hi": "साल भर में कुल कितनी कमाई होती है? जैसे पचास हज़ार, या दो लाख।",
+      "question_en": "What is your total income in a year? For example fifty thousand, or two lakh.",
+      "help_hi": "अंदाज़े से बोलिए, जैसे चालीस हज़ार, या एक लाख से कम।",
+      "help_en": "A rough figure is fine, like forty thousand, or less than one lakh.",
+      "aliases": ["कमाई", "आमदनी", "income", "annual income"]
+    },
+    {
+      "id": "residence",
+      "type": "choice",
+      "required": true,
+      "choices": [
+        { "id": "owned", "label_hi": "अपना", "label_en": "Owned", "keywords": ["अपना घर", "खुद का", "ख़ुद का", "own", "owned"] },
+        { "id": "rental", "label_hi": "किराए का", "label_en": "Rental/Leased", "keywords": ["किराया", "किराये", "किराए", "rent", "rented", "लीज़", "lease"] },
+        { "id": "ancestral", "label_hi": "पुश्तैनी", "label_en": "Ancestral/Family", "keywords": ["खानदानी", "परिवार का", "पुरखों", "ancestral", "family", "पिताजी का"] },
+        { "id": "company", "label_hi": "कंपनी का", "label_en": "Company Provided", "keywords": ["कंपनी", "क्वार्टर", "सरकारी क्वार्टर", "company", "quarter"] }
+      ],
+      "label_en": "Residence type",
+      "label_hi": "मकान का प्रकार",
+      "question_hi": "आप जिस घर में रहते हैं, वह अपना है, किराए का, या पुश्तैनी?",
+      "question_en": "Is the house you live in your own, rented, or ancestral?",
+      "help_hi": "अपना, किराए का, पुश्तैनी, या कंपनी का बोलिए, या नीचे बटन दबाइए।",
+      "help_en": "Say own, rented, ancestral or company, or press a button below.",
+      "aliases": ["residence", "residence type"]
+    },
+    {
+      "id": "changed",
+      "type": "yesno",
+      "confirm": false,
+      "required": true,
+      "label_en": "Address or mobile changed",
+      "label_hi": "पता या मोबाइल बदला",
+      "question_hi": "क्या आपका पता या मोबाइल नंबर बदला है? हाँ या नहीं बोलिए।",
+      "question_en": "Has your address or mobile number changed? Say yes or no.",
+      "help_hi": "नहीं बदला है तो पता दोबारा नहीं पूछा जाएगा।",
+      "help_en": "If nothing changed, the address is not asked again.",
+      "aliases": ["पता", "address"]
+    },
+    {
+      "id": "p_house",
+      "type": "address_part",
+      "slot": "house",
+      "group": "perm",
+      "required": false,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Flat / building number",
+      "label_hi": "मकान नंबर",
+      "question_hi": "नया पता बताइए: मकान या फ़्लैट नंबर क्या है? न हो तो 'नहीं है' बोलिए।",
+      "question_en": "Tell me the new address: what is the house or flat number? If none, say none.",
+      "help_hi": "पूरा पता एक साथ भी बोल सकते हैं, जैसे मकान नंबर 12, राम मंदिर के पास, सीतापुर।",
+      "help_en": "You can say the whole address at once, like house 12, near Ram Mandir, Sitapur.",
+      "aliases": ["मकान", "घर", "मकान नंबर", "house", "house number", "flat"]
+    },
+    {
+      "id": "p_gali",
+      "type": "address_part",
+      "slot": "gali",
+      "group": "perm",
+      "required": false,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Road / street / mohalla",
+      "label_hi": "सड़क / गली / मोहल्ला",
+      "question_hi": "सड़क, गली या मोहल्ला कौनसा है? न हो तो 'नहीं है' बोलिए।",
+      "question_en": "Which road, street or mohalla? If none, say none.",
+      "help_hi": "जैसे गली नंबर तीन, या मोहल्ला शिवाजी नगर।",
+      "help_en": "For example lane 3, or Shivaji Nagar.",
+      "aliases": ["गली", "सड़क", "मोहल्ला", "road", "street", "mohalla"]
+    },
+    {
+      "id": "p_landmark",
+      "type": "address_part",
+      "slot": "landmark",
+      "group": "perm",
+      "required": false,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Landmark",
+      "label_hi": "पहचान की जगह",
+      "question_hi": "पास में कोई पहचान की जगह? जैसे मंदिर के पास। न हो तो 'नहीं है' बोलिए।",
+      "question_en": "Any landmark nearby, like near the temple? If none, say none.",
+      "help_hi": "जैसे राम मंदिर के पास, या स्कूल के सामने।",
+      "help_en": "For example near Ram Mandir, or opposite the school.",
+      "aliases": ["लैंडमार्क", "landmark", "पहचान की जगह"]
+    },
+    {
+      "id": "p_city",
+      "type": "address_part",
+      "slot": "village",
+      "group": "perm",
+      "required": true,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "City / town / village",
+      "label_hi": "शहर या गाँव",
+      "question_hi": "शहर, कस्बा या गाँव कौनसा है?",
+      "question_en": "Which city, town or village?",
+      "help_hi": "जैसे सीतापुर, या गाँव बलेवा।",
+      "help_en": "For example Sitapur, or Baleva village.",
+      "aliases": ["शहर", "गाँव", "गांव", "कस्बा", "city", "village", "town"]
+    },
+    {
+      "id": "p_state",
+      "type": "address_part",
+      "slot": "state",
+      "group": "perm",
+      "required": true,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "State",
+      "label_hi": "राज्य",
+      "question_hi": "कौनसा राज्य? जैसे उत्तर प्रदेश।",
+      "question_en": "Which state? For example Uttar Pradesh.",
+      "help_hi": "राज्य का नाम बोलिए, जैसे उत्तर प्रदेश, बिहार, या राजस्थान।",
+      "help_en": "Say the state, for example Uttar Pradesh, Bihar or Rajasthan.",
+      "aliases": ["राज्य", "state"]
+    },
+    {
+      "id": "p_pin",
+      "type": "pin",
+      "slot": "pin",
+      "group": "perm",
+      "required": true,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "PIN code",
+      "label_hi": "पिन कोड",
+      "question_hi": "उस पते का छह अंकों का पिन कोड क्या है?",
+      "question_en": "What is the six-digit PIN code of that address?",
+      "help_hi": "यह डाक का पिन कोड है, बैंक का पिन नहीं। जैसे दो छह एक शून्य शून्य एक।",
+      "help_en": "This is the postal PIN code, not a bank PIN. For example 261001.",
+      "aliases": ["पिन", "पिनकोड", "pin", "pin code", "pincode"]
+    },
+    {
+      "id": "mobile",
+      "type": "mobile",
+      "required": false,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Mobile number",
+      "label_hi": "मोबाइल नंबर",
+      "question_hi": "आपका मोबाइल नंबर क्या है? न बदला हो तो बोलिए, छोड़ो।",
+      "question_en": "What is your mobile number? Say skip if it hasn't changed.",
+      "help_hi": "दस अंकों का नंबर बोलिए, दो-दो अंक करके भी बोल सकते हैं।",
+      "help_en": "Say the ten-digit number. You can say it two digits at a time.",
+      "aliases": ["मोबाइल", "फ़ोन", "फ़ोन नंबर", "mobile", "phone", "phone number"]
+    },
+    {
+      "id": "same_address",
+      "type": "yesno",
+      "confirm": false,
+      "required": true,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Lives at this address",
+      "label_hi": "इसी पते पर रहते हैं",
+      "question_hi": "क्या आप अभी भी इसी पते पर रहते हैं? हाँ या नहीं बोलिए।",
+      "question_en": "Do you still live at this address? Say yes or no.",
+      "help_hi": "कहीं और रहते हैं तो वहाँ का पता अलग से पूछा जाएगा।",
+      "help_en": "If you live somewhere else, that address is asked separately.",
+      "aliases": ["इसी पते पर", "same address"]
+    },
+    {
+      "id": "m_house",
+      "type": "address_part",
+      "slot": "house",
+      "group": "mail",
+      "required": false,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: flat / building number",
+      "label_hi": "अभी का पता: मकान नंबर",
+      "question_hi": "अब जहाँ रहते हैं, उस मकान का नंबर बताइए। न हो तो 'नहीं है' बोलिए।",
+      "question_en": "Where you live now: what is the house number? If none, say none.",
+      "help_hi": "पूरा पता एक साथ भी बोल सकते हैं।",
+      "help_en": "You can say the whole address at once.",
+      "aliases": ["अभी का मकान", "mailing house"]
+    },
+    {
+      "id": "m_gali",
+      "type": "address_part",
+      "slot": "gali",
+      "group": "mail",
+      "required": false,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: road / street",
+      "label_hi": "अभी का पता: सड़क या गली",
+      "question_hi": "वहाँ की सड़क, गली या मोहल्ला? न हो तो 'नहीं है' बोलिए।",
+      "question_en": "And the road, street or mohalla there? If none, say none.",
+      "help_hi": "जैसे गली नंबर तीन।",
+      "help_en": "For example lane 3.",
+      "aliases": ["अभी की गली", "mailing street"]
+    },
+    {
+      "id": "m_landmark",
+      "type": "address_part",
+      "slot": "landmark",
+      "group": "mail",
+      "required": false,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: landmark",
+      "label_hi": "अभी का पता: पहचान की जगह",
+      "question_hi": "वहाँ पास में कोई पहचान की जगह? न हो तो 'नहीं है' बोलिए।",
+      "question_en": "Any landmark near there? If none, say none.",
+      "help_hi": "जैसे स्कूल के सामने।",
+      "help_en": "For example opposite the school.",
+      "aliases": ["अभी का लैंडमार्क", "mailing landmark"]
+    },
+    {
+      "id": "m_city",
+      "type": "address_part",
+      "slot": "village",
+      "group": "mail",
+      "required": true,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: city / town / village",
+      "label_hi": "अभी का पता: शहर या गाँव",
+      "question_hi": "अभी किस शहर, कस्बे या गाँव में रहते हैं?",
+      "question_en": "Which city, town or village do you live in now?",
+      "help_hi": "जैसे लखनऊ।",
+      "help_en": "For example Lucknow.",
+      "aliases": ["अभी का शहर", "mailing city"]
+    },
+    {
+      "id": "m_state",
+      "type": "address_part",
+      "slot": "state",
+      "group": "mail",
+      "required": true,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: state",
+      "label_hi": "अभी का पता: राज्य",
+      "question_hi": "वह किस राज्य में है?",
+      "question_en": "Which state is that in?",
+      "help_hi": "जैसे उत्तर प्रदेश।",
+      "help_en": "For example Uttar Pradesh.",
+      "aliases": ["अभी का राज्य", "mailing state"]
+    },
+    {
+      "id": "m_pin",
+      "type": "pin",
+      "slot": "pin",
+      "group": "mail",
+      "required": true,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: PIN code",
+      "label_hi": "अभी का पता: पिन कोड",
+      "question_hi": "वहाँ का छह अंकों का पिन कोड क्या है?",
+      "question_en": "What is the six-digit PIN code there?",
+      "help_hi": "यह डाक का पिन कोड है, बैंक का पिन नहीं।",
+      "help_en": "This is the postal PIN code, not a bank PIN.",
+      "aliases": ["अभी का पिन", "mailing pin"]
+    },
+    {
+      "id": "place",
+      "type": "text",
+      "required": true,
+      "label_en": "Place",
+      "label_hi": "जगह",
+      "question_hi": "आप किस शहर या गाँव में यह फ़ॉर्म भर रहे हैं?",
+      "question_en": "In which city or village are you filling in this form?",
+      "help_hi": "फ़ॉर्म के नीचे जगह लिखनी होती है, जैसे सीतापुर।",
+      "help_en": "The form asks for the place at the bottom, for example Sitapur.",
+      "aliases": ["जगह", "place"]
+    },
+    {
+      "id": "p_line",
+      "type": "derived",
+      "derive": "addressLine",
+      "from": ["p_house", "p_gali"],
+      "screen": false,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Flat No / Bldg name / Road name",
+      "label_hi": "मकान / बिल्डिंग / सड़क"
+    },
+    {
+      "id": "p_country",
+      "type": "derived",
+      "derive": "constant",
+      "value": "INDIA",
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "Country",
+      "label_hi": "देश"
+    },
+    {
+      "id": "m_line",
+      "type": "derived",
+      "derive": "addressLine",
+      "from": ["m_house", "m_gali"],
+      "screen": false,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Flat No / Bldg name / Road name",
+      "label_hi": "मकान / बिल्डिंग / सड़क"
+    },
+    {
+      "id": "m_country",
+      "type": "derived",
+      "derive": "constant",
+      "value": "INDIA",
+      "screen": false,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Country",
+      "label_hi": "देश"
+    },
+    {
+      "id": "date",
+      "type": "derived",
+      "derive": "today",
+      "label_en": "Date",
+      "label_hi": "तारीख"
+    }
+  ],
+  "print": {
+    "pages": [
+      {
+        "title_en": "RE-KYC FORM FOR INDIVIDUALS",
+        "title_hi": "व्यक्तियों के लिए री-केवाईसी फ़ॉर्म",
+        "compact": true,
+        "photo": true,
+        "signature_en": "Signature of account holder",
+        "signature_hi": "खाताधारक के हस्ताक्षर",
+        "bank_use_lines": ["Risk category:  H [ ]  M [ ]  L [ ]", "Branch ALPHA ________", "SOL ID ________", "Signature of verifying official ________"],
+        "rows": [
+          [{ "id": "h_personal", "style": "text", "size": "heading", "text_en": "PERSONAL" }],
+          [
+            { "field": "customer_id", "boxes": 12 },
+            { "id": "account_type", "style": "ticks", "label_en": "Account type", "label_hi": "खाते का प्रकार", "options": [{ "label": "Normal", "tick": true }, { "label": "Minor" }] }
+          ],
+          [{ "field": "name", "label_en": "Customer name", "boxes": 32 }],
+          [{ "field": "relative_name", "boxes": 32 }],
+          [{ "field": "dob", "style": "date" }, { "field": "gender", "style": "choice" }],
+          [
+            { "field": "pan", "boxes": 10 },
+            { "id": "form60", "style": "ticks", "options": [{ "label": "Form 60 (non-PAN card holder)", "tick": { "field": "has_pan", "equals": "no" } }] }
+          ],
+          [
+            { "id": "proof", "style": "ticks", "label_en": "Proof of identity & address document provided", "label_hi": "पहचान और पते का कागज़ दिया", "options": [{ "label": "Yes", "tick": { "field": "id_doc", "answered": true } }, { "label": "No" }] },
+            { "field": "id_doc", "style": "line", "label_en": "Document name", "label_hi": "कागज़ का नाम" }
+          ],
+          [{ "id": "h_occupation", "style": "text", "size": "heading", "text_en": "OCCUPATION & INCOME" }],
+          [{ "field": "occupation", "style": "choice" }],
+          [{ "field": "source_funds", "style": "choice" }],
+          [{ "field": "income", "style": "choice", "label_en": "Gross annual income" }],
+          [{ "field": "residence", "style": "choice" }],
+          [
+            {
+              "id": "change",
+              "style": "ticks",
+              "options": [
+                { "label": "There is no change in my mailing/permanent address/contact number", "tick": { "field": "changed", "equals": "no" } },
+                { "label": "I wish to change my mailing/permanent address/contact details as below", "tick": { "field": "changed", "equals": "yes" } }
+              ]
+            }
+          ],
+          [{ "id": "h_permanent", "style": "text", "size": "heading", "text_en": "PERMANENT ADDRESS  (please leave space between two words)" }],
+          [{ "field": "p_line", "boxes": 34, "rows": 2 }],
+          [{ "field": "p_landmark", "boxes": 34 }],
+          [{ "field": "p_city", "label_en": "City", "boxes": 20 }, { "field": "p_pin", "boxes": 6 }],
+          [{ "field": "p_state", "boxes": 18 }, { "field": "p_country", "boxes": 6 }],
+          [{ "field": "mobile", "label_en": "Mobile number +91", "boxes": 10 }],
+          [{ "id": "h_mailing", "style": "text", "size": "heading", "text_en": "MAILING / CURRENT ADDRESS  (if different from permanent address)" }],
+          [{ "field": "m_line", "boxes": 34, "rows": 2 }],
+          [{ "field": "m_landmark", "label_en": "Landmark", "boxes": 34 }],
+          [{ "field": "m_city", "label_en": "City", "boxes": 20 }, { "field": "m_pin", "label_en": "PIN code", "boxes": 6 }],
+          [{ "field": "m_state", "label_en": "State", "boxes": 18 }, { "field": "m_country", "boxes": 6 }],
+          [
+            {
+              "id": "declaration",
+              "style": "text",
+              "size": "small",
+              "text_en": "DECLARATION: I declare that the information provided above with respect to my account is up to date and correct. I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and I undertake to inform you of any changes therein, immediately. In case any of the information is found to be false or untrue or misleading or misrepresenting, I am aware that I may be held liable for it. I hereby consent to receiving information from CKYC Registry through SMS/Email on the above registered number/email address."
+            }
+          ],
+          [{ "field": "place", "boxes": 20 }, { "field": "date", "style": "date", "align": "end" }]
+        ]
+      },
+      {
+        "title_en": "CKYC CONSENT FORM",
+        "title_hi": "सीकेवाईसी सहमति फ़ॉर्म",
+        "annexure": "ANNEXURE-A",
+        "instruction": false,
+        "bank_use": false,
+        "signature_en": "Signature (applicant 1)",
+        "signature_hi": "आवेदक के हस्ताक्षर",
+        "rows": [
+          [{ "field": "customer_id", "label_en": "For customer ID", "boxes": 12 }],
+          [{ "id": "ckyc_case", "style": "text", "size": "large", "text_en": "In case of individual applicant/s:" }],
+          [{ "field": "name", "style": "line", "label_en": "I/We", "label_hi": "मैं" }],
+          [{ "field": "relation", "style": "choice", "label_en": "S/o / D/o / W/o", "label_hi": "का बेटा / की बेटी / की पत्नी" }],
+          [{ "field": "relative_name", "style": "line", "label_en": "Father / spouse / mother", "label_hi": "पिता / पति / माँ" }],
+          [
+            {
+              "id": "consent_1",
+              "style": "text",
+              "text_en": "give my/our consent to download my/our KYC Records from the Central KYC Registry (CKYCR), only for the purpose of verification of my identity and address from the database of CKYCR Registry."
+            }
+          ],
+          [
+            {
+              "id": "consent_2",
+              "style": "text",
+              "text_en": "• I/we understand that my KYC Record includes my/our KYC Records / Personal information such as my/our name, address, date of birth / date of incorporation, PAN number etc."
+            }
+          ],
+          [
+            {
+              "id": "consent_3",
+              "style": "text",
+              "text_en": "• I/We agree that my / our personal KYC details may be shared with Central KYC Registry or any other competent authority. I/we hereby consent to receive information from Demo Bank / Central KYC Registry or any other competent authority through SMS/e-mail on my registered mobile number / e-mail address. I also agree that the non-receipt of any such SMS/e-mail shall not make the Bank liable for any loss or damage whatsoever in nature."
+            }
+          ],
+          [{ "field": "date", "style": "date" }]
+        ]
+      }
+    ]
+  }
+}

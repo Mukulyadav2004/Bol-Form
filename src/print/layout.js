@@ -74,7 +74,8 @@ export function choiceOptions(field, entry) {
     });
   }
   if (field.type === 'months') return field.allowed.map((m) => ({ label: String(m), ticked: value === m })); // label says "(months)"
-  throw new Error(`choice style needs a choice or months field, not "${field.type}" (${field.id})`);
+  if (field.type === 'band') return field.bands.map((b) => ({ label: printable(b.label_en), ticked: value === b.id }));
+  throw new Error(`choice style needs a choice, band or months field, not "${field.type}" (${field.id})`);
 }
 
 /**
@@ -106,7 +107,8 @@ const ticked = (tick, values) => (tick === true ? true : tick ? conditionHolds(t
 function printCell(cell, fields, values, startedAt, overflow) {
   const align = cell.align || 'start';
   if (cell.style === 'text') {
-    return { id: cell.id, style: 'text', text: printable(cell.text_en), text_hi: cell.text_hi || '', size: cell.size || 'normal', align };
+    // The form's own English wording, as written (not forced into capitals); never Devanagari (assertPrintable).
+    return { id: cell.id, style: 'text', text: String(cell.text_en ?? ''), text_hi: cell.text_hi || '', size: cell.size || 'normal', align };
   }
   if (cell.style === 'ticks') {
     const options = cell.options.map((o) => ({ label: printable(o.label), ticked: ticked(o.tick, values) }));
@@ -124,7 +126,9 @@ function printCell(cell, fields, values, startedAt, overflow) {
     } else {
       // Never cut a value off: print it whole on a line, and tell staff (review screen).
       out.style = 'line';
-      overflow.push({ id: field.id, label_en: out.label_en, label_hi: out.label_hi, text, boxes: cell.boxes * (cell.rows || 1) });
+      if (!overflow.some((o) => o.id === field.id)) {
+        overflow.push({ id: field.id, label_en: out.label_en, label_hi: out.label_hi, text, boxes: cell.boxes * (cell.rows || 1) });
+      }
     }
   }
   if (style === 'date') out.groups = toDateBoxes(text);

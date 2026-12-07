@@ -80,7 +80,7 @@ function Cell({ cell }) {
 
 function Page({ page }) {
   return (
-    <article className="pf">
+    <article className={`pf${page.compact ? ' pf--compact' : ''}`}>
       <header className="pf-head">
         <div className="pf-bank">
           <span className="pf-bank__name">DEMO BANK</span>

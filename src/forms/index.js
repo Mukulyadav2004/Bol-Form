@@ -12,10 +12,11 @@
 
 import withdrawal from './withdrawal.json';
 import fd from './fd.json';
+import rekyc from './rekyc.json';
 import { amountToWordsEN, formatDate, todayParts } from '../lib/numbers.js';
 import { formatIndian } from '../lib/validators.js';
 
-export const FORMS = [withdrawal, fd];
+export const FORMS = [withdrawal, fd, rekyc];
 
 export const getForm = (forms, id) => forms.find((form) => form.id === id) || null;
 export const isAskable = (field) => field.type !== 'derived';
@@ -50,6 +51,8 @@ const DERIVE = {
     return Number.isInteger(amount) ? amountToWordsEN(amount) : '';
   },
   today: (field, values, startedAt) => formatDate(todayParts(new Date(startedAt))),
+  // A fixed value printed on the form, such as the country INDIA.
+  constant: (field) => String(field.value ?? ''),
   // The address parts joined for the printed form: "HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR".
   addressLine: (field, values) =>
     field.from

@@ -46,8 +46,21 @@ describe.each(FORMS.map((form) => [form.id, form]))('form %s', (id, form) => {
 
   it('has a print layout that only names real fields', () => {
     const ids = new Set(form.fields.map((f) => f.id));
-    for (const cell of form.print.rows.flat()) expect(ids.has(cell.field), cell.field).toBe(true);
-    expect(form.print.title_en).toBe(form.print.title_en.toUpperCase());
+    const pages = form.print.pages || [form.print];
+    for (const page of pages) {
+      expect(page.title_en).toBe(page.title_en.toUpperCase());
+      for (const cell of page.rows.flat()) {
+        if (cell.style === 'text' || cell.style === 'ticks') {
+          expect(cell.id, JSON.stringify(cell)).toBeTruthy(); // fixed text and ticks name no field
+          for (const o of cell.options || []) if (o.tick && o.tick !== true) expect(ids.has(o.tick.field), o.tick.field).toBe(true);
+        } else {
+          expect(ids.has(cell.field), cell.field).toBe(true);
+        }
+      }
+    }
+    for (const field of form.fields) {
+      for (const cond of [field.askIf, ...(field.askIf?.all || [])].filter((c) => c?.field)) expect(ids.has(cond.field), cond.field).toBe(true);
+    }
   });
 });
 

@@ -300,3 +300,144 @@
   font-size: 6.5pt;
   text-align: center;
 }
+
+/* Section headings inside a page (PERSONAL, PERMANENT ADDRESS…). */
+.pf-text--heading {
+  border-bottom: 0.3mm solid #000;
+}
+
+.pf-text--heading .pf-text {
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* A dense page like the bank's own Re-KYC form: smaller boxes, the label beside its boxes, tight rows. */
+.pf--compact {
+  padding: 3.5mm 5mm;
+}
+
+.pf--compact .pf-head {
+  padding-bottom: 1.5mm;
+}
+
+.pf--compact .pf-bank__name {
+  font-size: 13pt;
+}
+
+.pf--compact .pf-bank__sub {
+  font-size: 8pt;
+}
+
+.pf--compact .pf-title {
+  font-size: 11.5pt;
+}
+
+.pf--compact .pf-instruction {
+  margin: 1mm 0 1mm;
+  font-size: 7pt;
+}
+
+.pf--compact .pf-row {
+  gap: 0.9mm 4mm;
+  margin: 0 0 1mm;
+}
+
+.pf--compact .pf-cell {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.8mm;
+}
+
+.pf--compact .pf-cell--line {
+  flex: 1 1 35%;
+}
+
+.pf--compact .pf-cell--text {
+  flex: 1 1 100%;
+}
+
+.pf--compact .pf-label {
+  min-width: 27mm;
+  max-width: 48mm;
+  font-size: 6.2pt;
+  line-height: 1.1;
+}
+
+.pf--compact .pf-label [lang='hi'] {
+  font-size: 5.2pt;
+}
+
+.pf--compact .pf-box {
+  width: 4.2mm;
+  height: 4.7mm;
+  margin-left: -0.25mm;
+  font-size: 8.5pt;
+}
+
+.pf--compact .pf-box:first-child {
+  margin-left: 0;
+}
+
+.pf--compact .pf-boxrows {
+  gap: 0.6mm;
+}
+
+.pf--compact .pf-date__sep {
+  padding: 0 0.5mm;
+  font-size: 8.5pt;
+}
+
+.pf--compact .pf-line {
+  min-height: 4.7mm;
+  font-size: 8.5pt;
+  line-height: 4.7mm;
+}
+
+.pf--compact .pf-choices {
+  gap: 0.8mm 3mm;
+  min-height: 4.7mm;
+}
+
+.pf--compact .pf-choice {
+  gap: 0.9mm;
+}
+
+.pf--compact .pf-choice__label {
+  font-size: 6.2pt;
+}
+
+.pf--compact .pf-text--heading .pf-text {
+  font-size: 8pt;
+}
+
+.pf--compact .pf-text--small .pf-text {
+  font-size: 6.2pt;
+  line-height: 1.25;
+}
+
+.pf--compact .pf-foot {
+  margin-top: 1.5mm;
+  gap: 4mm;
+}
+
+.pf--compact .pf-sign__box {
+  width: 62mm;
+  height: 13mm;
+}
+
+.pf--compact .pf-photo {
+  width: 24mm;
+  height: 28mm;
+}
+
+.pf--compact .pf-bankuse {
+  gap: 1.2mm;
+  padding: 1.5mm 2.5mm;
+  font-size: 7pt;
+}
+
+.pf--compact .pf-credit {
+  margin-top: 1mm;
+  font-size: 6pt;
+}

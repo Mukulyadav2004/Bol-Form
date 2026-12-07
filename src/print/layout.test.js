@@ -100,7 +100,7 @@ describe('FD form print layout', () => {
 
   it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {
     expect(choiceOptions(fd.fields.find((f) => f.id === 'gender'), undefined).every((o) => !o.ticked)).toBe(true);
-    expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), { value: 'x' })).toThrow(/choice or months/);
+    expect(() => choiceOptions(fd.fields.find((f) => f.id === 'name'), { value: 'x' })).toThrow(/choice, band or months/);
   });
 
   it('prints a relation said in words on the ticked box instead of OTHER', () => {
@@ -162,7 +162,7 @@ describe('wrapping and the overflow rule', () => {
     expect(pages[0].rows[0][0].options).toEqual([
       { label: 'THERE IS NO CHANGE', ticked: true }, { label: 'NORMAL', ticked: true }, { label: 'MINOR', ticked: false },
     ]);
-    expect(pages[1].rows[0][0]).toMatchObject({ style: 'text', text: 'I GIVE MY CONSENT.' });
+    expect(pages[1].rows[0][0]).toMatchObject({ style: 'text', text: 'I give my consent.' });
     expect(pages[1].rows[1][0].boxRows.map((r) => r.join(''))).toEqual(['SITADEVI', 'RANI']);
     expect(overflow).toEqual([]);
     expect(printRows(form, vals, STARTED)).toHaveLength(3); // every page's rows, in order
