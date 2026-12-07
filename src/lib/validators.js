@@ -308,7 +308,9 @@ export function validate(field, text, options = {}) {
 export function validateAddressPart(field, text, { fields = [], answered = [] } = {}) {
   const { slots, none } = extractAddress(text, { current: field.slot });
   const done = new Set(answered);
-  const bySlot = new Map(fields.filter((f) => f.slot).map((f) => [f.slot, f]));
+  // Only the parts of the same address: the permanent and the mailing address are separate groups.
+  const group = field.group ?? null;
+  const bySlot = new Map(fields.filter((f) => f.slot && (f.group ?? null) === group).map((f) => [f.slot, f]));
   bySlot.set(field.slot, field);
   const entries = {};
   const parts = [];

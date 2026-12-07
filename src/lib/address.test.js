@@ -91,3 +91,25 @@ describe('formatPart', () => {
     expect(formatPart('pin', { kind: 'pin', number: '226001' }).speech.hi).toBe('पिन कोड दो दो छह। शून्य शून्य एक');
   });
 });
+
+describe('extractAddress: state and landmark (Re-KYC)', () => {
+  it.each([
+    ['मकान नंबर 12 राम मंदिर के पास सीतापुर उत्तर प्रदेश', 'house',
+      { house: 'HOUSE NO 12', landmark: 'NEAR RAM MANDIR', village: 'SITAPUR', state: 'UTTAR PRADESH' }],
+    ['उत्तर प्रदेश', 'state', { state: 'UTTAR PRADESH' }],
+    ['यूपी', 'state', { state: 'UTTAR PRADESH' }],
+    ['हम बिहार में रहते हैं', 'state', { state: 'BIHAR' }],
+    ['राज्य मध्य प्रदेश', 'state', { state: 'MADHYA PRADESH' }],
+    ['दिल्ली', 'state', { state: 'DELHI' }],
+    ['दिल्ली', 'village', { village: 'DELHI' }], // at the city question Delhi stays the city
+    ['स्कूल के सामने', 'landmark', { landmark: 'OPPOSITE SCHOOL' }],
+    ['near railway station', 'landmark', { landmark: 'NEAR RAILWAY STATION' }],
+    ['पानी की टंकी', 'landmark', { landmark: 'PANI TANKI' }],
+    ['गांव बलेवा राम मंदिर के पास', 'village', { village: 'VILLAGE BALEVA', landmark: 'NEAR RAM MANDIR' }],
+  ])('%s (asked: %s)', (said, current, expected) => expect(parts(said, current)).toEqual(expected));
+
+  it('reads a landmark back the Hindi way round, and a state by its own name', () => {
+    expect(formatPart('landmark', { kind: 'near', words: ['राम', 'मंदिर'] }).speech).toEqual({ hi: 'राम मंदिर के पास', en: 'near Ram Mandir' });
+    expect(formatPart('state', { kind: 'state', print: 'UTTAR PRADESH', words: ['उत्तर प्रदेश'] }).speech.hi).toBe('उत्तर प्रदेश');
+  });
+});

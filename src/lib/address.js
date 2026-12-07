@@ -8,14 +8,16 @@
 //   3. "नहीं" in a slot's own clause means that slot is explicitly empty ("गली नहीं है");
 //   4. fillers (हमारा, है, में, एंड, साथ में, रहते हैं…) are never kept;
 //   5. a name can come after its keyword ("गाँव बलेवा") or before it ("बलेवा गाँव");
-//   6. whatever is left belongs to the question being asked, or to the next empty part.
+//   6. whatever is left belongs to the question being asked, or to the next empty part;
+//   7. (Re-KYC) a state is recognised by its name ("उत्तर प्रदेश", "UP"), and a landmark by "के पास / सामने /
+//      पीछे" after it or "near / opposite" before it ("राम मंदिर के पास" -> NEAR RAM MANDIR).
 // Chrome usually returns no punctuation, so clauses come from the keywords, not from commas.
 
 import { words, wordKey } from './text.js';
 import { numberWordsToDigits, digitsToSpeech } from './numbers.js';
 import { toBlockCapitals } from './translit.js';
 
-export const SLOT_ORDER = ['house', 'gali', 'village', 'district', 'pin'];
+export const SLOT_ORDER = ['house', 'gali', 'landmark', 'village', 'district', 'state', 'pin'];
 
 const keyed = (entries) => {
   const map = new Map();
@@ -38,7 +40,69 @@ const KEYWORDS = keyed([
   ['शहर city shahar', { slot: 'village', kind: 'city' }],
   ['जिला ज़िला जिले ज़िले जिल्ला district zila jila jilla', { slot: 'district', kind: 'district' }],
   ['पिन पिनकोड pin pincode', { slot: 'pin', kind: 'pin' }],
+  ['राज्य स्टेट state rajya', { slot: 'state', kind: 'state' }],
+  // A landmark: Hindi puts the place first ("मंदिर के पास"), English after ("near the temple").
+  ['पास नज़दीक नजदीक', { slot: 'landmark', kind: 'near', before: true }],
+  ['सामने', { slot: 'landmark', kind: 'opposite', before: true }],
+  ['पीछे', { slot: 'landmark', kind: 'behind', before: true }],
+  ['near', { slot: 'landmark', kind: 'near' }],
+  ['opposite', { slot: 'landmark', kind: 'opposite' }],
+  ['behind', { slot: 'landmark', kind: 'behind' }],
+  ['landmark लैंडमार्क', { slot: 'landmark', kind: null }],
 ]);
+
+// States and union territories, recognised by name anywhere in an answer (several words for some). Delhi is
+// left out unless the state is being asked: it is just as often the city.
+const STATES = [
+  ['उत्तर प्रदेश|यूपी|uttar pradesh|up|u p', 'UTTAR PRADESH', 'उत्तर प्रदेश'],
+  ['मध्य प्रदेश|एमपी|madhya pradesh|mp|m p', 'MADHYA PRADESH', 'मध्य प्रदेश'],
+  ['बिहार|bihar', 'BIHAR', 'बिहार'],
+  ['राजस्थान|rajasthan', 'RAJASTHAN', 'राजस्थान'],
+  ['महाराष्ट्र|maharashtra', 'MAHARASHTRA', 'महाराष्ट्र'],
+  ['गुजरात|gujarat', 'GUJARAT', 'गुजरात'],
+  ['पंजाब|punjab', 'PUNJAB', 'पंजाब'],
+  ['हरियाणा|haryana', 'HARYANA', 'हरियाणा'],
+  ['उत्तराखंड|उत्तराखण्ड|uttarakhand', 'UTTARAKHAND', 'उत्तराखंड'],
+  ['हिमाचल प्रदेश|हिमाचल|himachal pradesh|himachal', 'HIMACHAL PRADESH', 'हिमाचल प्रदेश'],
+  ['झारखंड|झारखण्ड|jharkhand', 'JHARKHAND', 'झारखंड'],
+  ['छत्तीसगढ़|chhattisgarh', 'CHHATTISGARH', 'छत्तीसगढ़'],
+  ['ओडिशा|उड़ीसा|odisha|orissa', 'ODISHA', 'ओडिशा'],
+  ['पश्चिम बंगाल|बंगाल|west bengal|bengal', 'WEST BENGAL', 'पश्चिम बंगाल'],
+  ['असम|assam', 'ASSAM', 'असम'],
+  ['कर्नाटक|karnataka', 'KARNATAKA', 'कर्नाटक'],
+  ['केरल|kerala', 'KERALA', 'केरल'],
+  ['तमिलनाडु|तमिल नाडु|tamil nadu|tamilnadu', 'TAMIL NADU', 'तमिलनाडु'],
+  ['आंध्र प्रदेश|आंध्र|andhra pradesh|andhra', 'ANDHRA PRADESH', 'आंध्र प्रदेश'],
+  ['तेलंगाना|telangana', 'TELANGANA', 'तेलंगाना'],
+  ['गोवा|goa', 'GOA', 'गोवा'],
+  ['जम्मू कश्मीर|जम्मू और कश्मीर|jammu kashmir|jammu and kashmir', 'JAMMU AND KASHMIR', 'जम्मू और कश्मीर'],
+  ['त्रिपुरा|tripura', 'TRIPURA', 'त्रिपुरा'],
+  ['मणिपुर|manipur', 'MANIPUR', 'मणिपुर'],
+  ['मेघालय|meghalaya', 'MEGHALAYA', 'मेघालय'],
+  ['नागालैंड|nagaland', 'NAGALAND', 'नागालैंड'],
+  ['मिज़ोरम|मिजोरम|mizoram', 'MIZORAM', 'मिज़ोरम'],
+  ['सिक्किम|sikkim', 'SIKKIM', 'सिक्किम'],
+  ['अरुणाचल प्रदेश|अरुणाचल|arunachal pradesh|arunachal', 'ARUNACHAL PRADESH', 'अरुणाचल प्रदेश'],
+  ['चंडीगढ़|chandigarh', 'CHANDIGARH', 'चंडीगढ़'],
+  ['पुडुचेरी|puducherry|pondicherry', 'PUDUCHERRY', 'पुडुचेरी'],
+  ['लद्दाख|ladakh', 'LADAKH', 'लद्दाख'],
+].map(([spellings, print, hi]) => ({ phrases: spellings.split('|').map((p) => p.split(' ').map(wordKey)), print, hi }));
+const DELHI = { phrases: [['दिल्ली'], ['delhi'], ['नई', 'दिल्ली'], ['new', 'delhi']].map((p) => p.map(wordKey)), print: 'DELHI', hi: 'दिल्ली' };
+
+/** Find a state's name in the words; returns { state, start, length } for the longest match, or null. */
+function findState(tokens, withDelhi) {
+  let best = null;
+  for (const state of withDelhi ? [...STATES, DELHI] : STATES) {
+    for (const phrase of state.phrases) {
+      for (let i = 0; i + phrase.length <= tokens.length; i++) {
+        if (phrase.every((k, j) => tokens[i + j].key === k) && (!best || phrase.length > best.length)) {
+          best = { state, start: i, length: phrase.length };
+        }
+      }
+    }
+  }
+  return best;
+}
 
 // Words between a keyword and its value: "घर नंबर 414", "पिन कोड 226001", "house no 22".
 const MARKERS = keySet('नंबर नम्बर नं न no number num कोड code');
@@ -80,7 +144,7 @@ function numberAtStart(tokens) {
   return { number: tokens[0].raw + suffix, used: suffix ? 2 : 1 };
 }
 
-const NAMED = new Set(['village', 'district']);
+const NAMED = new Set(['village', 'district', 'state']);
 
 /**
  * extractAddress(text, { current }) -> { slots, none }
@@ -89,11 +153,18 @@ const NAMED = new Set(['village', 'district']);
  * `current` is the slot being asked about; words with no keyword go there.
  */
 export function extractAddress(text, { current = null } = {}) {
-  const tokens = tokenize(text);
+  let tokens = tokenize(text);
+  // A state's name, anywhere: taken out first, so "उत्तर प्रदेश" never becomes part of a village's name.
+  let stateFound = null;
+  const named = findState(tokens, current === 'state');
+  if (named) {
+    stateFound = { kind: 'state', print: named.state.print, words: [named.state.hi] };
+    tokens = [...tokens.slice(0, named.start), ...tokens.slice(named.start + named.length)];
+  }
   const hits = tokens.map((t, i) => (KEYWORDS.has(t.key) ? { i, ...KEYWORDS.get(t.key) } : null)).filter(Boolean);
   const segments = [
     { slot: null, body: tokens.slice(0, hits.length ? hits[0].i : tokens.length) },
-    ...hits.map((h, n) => ({ slot: h.slot, kind: h.kind, body: tokens.slice(h.i + 1, n + 1 < hits.length ? hits[n + 1].i : tokens.length) })),
+    ...hits.map((h, n) => ({ slot: h.slot, kind: h.kind, before: h.before, body: tokens.slice(h.i + 1, n + 1 < hits.length ? hits[n + 1].i : tokens.length) })),
   ];
 
   const slots = {};
@@ -127,6 +198,19 @@ export function extractAddress(text, { current = null } = {}) {
         value = { kind: seg.kind, words: said.map((t) => t.raw) };
         after = [];
       }
+    } else if (seg.slot === 'landmark' && seg.before) {
+      // "राम मंदिर के पास": the place is the words right before the keyword.
+      if (pending.some((t) => !isDigits(t))) {
+        const lastNumber = pending.map(isDigits).lastIndexOf(true);
+        value = { kind: seg.kind, words: pending.slice(lastNumber + 1).map((t) => t.raw) };
+        leftover.push(...pending.slice(0, lastNumber + 1));
+        pending = [];
+      }
+    } else if (seg.slot === 'landmark') {
+      if (said.length) {
+        value = { kind: seg.kind, words: said.map((t) => t.raw) };
+        after = [];
+      }
     } else if (seg.slot === 'pin') {
       const i = said.findIndex((t) => /^\d{6}$/.test(t.raw));
       if (i >= 0) {
@@ -138,7 +222,11 @@ export function extractAddress(text, { current = null } = {}) {
       // it ("बलेवा गाँव सीतापुर ज़िला"), the words after this one are its name, and this one's name came before.
       const next = segments[n + 1];
       const nextNeedsBefore = next && NAMED.has(next.slot) && !meaningful(dropMarkers(next.body)).length;
-      if (said.length && !(nextNeedsBefore && pending.some((t) => !isDigits(t)))) {
+      if (said.length && next && next.before && said.length > 1) {
+        // "गांव बलेवा राम मंदिर के पास": the first word is the village, the rest the landmark's place.
+        value = { kind: seg.kind, words: [said[0].raw] };
+        after = said.slice(1);
+      } else if (said.length && !(nextNeedsBefore && pending.some((t) => !isDigits(t)))) {
         value = { kind: seg.kind, words: said.map((t) => t.raw) };
         after = [];
       } else if (pending.some((t) => !isDigits(t))) {
@@ -188,10 +276,13 @@ export function extractAddress(text, { current = null } = {}) {
   }
   if (rest.length) {
     const lastFilled = Math.max(-1, ...Object.keys(slots).filter((s) => s !== 'pin').map((s) => SLOT_ORDER.indexOf(s)));
-    const target = SLOT_ORDER.slice(lastFilled + 1).find((s) => s !== 'pin' && s !== 'house' && !slots[s] && !none.has(s));
+    // Landmark and state come only from their own keyword or question; house needs a number.
+    const target = SLOT_ORDER.slice(lastFilled + 1).find((s) => ['gali', 'village', 'district'].includes(s) && !slots[s] && !none.has(s));
     if (target) set(target, { kind: null, words: rest.map((t) => t.raw) });
   }
 
+  // Set last, so the words left over above are placed as if the state had not been said.
+  if (stateFound && !slots.state) set('state', stateFound);
   return { slots, none };
 }
 
@@ -204,6 +295,12 @@ const KINDS = {
   street: { print: 'STREET', hi: 'स्ट्रीट', en: 'street' },
   mohalla: { print: 'MOHALLA', hi: 'मोहल्ला', en: 'mohalla' },
   ward: { print: 'WARD', hi: 'वार्ड', en: 'ward' },
+};
+
+const LANDMARK_KINDS = {
+  near: { print: 'NEAR', hi: 'के पास', en: 'near' },
+  opposite: { print: 'OPPOSITE', hi: 'के सामने', en: 'opposite' },
+  behind: { print: 'BEHIND', hi: 'के पीछे', en: 'behind' },
 };
 
 const capsOf = (raw) =>
@@ -241,6 +338,15 @@ export function formatPart(slot, value) {
   }
   if (slot === 'district') {
     return { value: caps, display: caps, part: `DISTRICT ${caps}`, speech: { hi: `ज़िला ${spoken}`, en: `district ${titleCase(caps)}` } };
+  }
+  if (slot === 'state') {
+    const print = value.print || caps; // a recognised state prints its standard name
+    return { value: print, display: print, part: print, speech: { hi: value.print ? value.words[0] : spoken, en: titleCase(print) } };
+  }
+  if (slot === 'landmark') {
+    const k = LANDMARK_KINDS[value.kind];
+    const part = k ? `${k.print} ${caps}` : caps;
+    return { value: part, display: part, part, speech: { hi: k ? `${spoken} ${k.hi}` : spoken, en: k ? `${k.en} ${titleCase(caps)}` : titleCase(caps) } };
   }
   if (slot === 'village' && value.kind === 'village') {
     return { value: caps, display: caps, part: `VILLAGE ${caps}`, speech: { hi: `गाँव ${spoken}`, en: `village ${titleCase(caps)}` } };

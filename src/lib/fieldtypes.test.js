@@ -91,3 +91,14 @@ describe('a yes/no question is its own confirmation', () => {
     expect(state.turn.say.hi).toMatch(/^ठीक है। नाम\?/);
   });
 });
+
+describe('address groups: the permanent and the mailing address stay apart', () => {
+  const f = (id, slot, group) => ({ id, type: 'address_part', slot, group, required: false });
+  const fields = [f('p_house', 'house', 'perm'), f('p_city', 'village', 'perm'), f('m_house', 'house', 'mail'), f('m_city', 'village', 'mail')];
+  it('one answer fills the parts of its own address only', () => {
+    const perm = validate(fields[0], 'घर नंबर 12 गांव बलेवा', { fields });
+    expect(Object.keys(perm.entries)).toEqual(['p_house', 'p_city']);
+    const mail = validate(fields[2], 'मकान 7 शहर लखनऊ', { fields });
+    expect(Object.keys(mail.entries)).toEqual(['m_house', 'm_city']);
+  });
+});
