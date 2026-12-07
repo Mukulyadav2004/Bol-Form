@@ -12,7 +12,9 @@
     "build": "vite build",
     "preview": "vite preview --port 8080 --strictPort",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval": "node evals/run.js --split dev",
+    "eval:cases": "node evals/prepare.js"
   },
   "dependencies": {
     "@fontsource/noto-sans-devanagari": "^5.3.0",

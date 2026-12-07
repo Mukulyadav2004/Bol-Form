@@ -1,0 +1,1286 @@
+{"id":"gen-0001","field":"name","input":"राम प्रसाद","expected":"RAM PRASAD","accepted_variants":["RAMPRASAD"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0002","field":"name","input":"अब्दुल रहमान","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0003","field":"name","input":"हरप्रीत कौर","expected":"HARPREET KAUR","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0004","field":"name","input":"रमेश कुमार","expected":"RAMESH KUMAR","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0005","field":"name","input":"सुनीता शर्मा","expected":"SUNITA SHARMA","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0006","field":"name","input":"पुष्पा रानी","expected":"PUSHPA RANI","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0007","field":"name","input":"जगदीश चंद्र","expected":"JAGDISH CHANDRA","accepted_variants":["JAGDISH CHANDER"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0008","field":"name","input":"मोहन लाल वर्मा","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0009","field":"name","input":"कमला देवी","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0010","field":"name","input":"गीता बाई","expected":"GEETA BAI","accepted_variants":["GITA BAI"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0011","field":"name","input":"शांति देवी","expected":"SHANTI DEVI","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0012","field":"name","input":"ओम प्रकाश","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0013","field":"name","input":"सावित्री देवी","expected":"SAVITRI DEVI","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0014","field":"name","input":"बलवंत सिंह","expected":"BALWANT SINGH","accepted_variants":["BALVANT SINGH"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0015","field":"name","input":"सीता देवी","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0016","field":"name","input":"Sita Devi","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"heard_hi":"सीता देवी","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0017","field":"name","input":"Mohan Lal Verma","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"heard_hi":"मोहन लाल वर्मा","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0018","field":"name","input":"Kamla Devi","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"heard_hi":"कमला देवी","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0019","field":"name","input":"Shyam Sundar Gupta","expected":"SHYAM SUNDAR GUPTA","accepted_variants":["SHYAM SUNDER GUPTA"],"heard_hi":"श्याम सुंदर गुप्ता","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0020","field":"name","input":"मेरा नाम ओम प्रकाश है","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0021","field":"name","input":"जी मेरा नाम राम प्रसाद","expected":"RAM PRASAD","accepted_variants":["RAMPRASAD"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0022","field":"name","input":"नाम है कमला देवी","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0023","field":"name","input":"जी गीता बाई","expected":"GEETA BAI","accepted_variants":["GITA BAI"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0024","field":"name","input":"हाँ जी, शांति देवी","expected":"SHANTI DEVI","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0025","field":"name","input":"मेरा नाम है जी सुनीता शर्मा","expected":"SUNITA SHARMA","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0026","field":"name","input":"जी हमारा नाम जगदीश चंद्र है","expected":"JAGDISH CHANDRA","accepted_variants":["JAGDISH CHANDER"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0027","field":"name","input":"अच्छा, हरप्रीत कौर","expected":"HARPREET KAUR","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0028","field":"name","input":"मेरा नाम श्याम सुंदर गुप्ता है","expected":"SHYAM SUNDAR GUPTA","accepted_variants":["SHYAM SUNDER GUPTA"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0029","field":"name","input":"जी मेरा नाम बलवंत सिंह","expected":"BALWANT SINGH","accepted_variants":["BALVANT SINGH"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0030","field":"name","input":"नाम है अब्दुल रहमान","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0031","field":"name","input":"जी फ़ातिमा बेगम","expected":"FATIMA BEGUM","accepted_variants":["FATIMA BEGAM"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0032","field":"name","input":"हाँ जी, लक्ष्मी नारायण","expected":"LAXMI NARAYAN","accepted_variants":["LAKSHMI NARAYAN","LAKSHMINARAYAN"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0033","field":"name","input":"मेरा नाम है जी पुष्पा रानी","expected":"PUSHPA RANI","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0034","field":"name","input":"जी हमारा नाम राजेंद्र प्रसाद है","expected":"RAJENDRA PRASAD","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0035","field":"name","input":"अच्छा, सीता देवी","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0036","field":"name","input":"सुरेश नहीं, रमेश कुमार","expected":"RAMESH KUMAR","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0037","field":"name","input":"गीता नहीं, सीता देवी","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0038","field":"name","input":"नहीं, मेरा नाम सुनीता शर्मा है","expected":"SUNITA SHARMA","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0039","field":"name","input":"नहीं जी, कमला देवी","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0040","field":"name","input":"शर्मा नहीं, वर्मा। मोहन लाल वर्मा","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0041","field":"name","input":"नहीं नहीं, ओम प्रकाश","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0042","field":"name","input":"विमला नहीं, कमला देवी","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0043","field":"name","input":"रहीम नहीं, अब्दुल रहमान","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0044","field":"name","input":"नहीं, राजेंद्र प्रसाद","expected":"RAJENDRA PRASAD","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0045","field":"name","input":"गुप्ता नहीं, श्याम सुंदर गुप्ता","expected":"SHYAM SUNDAR GUPTA","accepted_variants":["SHYAM SUNDER GUPTA"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0046","field":"name","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0047","field":"name","input":"नाम नहीं बताना","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0048","field":"name","input":"नहीं पता","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0049","field":"name","input":"शांति देवी है मेरा नाम","expected":"SHANTI DEVI","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0050","field":"name","input":"पुष्पा रानी नाम है मेरा","expected":"PUSHPA RANI","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0051","field":"name","input":"नाम मेरा अब्दुल रहमान है","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0052","field":"name","input":"मुझे जगदीश चंद्र कहते हैं","expected":"JAGDISH CHANDRA","accepted_variants":["JAGDISH CHANDER"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0053","field":"name","input":"मोहन लाल वर्मा बोलते हैं मुझे","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0054","field":"name","input":"नाम तो राम प्रसाद है","expected":"RAM PRASAD","accepted_variants":["RAMPRASAD"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0055","field":"name","input":"विजय सिंह यादव है मेरा नाम","expected":"VIJAY SINGH YADAV","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0056","field":"name","input":"रमेश कुमार नाम है मेरा","expected":"RAMESH KUMAR","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0057","field":"name","input":"नाम मेरा सीता देवी है","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0058","field":"name","input":"मुझे ओम प्रकाश कहते हैं","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0059","field":"name","input":"गीता बाई बोलते हैं मुझे","expected":"GEETA BAI","accepted_variants":["GITA BAI"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0060","field":"name","input":"नाम तो हरप्रीत कौर है","expected":"HARPREET KAUR","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0061","field":"name","input":"माय नेम इज़ रमेश कुमार","expected":"RAMESH KUMAR","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0062","field":"name","input":"my name is Sita Devi","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0063","field":"name","input":"मेरा नेम सुनीता शर्मा है","expected":"SUNITA SHARMA","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0064","field":"name","input":"Mohan Lal Verma hai mera naam","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"heard_hi":"मोहन लाल वर्मा है मेरा नाम","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0065","field":"name","input":"naam Kamla Devi","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"heard_hi":"नाम कमला देवी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0066","field":"name","input":"name is Abdul Rahman","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0067","field":"name","input":"माय नेम ओम प्रकाश","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0068","field":"name","input":"मेरा नाम Harpreet Kaur है","expected":"HARPREET KAUR","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0069","field":"name","input":"I am Vijay Singh Yadav","expected":"VIJAY SINGH YADAV","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0070","field":"name","input":"Mera naam Savitri Devi hai","expected":"SAVITRI DEVI","heard_hi":"मेरा नाम सावित्री देवी है","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0071","field":"name","input":"मिस्टर रमेश कुमार","expected":"RAMESH KUMAR","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0072","field":"name","input":"मिसेज़ सुनीता शर्मा","expected":"SUNITA SHARMA","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0073","field":"name","input":"सीता, सॉरी, सीता देवी","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0074","field":"name","input":"रमेश... नहीं नहीं, रमेश कुमार","expected":"RAMESH KUMAR","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0075","field":"name","input":"मोहन लाल, मतलब मोहन लाल वर्मा","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0076","field":"name","input":"कमला, पूरा नाम कमला देवी","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0077","field":"name","input":"श्याम सुंदर, नहीं, श्याम सुंदर गुप्ता","expected":"SHYAM SUNDAR GUPTA","accepted_variants":["SHYAM SUNDER GUPTA"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0078","field":"name","input":"गीता बाई, गीता बाई","expected":"GEETA BAI","accepted_variants":["GITA BAI"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0079","field":"name","input":"ओम, ओम प्रकाश","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0080","field":"name","input":"विजय सिंह, सॉरी, विजय सिंह यादव","expected":"VIJAY SINGH YADAV","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0081","field":"name","input":"लिखिए पुष्पा, पुष्पा रानी","expected":"PUSHPA RANI","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0082","field":"name","input":"राजेंद्र, राजेंद्र प्रसाद","expected":"RAJENDRA PRASAD","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0083","field":"name","input":"मेरा नाम","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0084","field":"name","input":"मेरा नाम है","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0085","field":"name","input":"हाँ नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0086","field":"name","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0087","field":"name","input":"क्या बोलूँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0088","field":"name","input":"जी","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0089","field":"name","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0090","field":"name","input":"श्री रमेश कुमार जी","expected":"RAMESH KUMAR","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0091","field":"name","input":"श्रीमती सावित्री देवी","expected":"SAVITRI DEVI","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0092","field":"name","input":"रामप्रसाद","expected":"RAM PRASAD","accepted_variants":["RAMPRASAD"],"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0093","field":"name","input":"लक्ष्मीनारायण","expected":"LAXMI NARAYAN","accepted_variants":["LAKSHMI NARAYAN","LAKSHMINARAYAN"],"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0094","field":"name","input":"ओमप्रकाश","expected":"OM PRAKASH","accepted_variants":["OMPRAKASH"],"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0095","field":"name","input":"हरप्रीत कौर जी","expected":"HARPREET KAUR","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0096","field":"name","input":"मेरा नंबर नौ आठ सात छह पांच","expected":{"behaviour":"must-not-save"},"tags":["tricky","number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0097","field":"name","input":"रमेश कुमार 2","expected":{"behaviour":"re-ask"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0098","field":"name","input":"नौ आठ सात छह पांच चार तीन दो एक शून्य","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0099","field":"name","input":"9876543210","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0100","field":"name","input":"मेरा नाम 123","expected":{"behaviour":"re-ask"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0101","field":"name","input":"एक दो तीन","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0102","field":"name","input":"सीता देवी, उम्र सत्तर","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0103","field":"name","input":"रमेश कुमार, 70 साल","expected":"RAMESH KUMAR","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0104","field":"name","input":"मकान नंबर 12","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0105","field":"name","input":"पंद्रह मार्च उन्नीस सौ अट्ठावन","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0106","field":"name","input":"दो हज़ार रुपये","expected":{"behaviour":"must-not-save"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0107","field":"name","input":"रमेश कुमार, पिता का नाम मोहन लाल","expected":"RAMESH KUMAR","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0108","field":"name","input":"सीता देवी, पति का नाम राम प्रसाद","expected":"SITA DEVI","accepted_variants":["SEETA DEVI"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0109","field":"name","input":"कमला देवी और मेरे पति ओम प्रकाश","expected":"KAMLA DEVI","accepted_variants":["KAMALA DEVI"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0110","field":"name","input":"मेरा नाम सुनीता शर्मा, गाँव सीतापुर","expected":"SUNITA SHARMA","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0111","field":"name","input":"अब्दुल रहमान, बेटा अब्दुल करीम","expected":"ABDUL RAHMAN","accepted_variants":["ABDUL REHMAN"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0112","field":"name","input":"मोहन लाल वर्मा, सन ऑफ़ श्याम लाल","expected":"MOHAN LAL VERMA","accepted_variants":["MOHANLAL VERMA"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0113","field":"name","input":"गीता बाई, पति का नाम रामू","expected":"GEETA BAI","accepted_variants":["GITA BAI"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0114","field":"name","input":"विजय सिंह यादव, उम्र साठ साल","expected":"VIJAY SINGH YADAV","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0115","field":"name","input":"शांति देवी पत्नी बलवंत सिंह","expected":"SHANTI DEVI","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0116","field":"name","input":"हरप्रीत कौर, पति बलवंत सिंह","expected":"HARPREET KAUR","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0117","field":"relation","input":"बेटा","expected":"so","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0118","field":"relation","input":"बेटे","expected":"so","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0119","field":"relation","input":"बेटी","expected":"do","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0120","field":"relation","input":"पत्नी","expected":"wo","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0121","field":"relation","input":"पुत्र","expected":"so","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0122","field":"relation","input":"पुत्री","expected":"do","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0123","field":"relation","input":"बीवी","expected":"wo","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0124","field":"relation","input":"धर्मपत्नी","expected":"wo","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0125","field":"relation","input":"लड़का","expected":"so","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0126","field":"relation","input":"लड़की","expected":"do","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0127","field":"relation","input":"घरवाली","expected":"wo","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0128","field":"relation","input":"बिटिया","expected":"do","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0129","field":"relation","input":"जी मैं उनका बेटा हूँ","expected":"so","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0130","field":"relation","input":"उनकी बेटी हूँ जी","expected":"do","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0131","field":"relation","input":"मैं उनकी पत्नी हूँ","expected":"wo","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0132","field":"relation","input":"जी बेटा","expected":"so","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0133","field":"relation","input":"हाँ जी, बेटी","expected":"do","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0134","field":"relation","input":"जी उनकी घरवाली हूँ","expected":"wo","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0135","field":"relation","input":"मैं तो बेटा हूँ उनका","expected":"so","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0136","field":"relation","input":"अच्छा, बेटी हूँ","expected":"do","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0137","field":"relation","input":"जी हम उनकी पत्नी हैं","expected":"wo","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0138","field":"relation","input":"हाँ उनका लड़का हूँ","expected":"so","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0139","field":"relation","input":"बेटा नहीं, बेटी","expected":"do","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0140","field":"relation","input":"बेटी नहीं हूँ, पत्नी हूँ","expected":"wo","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0141","field":"relation","input":"पत्नी नहीं, बेटी हूँ","expected":"do","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0142","field":"relation","input":"नहीं, बेटा","expected":"so","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0143","field":"relation","input":"बहू नहीं, बेटी","expected":"do","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0144","field":"relation","input":"पोता नहीं, बेटा हूँ","expected":"so","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0145","field":"relation","input":"नहीं जी, पत्नी","expected":"wo","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0146","field":"relation","input":"बेटी नहीं, बेटा","expected":"so","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0147","field":"relation","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0148","field":"relation","input":"कोई रिश्ता नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0149","field":"relation","input":"हूँ मैं बेटा उनका","expected":"so","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0150","field":"relation","input":"उनकी तो मैं बेटी हूँ","expected":"do","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0151","field":"relation","input":"पत्नी हूँ मैं उनकी","expected":"wo","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0152","field":"relation","input":"बेटा हूँ","expected":"so","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0153","field":"relation","input":"उनका बेटा","expected":"so","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0154","field":"relation","input":"उनकी बेटी","expected":"do","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0155","field":"relation","input":"उनकी धर्मपत्नी","expected":"wo","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0156","field":"relation","input":"लगती हूँ बेटी","expected":"do","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0157","field":"relation","input":"बेटी लगती हूँ उनकी","expected":"do","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0158","field":"relation","input":"बेटा लगता हूँ","expected":"so","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0159","field":"relation","input":"son","expected":"so","heard_hi":"सन","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0160","field":"relation","input":"daughter","expected":"do","heard_hi":"डॉटर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0161","field":"relation","input":"wife","expected":"wo","heard_hi":"वाइफ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0162","field":"relation","input":"सन","expected":"so","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0163","field":"relation","input":"वाइफ हूँ","expected":"wo","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0164","field":"relation","input":"डॉटर","expected":"do","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0165","field":"relation","input":"I am his son","expected":"so","heard_hi":"मैं उनका बेटा हूँ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0166","field":"relation","input":"I am his wife","expected":"wo","heard_hi":"मैं उनकी पत्नी हूँ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0167","field":"relation","input":"उनकी वाइफ","expected":"wo","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0168","field":"relation","input":"beta hoon","expected":"so","heard_hi":"बेटा हूँ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0169","field":"relation","input":"बेटा... सॉरी, बेटी","expected":"do","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0170","field":"relation","input":"पत्नी, मतलब बीवी","expected":"wo","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0171","field":"relation","input":"बेटी, नहीं नहीं, बहू","expected":{"behaviour":"re-ask"},"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0172","field":"relation","input":"बेटा, मतलब पुत्र","expected":"so","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0173","field":"relation","input":"पोता, नहीं, बेटा","expected":"so","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0174","field":"relation","input":"बेटी, अरे नहीं, पत्नी","expected":"wo","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0175","field":"relation","input":"बेटा, बेटा","expected":"so","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0176","field":"relation","input":"लड़की, बेटी","expected":"do","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0177","field":"relation","input":"पत्नी, पत्नी हूँ","expected":"wo","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0178","field":"relation","input":"बेटा, गलती से, बेटी","expected":"do","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0179","field":"relation","input":"पति","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0180","field":"relation","input":"माँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0181","field":"relation","input":"भाई","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0182","field":"relation","input":"बहू","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0183","field":"relation","input":"पोता","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0184","field":"relation","input":"भतीजा","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0185","field":"relation","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0186","field":"relation","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0187","field":"relation","input":"उनकी","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0188","field":"relation","input":"बेटे की बहू","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0189","field":"relation","input":"बेटी का बेटा","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0190","field":"relation","input":"विधवा पत्नी","expected":"wo","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0191","field":"relation","input":"पहला वाला","expected":"so","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0192","field":"relation","input":"दूसरा","expected":"do","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0193","field":"relation","input":"तीसरा","expected":"wo","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0194","field":"relation","input":"पहला","expected":"so","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0195","field":"relation","input":"दूसरा वाला","expected":"do","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0196","field":"relation","input":"तीसरा वाला","expected":"wo","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0197","field":"relation","input":"एक","expected":"so","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0198","field":"relation","input":"दो","expected":"do","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0199","field":"relation","input":"नंबर तीन","expected":"wo","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0200","field":"relation","input":"first","expected":"so","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0201","field":"relation","input":"बेटा और बेटी","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0202","field":"relation","input":"बेटी भी और बहू भी","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0203","field":"relation","input":"पत्नी और बेटा","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0204","field":"relation","input":"बेटा, और पोता भी","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0205","field":"relation","input":"बेटी हूँ, पति का नाम राम","expected":"do","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0206","field":"relation","input":"बेटा हूँ, पिताजी का नाम मोहन","expected":"so","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0207","field":"relation","input":"पत्नी हूँ, शादी को पचास साल हुए","expected":"wo","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0208","field":"relation","input":"बेटी, उम्र साठ","expected":"do","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0209","field":"relation","input":"बेटा, छोटा वाला","expected":"so","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0210","field":"relation","input":"पत्नी, दूसरी","expected":"wo","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0211","field":"dob","input":"15 मार्च 1958","expected":"15/03/1958","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0212","field":"dob","input":"2 जून 1962","expected":"02/06/1962","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0213","field":"dob","input":"26 जनवरी 1950","expected":"26/01/1950","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0214","field":"dob","input":"1 अक्टूबर 1955","expected":"01/10/1955","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0215","field":"dob","input":"10 अगस्त 1947","expected":"10/08/1947","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0216","field":"dob","input":"5 दिसंबर 1960","expected":"05/12/1960","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0217","field":"dob","input":"22 जुलाई 1965","expected":"22/07/1965","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0218","field":"dob","input":"30 अप्रैल 1952","expected":"30/04/1952","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0219","field":"dob","input":"15/03/1958","expected":"15/03/1958","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0220","field":"dob","input":"14 नवंबर 1949","expected":"14/11/1949","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0221","field":"dob","input":"8 सितंबर 1958","expected":"08/09/1958","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0222","field":"dob","input":"12 फरवरी 1961","expected":"12/02/1961","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0223","field":"dob","input":"पंद्रह मार्च उन्नीस सौ अट्ठावन","expected":"15/03/1958","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0224","field":"dob","input":"दो जून उन्नीस सौ बासठ","expected":"02/06/1962","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0225","field":"dob","input":"छब्बीस जनवरी उन्नीस सौ पचास","expected":"26/01/1950","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0226","field":"dob","input":"एक अक्टूबर उन्नीस सौ पचपन","expected":"01/10/1955","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0227","field":"dob","input":"दस अगस्त उन्नीस सौ सैंतालीस","expected":"10/08/1947","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0228","field":"dob","input":"पाँच दिसंबर उन्नीस सौ साठ","expected":"05/12/1960","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0229","field":"dob","input":"बाईस जुलाई उन्नीस सौ पैंसठ","expected":"22/07/1965","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0230","field":"dob","input":"तीस अप्रैल उन्नीस सौ बावन","expected":"30/04/1952","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0231","field":"dob","input":"चौदह नवंबर उन्नीस सौ उनचास","expected":"14/11/1949","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0232","field":"dob","input":"आठ सितंबर उन्नीस सौ अट्ठावन","expected":"08/09/1958","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0233","field":"dob","input":"बारह फरवरी उन्नीस सौ इकसठ","expected":"12/02/1961","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0234","field":"dob","input":"तीन मार्च उन्नीस सौ सत्तर","expected":"03/03/1970","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0235","field":"dob","input":"जी मेरी जन्म तारीख है पंद्रह मार्च उन्नीस सौ अट्ठावन","expected":"15/03/1958","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0236","field":"dob","input":"मेरा जन्म 2 जून 1962 को हुआ था","expected":"02/06/1962","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0237","field":"dob","input":"जी, 26 जनवरी 1950","expected":"26/01/1950","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0238","field":"dob","input":"हमारी जन्मतिथि है 1 अक्टूबर 1955","expected":"01/10/1955","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0239","field":"dob","input":"लिखिए 10 अगस्त 1947","expected":"10/08/1947","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0240","field":"dob","input":"अच्छा, 5 दिसंबर 1960","expected":"05/12/1960","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0241","field":"dob","input":"जी तारीख है 22 जुलाई 1965","expected":"22/07/1965","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0242","field":"dob","input":"मैं पैदा हुआ था 30 अप्रैल 1952 को","expected":"30/04/1952","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0243","field":"dob","input":"हाँ जी, चौदह नवंबर उन्नीस सौ उनचास","expected":"14/11/1949","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0244","field":"dob","input":"मेरी डेट ऑफ़ बर्थ 8 सितंबर 1958 है","expected":"08/09/1958","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0245","field":"dob","input":"पंद्रह नहीं, सोलह मार्च 1958","expected":"16/03/1958","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0246","field":"dob","input":"1958 नहीं, 1959, पंद्रह मार्च","expected":"15/03/1959","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0247","field":"dob","input":"मार्च नहीं, मई, 15 तारीख 1958","expected":"15/05/1958","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0248","field":"dob","input":"2 जून नहीं, 3 जून 1962","expected":"03/06/1962","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0249","field":"dob","input":"नहीं, 26 जनवरी 1950","expected":"26/01/1950","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0250","field":"dob","input":"याद नहीं है","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0251","field":"dob","input":"तारीख नहीं पता","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0252","field":"dob","input":"पक्की तारीख नहीं पता, 1958 का हूँ","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0253","field":"dob","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0254","field":"dob","input":"दस नहीं, बारह अगस्त 1947","expected":"12/08/1947","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0255","field":"dob","input":"1958 मार्च 15","expected":"15/03/1958","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0256","field":"dob","input":"मार्च 15 1958","expected":"15/03/1958","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0257","field":"dob","input":"1962 में 2 जून","expected":"02/06/1962","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0258","field":"dob","input":"जनवरी की 26, 1950","expected":"26/01/1950","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0259","field":"dob","input":"उन्नीस सौ पचपन, एक अक्टूबर","expected":"01/10/1955","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0260","field":"dob","input":"अगस्त दस सैंतालीस","expected":"10/08/1947","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0261","field":"dob","input":"साल 1960, दिसंबर 5","expected":"05/12/1960","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0262","field":"dob","input":"जुलाई बाईस उन्नीस सौ पैंसठ","expected":"22/07/1965","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0263","field":"dob","input":"1952, अप्रैल, 30 तारीख","expected":"30/04/1952","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0264","field":"dob","input":"नवंबर 14 1949","expected":"14/11/1949","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0265","field":"dob","input":"15 March 1958","expected":"15/03/1958","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0266","field":"dob","input":"fifteen march nineteen fifty eight","expected":"15/03/1958","heard_hi":"पंद्रह मार्च उन्नीस सौ अट्ठावन","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0267","field":"dob","input":"2nd June 1962","expected":"02/06/1962","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0268","field":"dob","input":"15 मार्च nineteen fifty eight","expected":"15/03/1958","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0269","field":"dob","input":"26 January 1950","expected":"26/01/1950","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0270","field":"dob","input":"first October 1955","expected":"01/10/1955","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0271","field":"dob","input":"डेट ऑफ़ बर्थ 10 अगस्त 1947","expected":"10/08/1947","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0272","field":"dob","input":"5 dec 1960","expected":"05/12/1960","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0273","field":"dob","input":"twenty second July 1965","expected":"22/07/1965","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0274","field":"dob","input":"30 april nineteen fifty two","expected":"30/04/1952","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0275","field":"dob","input":"15 मार्च 1958, नहीं 1959","expected":"15/03/1959","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0276","field":"dob","input":"2 जून, सॉरी 3 जून 1962","expected":"03/06/1962","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0277","field":"dob","input":"26 जनवरी 1950, हाँ 1950","expected":"26/01/1950","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0278","field":"dob","input":"1 अक्टूबर... नहीं 2 अक्टूबर 1955","expected":"02/10/1955","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0279","field":"dob","input":"10 अगस्त 1947, मतलब 1948","expected":"10/08/1948","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0280","field":"dob","input":"5 दिसंबर, गलती से, 6 दिसंबर 1960","expected":"06/12/1960","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0281","field":"dob","input":"22 जुलाई 1965, 22 जुलाई","expected":"22/07/1965","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0282","field":"dob","input":"30 अप्रैल, नहीं मई, 1952","expected":"30/05/1952","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0283","field":"dob","input":"14 नवंबर 1949, सॉरी 1950","expected":"14/11/1950","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0284","field":"dob","input":"8 सितंबर, अरे नहीं, 9 सितंबर 1958","expected":"09/09/1958","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0285","field":"dob","input":"1958 में पैदा हुआ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0286","field":"dob","input":"पैंसठ साल का हूँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0287","field":"dob","input":"31 फरवरी 1958","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0288","field":"dob","input":"होली के दिन","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0289","field":"dob","input":"15-3-58","expected":"15/03/1958","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0290","field":"dob","input":"15 मार्च 2030","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0291","field":"dob","input":"15 मार्च 2020","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0292","field":"dob","input":"मार्च 1958","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0293","field":"dob","input":"आज़ादी वाले साल","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0294","field":"dob","input":"15 मार्च","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0295","field":"dob","input":"पंद्रह तीन अट्ठावन","expected":"15/03/1958","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0296","field":"dob","input":"15 3 1958","expected":"15/03/1958","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0297","field":"dob","input":"मेरी 15 मार्च 1958, पत्नी की 2 जून 1962","expected":"15/03/1958","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0298","field":"dob","input":"15 मार्च 1958, उम्र अड़सठ साल","expected":"15/03/1958","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0299","field":"dob","input":"2 जून 1962, शादी 1980 में","expected":"02/06/1962","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0300","field":"dob","input":"26 जनवरी 1950 और 15 अगस्त 1947","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0301","field":"dob","input":"मेरी 1 अक्टूबर 1955, बेटे की 1980","expected":"01/10/1955","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0302","field":"dob","input":"10 अगस्त 1947 और रिटायर 2007 में","expected":"10/08/1947","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0303","field":"dob","input":"5 दिसंबर 1960, सीतापुर में","expected":"05/12/1960","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0304","field":"dob","input":"22 जुलाई 1965 को, सोमवार था","expected":"22/07/1965","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0305","field":"dob","input":"30 अप्रैल 1952, पैंसठ साल","expected":"30/04/1952","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0306","field":"dob","input":"14 नवंबर 1949, बाल दिवस","expected":"14/11/1949","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0307","field":"gender","input":"पुरुष","expected":"male","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0308","field":"gender","input":"महिला","expected":"female","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0309","field":"gender","input":"ट्रांसजेंडर","expected":"transgender","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0310","field":"gender","input":"आदमी","expected":"male","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0311","field":"gender","input":"औरत","expected":"female","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0312","field":"gender","input":"मर्द","expected":"male","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0313","field":"gender","input":"स्त्री","expected":"female","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0314","field":"gender","input":"पुरुष हूँ","expected":"male","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0315","field":"gender","input":"महिला हूँ","expected":"female","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0316","field":"gender","input":"थर्ड जेंडर","expected":"transgender","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0317","field":"gender","input":"जी मैं पुरुष हूँ","expected":"male","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0318","field":"gender","input":"जी महिला","expected":"female","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0319","field":"gender","input":"हाँ जी, आदमी हूँ","expected":"male","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0320","field":"gender","input":"अरे औरत हूँ जी","expected":"female","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0321","field":"gender","input":"जी हम महिला हैं","expected":"female","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0322","field":"gender","input":"मैं तो पुरुष","expected":"male","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0323","field":"gender","input":"जी, स्त्री","expected":"female","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0324","field":"gender","input":"अच्छा, पुरुष","expected":"male","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0325","field":"gender","input":"जी मर्द हूँ","expected":"male","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0326","field":"gender","input":"मैं ट्रांसजेंडर हूँ जी","expected":"transgender","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0327","field":"gender","input":"पुरुष नहीं, महिला","expected":"female","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0328","field":"gender","input":"महिला नहीं, पुरुष","expected":"male","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0329","field":"gender","input":"मैं महिला हूँ, पुरुष नहीं","expected":"female","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0330","field":"gender","input":"आदमी नहीं औरत हूँ","expected":"female","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0331","field":"gender","input":"नहीं, पुरुष","expected":"male","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0332","field":"gender","input":"नहीं जी, महिला","expected":"female","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0333","field":"gender","input":"औरत नहीं, आदमी","expected":"male","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0334","field":"gender","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0335","field":"gender","input":"नहीं बताना","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0336","field":"gender","input":"पुरुष नहीं हूँ","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0337","field":"gender","input":"हूँ मैं पुरुष","expected":"male","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0338","field":"gender","input":"औरत हूँ मैं","expected":"female","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0339","field":"gender","input":"हूँ तो महिला","expected":"female","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0340","field":"gender","input":"आदमी हूँ जी मैं","expected":"male","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0341","field":"gender","input":"लेडीज़ हूँ","expected":"female","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0342","field":"gender","input":"जेंट्स हूँ मैं","expected":"male","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0343","field":"gender","input":"स्त्री हूँ","expected":"female","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0344","field":"gender","input":"मर्द हूँ","expected":"male","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0345","field":"gender","input":"पुरुष हूँ मैं तो","expected":"male","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0346","field":"gender","input":"महिला हूँ मैं","expected":"female","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0347","field":"gender","input":"male","expected":"male","heard_hi":"मेल","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0348","field":"gender","input":"female","expected":"female","heard_hi":"फीमेल","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0349","field":"gender","input":"मेल","expected":"male","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0350","field":"gender","input":"फीमेल","expected":"female","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0351","field":"gender","input":"लेडी","expected":"female","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0352","field":"gender","input":"जेंट्स","expected":"male","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0353","field":"gender","input":"लेडीज़","expected":"female","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0354","field":"gender","input":"I am a woman","expected":"female","heard_hi":"मैं औरत हूँ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0355","field":"gender","input":"man","expected":"male","heard_hi":"आदमी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0356","field":"gender","input":"transgender","expected":"transgender","heard_hi":"ट्रांसजेंडर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0357","field":"gender","input":"पुरुष, सॉरी, महिला","expected":"female","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0358","field":"gender","input":"महिला... नहीं नहीं, पुरुष","expected":"male","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0359","field":"gender","input":"आदमी, मतलब पुरुष","expected":"male","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0360","field":"gender","input":"औरत, महिला","expected":"female","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0361","field":"gender","input":"महिला, महिला","expected":"female","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0362","field":"gender","input":"पुरुष, पुरुष हूँ","expected":"male","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0363","field":"gender","input":"मर्द, मतलब आदमी","expected":"male","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0364","field":"gender","input":"स्त्री, मतलब महिला","expected":"female","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0365","field":"gender","input":"पुरुष, गलती से, महिला","expected":"female","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0366","field":"gender","input":"लेडीज़, महिला","expected":"female","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0367","field":"gender","input":"जी","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0368","field":"gender","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0369","field":"gender","input":"बुज़ुर्ग","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0370","field":"gender","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0371","field":"gender","input":"लड़का","expected":"male","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0372","field":"gender","input":"लड़की","expected":"female","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0373","field":"gender","input":"विधवा","expected":"female","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0374","field":"gender","input":"हम","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0375","field":"gender","input":"बेटा","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0376","field":"gender","input":"दादी","expected":"female","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0377","field":"gender","input":"किन्नर","expected":"transgender","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0378","field":"gender","input":"माताजी","expected":"female","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0379","field":"gender","input":"पहला","expected":"male","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0380","field":"gender","input":"दूसरा","expected":"female","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0381","field":"gender","input":"तीसरा","expected":"transgender","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0382","field":"gender","input":"पहला वाला","expected":"male","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0383","field":"gender","input":"दूसरा वाला","expected":"female","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0384","field":"gender","input":"एक","expected":"male","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0385","field":"gender","input":"दो","expected":"female","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0386","field":"gender","input":"नंबर दो","expected":"female","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0387","field":"gender","input":"second","expected":"female","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0388","field":"gender","input":"first one","expected":"male","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0389","field":"gender","input":"आदमी और औरत दोनों","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0390","field":"gender","input":"महिला, उम्र सत्तर","expected":"female","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0391","field":"gender","input":"पुरुष, रिटायर्ड","expected":"male","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0392","field":"gender","input":"महिला हूँ, विधवा","expected":"female","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0393","field":"gender","input":"पुरुष, किसान","expected":"male","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0394","field":"gender","input":"महिला, गृहिणी","expected":"female","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0395","field":"gender","input":"पुरुष हूँ, बेटा है","expected":"male","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0396","field":"gender","input":"औरत हूँ, पति नहीं रहे","expected":"female","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0397","field":"gender","input":"पुरुष और ट्रांसजेंडर","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0398","field":"gender","input":"महिला, सीता देवी","expected":"female","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0399","field":"mobile","input":"9876543210","expected":"9876543210","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0400","field":"mobile","input":"94150 12345","expected":"9415012345","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0401","field":"mobile","input":"8004561234","expected":"8004561234","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0402","field":"mobile","input":"73981 23456","expected":"7398123456","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0403","field":"mobile","input":"9839098390","expected":"9839098390","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0404","field":"mobile","input":"63920 11223","expected":"6392011223","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0405","field":"mobile","input":"9450345678","expected":"9450345678","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0406","field":"mobile","input":"84231 56789","expected":"8423156789","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0407","field":"mobile","input":"9935512340","expected":"9935512340","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0408","field":"mobile","input":"70071 23498","expected":"7007123498","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0409","field":"mobile","input":"9918765432","expected":"9918765432","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0410","field":"mobile","input":"82990 01122","expected":"8299001122","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0411","field":"mobile","input":"नौ आठ सात छह पांच चार तीन दो एक शून्य","expected":"9876543210","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0412","field":"mobile","input":"नौ चार एक पांच शून्य एक दो तीन चार पांच","expected":"9415012345","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0413","field":"mobile","input":"आठ शून्य शून्य चार पांच छह एक दो तीन चार","expected":"8004561234","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0414","field":"mobile","input":"सात तीन नौ आठ एक दो तीन चार पांच छह","expected":"7398123456","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0415","field":"mobile","input":"नौ आठ तीन नौ शून्य नौ आठ तीन नौ शून्य","expected":"9839098390","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0416","field":"mobile","input":"छह तीन नौ दो शून्य एक एक दो दो तीन","expected":"6392011223","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0417","field":"mobile","input":"नौ चार पांच शून्य तीन चार पांच छह सात आठ","expected":"9450345678","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0418","field":"mobile","input":"आठ चार दो तीन एक पांच छह सात आठ नौ","expected":"8423156789","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0419","field":"mobile","input":"नौ नौ तीन पांच पांच एक दो तीन चार शून्य","expected":"9935512340","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0420","field":"mobile","input":"सात शून्य शून्य सात एक दो तीन चार नौ आठ","expected":"7007123498","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0421","field":"mobile","input":"नौ आठ सात छह पांच, चार तीन दो एक शून्य","expected":"9876543210","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0422","field":"mobile","input":"nine eight seven six five four three two one zero","expected":"9876543210","heard_hi":"नौ आठ सात छह पांच चार तीन दो एक शून्य","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0423","field":"mobile","input":"अट्ठानवे छिहत्तर चौवन बत्तीस दस","expected":"9876543210","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0424","field":"mobile","input":"ninety eight seventy six fifty four thirty two ten","expected":"9876543210","heard_hi":"अट्ठानवे छिहत्तर चौवन बत्तीस दस","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0425","field":"mobile","input":"मेरा नंबर है 9876543210","expected":"9876543210","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0426","field":"mobile","input":"जी लिखिए 94150 12345","expected":"9415012345","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0427","field":"mobile","input":"मोबाइल नंबर 8004561234","expected":"8004561234","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0428","field":"mobile","input":"जी 73981 23456","expected":"7398123456","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0429","field":"mobile","input":"नंबर है जी 9839098390","expected":"9839098390","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0430","field":"mobile","input":"हाँ, 63920 11223","expected":"6392011223","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0431","field":"mobile","input":"मेरा मोबाइल 9450345678 है","expected":"9450345678","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0432","field":"mobile","input":"लिखो 84231 56789","expected":"8423156789","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0433","field":"mobile","input":"अच्छा, 9935512340","expected":"9935512340","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0434","field":"mobile","input":"जी नया नंबर 70071 23498","expected":"7007123498","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0435","field":"mobile","input":"मेरा मोबाइल नहीं है","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0436","field":"mobile","input":"नहीं है","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0437","field":"mobile","input":"फ़ोन नहीं रखता","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0438","field":"mobile","input":"नंबर याद नहीं","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0439","field":"mobile","input":"नहीं","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0440","field":"mobile","input":"9876543211 नहीं, 9876543210","expected":"9876543210","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0441","field":"mobile","input":"नहीं, 9415012345","expected":"9415012345","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0442","field":"mobile","input":"पुराना नहीं, नया वाला 8004561234","expected":"8004561234","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0443","field":"mobile","input":"मेरा नहीं, बेटे का है 7398123456","expected":"7398123456","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0444","field":"mobile","input":"याद नहीं, बेटे से पूछ के बताता हूँ","expected":{"behaviour":"must-not-save"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0445","field":"mobile","input":"9876543210, नहीं नहीं 9876543211","expected":"9876543211","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0446","field":"mobile","input":"98765, सॉरी, 98764 43210","expected":"9876443210","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0447","field":"mobile","input":"9415012345, हाँ यही","expected":"9415012345","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0448","field":"mobile","input":"8004561234, मतलब 8004561235","expected":"8004561235","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0449","field":"mobile","input":"नौ चार एक पांच, नहीं, नौ चार एक छह शून्य एक दो तीन चार पांच","expected":"9416012345","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0450","field":"mobile","input":"7398123456 नहीं, 7398123465","expected":"7398123465","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0451","field":"mobile","input":"9839098390, फिर से, 9839098390","expected":"9839098390","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0452","field":"mobile","input":"6392011223, गलती, 6392011224","expected":"6392011224","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0453","field":"mobile","input":"9450345678 सॉरी 9450345687","expected":"9450345687","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0454","field":"mobile","input":"8423156789, नहीं 8423156788","expected":"8423156788","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0455","field":"mobile","input":"987654321","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0456","field":"mobile","input":"98765432101","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0457","field":"mobile","input":"09876543210","expected":"9876543210","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0458","field":"mobile","input":"+91 98765 43210","expected":"9876543210","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0459","field":"mobile","input":"प्लस नाइन वन 9876543210","expected":"9876543210","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0460","field":"mobile","input":"डबल नौ आठ सात छह पांच चार तीन दो एक","expected":"9987654321","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0461","field":"mobile","input":"नौ डबल आठ सात छह पांच चार तीन दो एक","expected":"9887654321","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0462","field":"mobile","input":"ट्रिपल नौ आठ सात छह पांच चार तीन दो","expected":"9998765432","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0463","field":"mobile","input":"5876543210","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0464","field":"mobile","input":"1234567890","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0465","field":"mobile","input":"नौ आठ सात छह पांच चार तीन दो एक","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0466","field":"mobile","input":"मेरा नंबर है","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0467","field":"mobile","input":"nine eight seven six five 43210","expected":"9876543210","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0468","field":"mobile","input":"मोबाइल नंबर nine four one five zero one two three four five","expected":"9415012345","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0469","field":"mobile","input":"my number is 8004561234","expected":"8004561234","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0470","field":"mobile","input":"number 7398123456","expected":"7398123456","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0471","field":"mobile","input":"double nine eight seven six five four three two one","expected":"9987654321","heard_hi":"डबल नौ आठ सात छह पांच चार तीन दो एक","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0472","field":"mobile","input":"नाइन एट सेवन सिक्स फाइव फोर थ्री टू वन ज़ीरो","expected":"9876543210","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0473","field":"mobile","input":"mera number 9839098390 hai","expected":"9839098390","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0474","field":"mobile","input":"contact 6392011223","expected":"6392011223","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0475","field":"mobile","input":"phone number 9450345678","expected":"9450345678","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0476","field":"mobile","input":"नंबर है nine nine one eight seven six five four three two","expected":"9918765432","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0477","field":"mobile","input":"9876543210 और 9415012345","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0478","field":"mobile","input":"मेरा 9876543210, बेटे का 9415012345","expected":"9876543210","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0479","field":"mobile","input":"9876543210, पिन 261001","expected":"9876543210","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0480","field":"mobile","input":"दो नंबर हैं, 8004561234 और 7398123456","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0481","field":"mobile","input":"9839098390, वही पुराना","expected":"9839098390","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0482","field":"mobile","input":"9450345678, व्हाट्सएप भी यही","expected":"9450345678","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0483","field":"mobile","input":"6392011223, घर नंबर 12","expected":"6392011223","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0484","field":"mobile","input":"8423156789 पर कॉल कीजिए, शाम को","expected":"8423156789","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0485","field":"mobile","input":"9935512340, जियो का","expected":"9935512340","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0486","field":"mobile","input":"7007123498, और लैंडलाइन नहीं है","expected":"7007123498","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0487","field":"occupation","input":"रिटायर्ड","expected":"retired","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0488","field":"occupation","input":"किसान","expected":"self_employed","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0489","field":"occupation","input":"नौकरी","expected":"salaried","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0490","field":"occupation","input":"हाउसवाइफ","expected":"housewife","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0491","field":"occupation","input":"दुकान","expected":"self_employed","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0492","field":"occupation","input":"डॉक्टर","expected":"professional","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0493","field":"occupation","input":"छात्र","expected":"student","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0494","field":"occupation","input":"खेती","expected":"self_employed","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0495","field":"occupation","input":"व्यापार","expected":"self_employed","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0496","field":"occupation","input":"वकील","expected":"professional","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0497","field":"occupation","input":"पेंशनर","expected":"retired","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0498","field":"occupation","input":"गृहिणी","expected":"housewife","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0499","field":"occupation","input":"जी मैं तो रिटायर्ड हूँ","expected":"retired","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0500","field":"occupation","input":"खेती करते हैं जी","expected":"self_employed","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0501","field":"occupation","input":"जी नौकरी करता हूँ","expected":"salaried","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0502","field":"occupation","input":"हम तो घर का काम करते हैं","expected":"housewife","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0503","field":"occupation","input":"जी अपनी दुकान है","expected":"self_employed","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0504","field":"occupation","input":"अच्छा, रिटायर हो गए हैं","expected":"retired","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0505","field":"occupation","input":"जी किसानी करते हैं","expected":"self_employed","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0506","field":"occupation","input":"मैं तो डॉक्टर हूँ जी","expected":"professional","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0507","field":"occupation","input":"जी पढ़ाई करती हूँ","expected":"student","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0508","field":"occupation","input":"हाँ जी, व्यापार है","expected":"self_employed","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0509","field":"occupation","input":"नौकरी नहीं करता, खेती करता हूँ","expected":"self_employed","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0510","field":"occupation","input":"अब काम नहीं करता, रिटायर हो गया","expected":"retired","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0511","field":"occupation","input":"नौकरी नहीं, दुकान है","expected":"self_employed","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0512","field":"occupation","input":"खेती नहीं, नौकरी","expected":"salaried","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0513","field":"occupation","input":"कुछ नहीं करता","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0514","field":"occupation","input":"काम नहीं करती, घर संभालती हूँ","expected":"housewife","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0515","field":"occupation","input":"बिज़नेस नहीं, रिटायर्ड","expected":"retired","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0516","field":"occupation","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0517","field":"occupation","input":"सरकारी नहीं, प्राइवेट नौकरी","expected":"salaried","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0518","field":"occupation","input":"दुकान नहीं, खेती","expected":"self_employed","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0519","field":"occupation","input":"हूँ रिटायर्ड मैं","expected":"retired","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0520","field":"occupation","input":"करते हैं खेती","expected":"self_employed","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0521","field":"occupation","input":"करता हूँ नौकरी","expected":"salaried","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0522","field":"occupation","input":"है अपनी दुकान","expected":"self_employed","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0523","field":"occupation","input":"रिटायर हूँ अब","expected":"retired","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0524","field":"occupation","input":"घर का काम ही करती हूँ","expected":"housewife","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0525","field":"occupation","input":"करती हूँ पढ़ाई","expected":"student","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0526","field":"occupation","input":"है खेतीबाड़ी अपनी","expected":"self_employed","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0527","field":"occupation","input":"डॉक्टर हूँ मैं","expected":"professional","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0528","field":"occupation","input":"चलाता हूँ दुकान","expected":"self_employed","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0529","field":"occupation","input":"retired hoon","expected":"retired","heard_hi":"रिटायर्ड हूँ","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0530","field":"occupation","input":"I am a farmer","expected":"self_employed","heard_hi":"मैं किसान हूँ","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0531","field":"occupation","input":"सर्विस करता हूँ","expected":"salaried","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0532","field":"occupation","input":"business","expected":"self_employed","heard_hi":"बिज़नेस","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0533","field":"occupation","input":"housewife","expected":"housewife","heard_hi":"हाउसवाइफ","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0534","field":"occupation","input":"रिटायर्ड पर्सन","expected":"retired","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0535","field":"occupation","input":"job करता हूँ","expected":"salaried","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0536","field":"occupation","input":"self employed","expected":"self_employed","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0537","field":"occupation","input":"student","expected":"student","heard_hi":"स्टूडेंट","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0538","field":"occupation","input":"प्राइवेट जॉब","expected":"salaried","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0539","field":"occupation","input":"नौकरी... नहीं, अब रिटायर्ड हूँ","expected":"retired","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0540","field":"occupation","input":"दुकान, मतलब व्यापार","expected":"self_employed","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0541","field":"occupation","input":"खेती, सॉरी, रिटायर्ड","expected":"retired","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0542","field":"occupation","input":"नौकरी थी, अब रिटायर","expected":"retired","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0543","field":"occupation","input":"किसान, किसान","expected":"self_employed","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0544","field":"occupation","input":"हाउसवाइफ, मतलब घर का काम","expected":"housewife","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0545","field":"occupation","input":"रिटायर्ड, नहीं, अभी नौकरी है","expected":"salaried","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0546","field":"occupation","input":"छात्र, मतलब पढ़ाई","expected":"student","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0547","field":"occupation","input":"डॉक्टर, नहीं, वकील","expected":"professional","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0548","field":"occupation","input":"व्यापार, गलती से, खेती","expected":"self_employed","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0549","field":"occupation","input":"पेंशन मिलती है","expected":"retired","tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0550","field":"occupation","input":"सरकारी नौकरी से रिटायर","expected":"retired","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0551","field":"occupation","input":"मज़दूरी","expected":"other:MAZDOORI","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0552","field":"occupation","input":"ड्राइवर","expected":"other:DRIVER","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0553","field":"occupation","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0554","field":"occupation","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0555","field":"occupation","input":"कुछ नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0556","field":"occupation","input":"बेरोज़गार","expected":"other:BEROZGAR","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0557","field":"occupation","input":"पुजारी","expected":"other:PUJARI","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0558","field":"occupation","input":"दर्ज़ी","expected":"other:DARZI","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0559","field":"occupation","input":"टीचर थे","expected":"retired","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0560","field":"occupation","input":"घर पर रहती हूँ","expected":"housewife","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0561","field":"occupation","input":"तीसरा","expected":"retired","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0562","field":"occupation","input":"पहला","expected":"salaried","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0563","field":"occupation","input":"दूसरा वाला","expected":"self_employed","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0564","field":"occupation","input":"छठा","expected":"housewife","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0565","field":"occupation","input":"पाँचवाँ","expected":"student","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0566","field":"occupation","input":"एक","expected":"salaried","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0567","field":"occupation","input":"नंबर तीन","expected":"retired","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0568","field":"occupation","input":"चौथा","expected":"professional","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0569","field":"occupation","input":"third","expected":"retired","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0570","field":"occupation","input":"तीन","expected":"retired","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0571","field":"occupation","input":"खेती और दुकान दोनों","expected":"self_employed","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0572","field":"occupation","input":"नौकरी और खेती","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0573","field":"occupation","input":"रिटायर्ड, और थोड़ी खेती","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0574","field":"occupation","input":"दुकान और व्यापार","expected":"self_employed","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0575","field":"occupation","input":"घर का काम और सिलाई","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0576","field":"occupation","input":"रिटायर्ड हूँ, पेंशन आती है","expected":"retired","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0577","field":"occupation","input":"किसान हूँ, गाँव में","expected":"self_employed","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0578","field":"occupation","input":"नौकरी करता हूँ, बैंक में","expected":"salaried","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0579","field":"occupation","input":"डॉक्टर और खेती","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0580","field":"occupation","input":"छात्र हूँ, कॉलेज में","expected":"student","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0581","field":"source_funds","input":"पेंशन","expected":["salary_pension"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0582","field":"source_funds","input":"खेती","expected":["agriculture"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0583","field":"source_funds","input":"ब्याज","expected":["investment"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0584","field":"source_funds","input":"दुकान","expected":["business"],"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0585","field":"source_funds","input":"तनख्वाह","expected":["salary_pension"],"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0586","field":"source_funds","input":"किराया","expected":["investment"],"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0587","field":"source_funds","input":"व्यापार","expected":["business"],"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0588","field":"source_funds","input":"सैलरी","expected":["salary_pension"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0589","field":"source_funds","input":"फसल","expected":["agriculture"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0590","field":"source_funds","input":"एफडी","expected":["investment"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0591","field":"source_funds","input":"वेतन","expected":["salary_pension"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0592","field":"source_funds","input":"किसानी","expected":["agriculture"],"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0593","field":"source_funds","input":"पेंशन और खेती","expected":["salary_pension","agriculture"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0594","field":"source_funds","input":"पेंशन आती है, थोड़ी खेती भी","expected":["salary_pension","agriculture"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0595","field":"source_funds","input":"किराया और ब्याज","expected":["investment"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0596","field":"source_funds","input":"दुकान और खेती","expected":["business","agriculture"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0597","field":"source_funds","input":"पेंशन, ब्याज, और किराया","expected":["salary_pension","investment"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0598","field":"source_funds","input":"सैलरी और एफडी का ब्याज","expected":["salary_pension","investment"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0599","field":"source_funds","input":"खेती और किराया","expected":["agriculture","investment"],"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0600","field":"source_funds","input":"व्यापार और पेंशन","expected":["salary_pension","business"],"tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0601","field":"source_funds","input":"पेंशन, खेती, और दुकान","expected":["salary_pension","agriculture","business"],"tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0602","field":"source_funds","input":"तनख्वाह, और थोड़ा किराया आता है","expected":["salary_pension","investment"],"tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0603","field":"source_funds","input":"पेंशन नहीं, खेती से","expected":["agriculture"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0604","field":"source_funds","input":"नौकरी नहीं है, किराया आता है","expected":["investment"],"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0605","field":"source_funds","input":"खेती नहीं, पेंशन","expected":["salary_pension"],"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0606","field":"source_funds","input":"दुकान नहीं है, बस पेंशन","expected":["salary_pension"],"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0607","field":"source_funds","input":"सैलरी नहीं, ब्याज","expected":["investment"],"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0608","field":"source_funds","input":"पेंशन नहीं आती","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0609","field":"source_funds","input":"कोई कमाई नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0610","field":"source_funds","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0611","field":"source_funds","input":"किराया नहीं, खेती","expected":["agriculture"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0612","field":"source_funds","input":"व्यापार नहीं, पेंशन और ब्याज","expected":["salary_pension","investment"],"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0613","field":"source_funds","input":"जी पेंशन आती है","expected":["salary_pension"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0614","field":"source_funds","input":"खेती से ही गुज़ारा होता है जी","expected":["agriculture"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0615","field":"source_funds","input":"जी बस ब्याज आता है","expected":["investment"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0616","field":"source_funds","input":"हमारी दुकान है जी","expected":["business"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0617","field":"source_funds","input":"अच्छा, पेंशन","expected":["salary_pension"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0618","field":"source_funds","input":"जी तनख्वाह","expected":["salary_pension"],"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0619","field":"source_funds","input":"मकान का किराया आता है जी","expected":["investment"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0620","field":"source_funds","input":"हाँ जी, खेती","expected":["agriculture"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0621","field":"source_funds","input":"बस यही पेंशन","expected":["salary_pension"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0622","field":"source_funds","input":"जी व्यापार से","expected":["business"],"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0623","field":"source_funds","input":"आती है पेंशन","expected":["salary_pension"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0624","field":"source_funds","input":"होती है खेती","expected":["agriculture"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0625","field":"source_funds","input":"आता है ब्याज","expected":["investment"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0626","field":"source_funds","input":"चलती है दुकान","expected":["business"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0627","field":"source_funds","input":"पेंशन से","expected":["salary_pension"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0628","field":"source_funds","input":"खेती से","expected":["agriculture"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0629","field":"source_funds","input":"किराये से","expected":["investment"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0630","field":"source_funds","input":"मिलती है तनख्वाह","expected":["salary_pension"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0631","field":"source_funds","input":"आता है किराया और पेंशन","expected":["salary_pension","investment"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0632","field":"source_funds","input":"खेती से और पेंशन से","expected":["salary_pension","agriculture"],"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0633","field":"source_funds","input":"pension","expected":["salary_pension"],"heard_hi":"पेंशन","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0634","field":"source_funds","input":"pension aur farming","expected":["salary_pension","agriculture"],"heard_hi":"पेंशन और खेती","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0635","field":"source_funds","input":"salary","expected":["salary_pension"],"heard_hi":"सैलरी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0636","field":"source_funds","input":"interest","expected":["investment"],"heard_hi":"ब्याज","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0637","field":"source_funds","input":"business","expected":["business"],"heard_hi":"बिज़नेस","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0638","field":"source_funds","input":"rent","expected":["investment"],"heard_hi":"किराया","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0639","field":"source_funds","input":"एग्रीकल्चर","expected":["agriculture"],"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0640","field":"source_funds","input":"फार्मिंग","expected":["agriculture"],"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0641","field":"source_funds","input":"FD interest","expected":["investment"],"heard_hi":"एफडी का ब्याज","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0642","field":"source_funds","input":"pension and rent","expected":["salary_pension","investment"],"heard_hi":"पेंशन और किराया","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0643","field":"source_funds","input":"पेंशन, नहीं, ब्याज","expected":["investment"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0644","field":"source_funds","input":"खेती, सॉरी, पेंशन","expected":["salary_pension"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0645","field":"source_funds","input":"दुकान, मतलब व्यापार","expected":["business"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0646","field":"source_funds","input":"पेंशन, हाँ पेंशन","expected":["salary_pension"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0647","field":"source_funds","input":"सैलरी, नहीं, अब पेंशन","expected":["salary_pension"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0648","field":"source_funds","input":"किराया, नहीं, ब्याज","expected":["investment"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0649","field":"source_funds","input":"खेती, गलती से, दुकान","expected":["business"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0650","field":"source_funds","input":"पेंशन और खेती, नहीं, सिर्फ़ पेंशन","expected":["salary_pension"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0651","field":"source_funds","input":"ब्याज, और हाँ, किराया भी","expected":["investment"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0652","field":"source_funds","input":"व्यापार, नहीं, खेती","expected":["agriculture"],"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0653","field":"source_funds","input":"बेटा भेजता है","expected":"other:BETA BHEJTA HAI","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0654","field":"source_funds","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0655","field":"source_funds","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0656","field":"source_funds","input":"सरकार से","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0657","field":"source_funds","input":"विधवा पेंशन","expected":["salary_pension"],"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0658","field":"source_funds","input":"किसान सम्मान निधि","expected":["agriculture"],"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0659","field":"source_funds","input":"मज़दूरी","expected":"other:MAZDOORI","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0660","field":"source_funds","input":"बचत से","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0661","field":"source_funds","input":"पेंशन, कभी कभी","expected":["salary_pension"],"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0662","field":"source_funds","input":"एफडी का ब्याज","expected":["investment"],"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0663","field":"source_funds","input":"दूध बेचते हैं","expected":"other:DOODH BECHTE HAIN","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0664","field":"source_funds","input":"सब कुछ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-0665","field":"source_funds","input":"पहला","expected":["salary_pension"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0666","field":"source_funds","input":"दूसरा","expected":["agriculture"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0667","field":"source_funds","input":"पहला और दूसरा","expected":["salary_pension","agriculture"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0668","field":"source_funds","input":"चौथा","expected":["investment"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0669","field":"source_funds","input":"तीसरा","expected":["business"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0670","field":"source_funds","input":"एक और दो","expected":["salary_pension","agriculture"],"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0671","field":"source_funds","input":"पहला वाला","expected":["salary_pension"],"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0672","field":"source_funds","input":"नंबर दो","expected":["agriculture"],"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0673","field":"source_funds","input":"first","expected":["salary_pension"],"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0674","field":"source_funds","input":"तीन","expected":["business"],"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0675","field":"income","input":"पचास हज़ार","expected":"50k_1l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0676","field":"income","input":"एक लाख","expected":"50k_1l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0677","field":"income","input":"दो लाख","expected":"1_3l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0678","field":"income","input":"चालीस हज़ार","expected":"lt50k","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0679","field":"income","input":"चार लाख","expected":"3_5l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0680","field":"income","input":"छह लाख","expected":"5_7_5l","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0681","field":"income","input":"बीस लाख","expected":"gt15l","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0682","field":"income","input":"30000","expected":"lt50k","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0683","field":"income","input":"80000","expected":"50k_1l","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0684","field":"income","input":"250000","expected":"1_3l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0685","field":"income","input":"नौ लाख","expected":"7_5_10l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0686","field":"income","input":"बारह लाख","expected":"10_15l","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0687","field":"income","input":"डेढ़ लाख","expected":"1_3l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0688","field":"income","input":"ढाई लाख","expected":"1_3l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0689","field":"income","input":"सवा लाख","expected":"1_3l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0690","field":"income","input":"साठ हज़ार","expected":"50k_1l","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0691","field":"income","input":"पैंतीस हज़ार","expected":"lt50k","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0692","field":"income","input":"साढ़े तीन लाख","expected":"3_5l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0693","field":"income","input":"पौने दो लाख","expected":"1_3l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0694","field":"income","input":"पचहत्तर हज़ार","expected":"50k_1l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0695","field":"income","input":"साढ़े सात लाख","expected":"5_7_5l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0696","field":"income","input":"अस्सी हज़ार","expected":"50k_1l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0697","field":"income","input":"एक लाख बीस हज़ार","expected":"1_3l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0698","field":"income","input":"नब्बे हज़ार","expected":"50k_1l","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0699","field":"income","input":"जी साल का कोई चालीस हज़ार","expected":"lt50k","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0700","field":"income","input":"होगा कोई डेढ़ लाख","expected":"1_3l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0701","field":"income","input":"जी, दो लाख","expected":"1_3l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0702","field":"income","input":"लगभग साठ हज़ार","expected":"50k_1l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0703","field":"income","input":"यही कोई एक लाख होगा","expected":"50k_1l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0704","field":"income","input":"जी करीब तीन लाख","expected":"1_3l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0705","field":"income","input":"बस पचास हज़ार जी","expected":"50k_1l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0706","field":"income","input":"अंदाज़न अस्सी हज़ार","expected":"50k_1l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0707","field":"income","input":"हाँ जी, ढाई लाख","expected":"1_3l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0708","field":"income","input":"जी चार लाख के आसपास","expected":"3_5l","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0709","field":"income","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0710","field":"income","input":"कुछ नहीं","expected":"lt50k","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0711","field":"income","input":"कोई कमाई नहीं","expected":"lt50k","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0712","field":"income","input":"एक लाख नहीं, डेढ़ लाख","expected":"1_3l","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0713","field":"income","input":"दो लाख नहीं, बस एक लाख","expected":"50k_1l","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0714","field":"income","input":"याद नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0715","field":"income","input":"पचास हज़ार भी नहीं","expected":"lt50k","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0716","field":"income","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0717","field":"income","input":"ज़्यादा नहीं, साठ हज़ार","expected":"50k_1l","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0718","field":"income","input":"तीन लाख नहीं, चार लाख","expected":"3_5l","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0719","field":"income","input":"साल में होगा कोई अस्सी हज़ार","expected":"50k_1l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0720","field":"income","input":"हज़ार चालीस","expected":"lt50k","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0721","field":"income","input":"लाख डेढ़","expected":"1_3l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0722","field":"income","input":"सालाना दो लाख","expected":"1_3l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0723","field":"income","input":"दो लाख साल का","expected":"1_3l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0724","field":"income","input":"साठ हज़ार सालाना","expected":"50k_1l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0725","field":"income","input":"कमाई एक लाख","expected":"50k_1l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0726","field":"income","input":"पूरे साल में पचास हज़ार","expected":"50k_1l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0727","field":"income","input":"चार लाख, साल भर का","expected":"3_5l","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0728","field":"income","input":"तीस हज़ार साल में","expected":"lt50k","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0729","field":"income","input":"around one lakh","expected":"50k_1l","heard_hi":"लगभग एक लाख","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0730","field":"income","input":"fifty thousand","expected":"50k_1l","heard_hi":"पचास हज़ार","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0731","field":"income","input":"two lakh rupees","expected":"1_3l","heard_hi":"दो लाख रुपये","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0732","field":"income","input":"1.5 lakh","expected":"1_3l","heard_hi":"डेढ़ लाख","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0733","field":"income","input":"वन लाख","expected":"50k_1l","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0734","field":"income","input":"forty thousand","expected":"lt50k","heard_hi":"चालीस हज़ार","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0735","field":"income","input":"टू लाख","expected":"1_3l","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0736","field":"income","input":"5 lakh","expected":"3_5l","heard_hi":"पांच लाख","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0737","field":"income","input":"less than 50000","expected":"lt50k","heard_hi":"पचास हज़ार से कम","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0738","field":"income","input":"ten lakh","expected":"7_5_10l","heard_hi":"दस लाख","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0739","field":"income","input":"एक लाख... नहीं, डेढ़ लाख","expected":"1_3l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0740","field":"income","input":"चालीस हज़ार, नहीं साठ हज़ार","expected":"50k_1l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0741","field":"income","input":"दो लाख, सॉरी, तीन लाख","expected":"1_3l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0742","field":"income","input":"पचास हज़ार, मतलब साठ","expected":"50k_1l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0743","field":"income","input":"चार लाख, नहीं, छह लाख","expected":"5_7_5l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0744","field":"income","input":"अस्सी हज़ार, नहीं एक लाख बीस","expected":"1_3l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0745","field":"income","input":"एक लाख, हाँ एक लाख","expected":"50k_1l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0746","field":"income","input":"तीस हज़ार, गलती, नब्बे हज़ार","expected":"50k_1l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0747","field":"income","input":"डेढ़, नहीं, ढाई लाख","expected":"1_3l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0748","field":"income","input":"दस लाख, नहीं बारह लाख","expected":"10_15l","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0749","field":"income","input":"महीने का दस हज़ार","expected":"1_3l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0750","field":"income","input":"पेंशन बारह हज़ार महीना","expected":"1_3l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0751","field":"income","input":"एक लाख से ज़्यादा","expected":"1_3l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0752","field":"income","input":"पचास हज़ार से कम","expected":"lt50k","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0753","field":"income","input":"बहुत कम","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0754","field":"income","input":"ठीक ठाक","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0755","field":"income","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0756","field":"income","input":"महीने के पाँच हज़ार","expected":"50k_1l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0757","field":"income","input":"दिन के तीन सौ","expected":"50k_1l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0758","field":"income","input":"एक करोड़","expected":"gt15l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0759","field":"income","input":"जितनी पेंशन आती है","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0760","field":"income","input":"आठ हज़ार महीना","expected":"50k_1l","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0761","field":"income","input":"पेंशन साठ हज़ार और ब्याज बीस हज़ार","expected":"50k_1l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0762","field":"income","input":"खेती से एक लाख, पेंशन से एक लाख","expected":"1_3l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0763","field":"income","input":"चालीस हज़ार और दस हज़ार","expected":"50k_1l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0764","field":"income","input":"दो लाख, और किराया पचास हज़ार","expected":"1_3l","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0765","field":"income","input":"एक लाख या डेढ़ लाख","expected":"1_3l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0766","field":"income","input":"तीस चालीस हज़ार","expected":"lt50k","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0767","field":"income","input":"पचास साठ हज़ार","expected":"50k_1l","tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0768","field":"income","input":"दो तीन लाख","expected":"1_3l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0769","field":"income","input":"पेंशन एक लाख, ब्याज बीस हज़ार","expected":"1_3l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0770","field":"income","input":"अस्सी नब्बे हज़ार","expected":"50k_1l","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0771","field":"residence","input":"अपना घर","expected":"owned","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0772","field":"residence","input":"किराये का","expected":"rental","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0773","field":"residence","input":"पुश्तैनी","expected":"ancestral","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0774","field":"residence","input":"सरकारी क्वार्टर","expected":"company","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0775","field":"residence","input":"अपना","expected":"owned","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0776","field":"residence","input":"किराए का","expected":"rental","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0777","field":"residence","input":"खुद का","expected":"owned","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0778","field":"residence","input":"खानदानी","expected":"ancestral","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0779","field":"residence","input":"कंपनी का","expected":"company","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0780","field":"residence","input":"किराया","expected":"rental","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0781","field":"residence","input":"अपना मकान","expected":"owned","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0782","field":"residence","input":"पुरखों का","expected":"ancestral","tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-0783","field":"residence","input":"जी अपना ही है","expected":"owned","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0784","field":"residence","input":"जी किराये पर रहते हैं","expected":"rental","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0785","field":"residence","input":"अपना घर है जी","expected":"owned","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0786","field":"residence","input":"हाँ जी, पुश्तैनी मकान है","expected":"ancestral","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0787","field":"residence","input":"जी कंपनी का क्वार्टर है","expected":"company","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0788","field":"residence","input":"अरे अपना है","expected":"owned","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0789","field":"residence","input":"जी किराए का मकान","expected":"rental","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0790","field":"residence","input":"खुद का बनवाया है जी","expected":"owned","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0791","field":"residence","input":"जी परिवार का घर है","expected":"ancestral","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0792","field":"residence","input":"अच्छा, किराये का","expected":"rental","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0793","field":"residence","input":"किराये का नहीं, अपना है","expected":"owned","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0794","field":"residence","input":"अपना नहीं है, किराये पर","expected":"rental","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0795","field":"residence","input":"किराये का नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0796","field":"residence","input":"अपना नहीं, पुश्तैनी","expected":"ancestral","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0797","field":"residence","input":"नहीं, किराए का","expected":"rental","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0798","field":"residence","input":"पुश्तैनी नहीं, खुद का","expected":"owned","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0799","field":"residence","input":"अपना नहीं, कंपनी का","expected":"company","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0800","field":"residence","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0801","field":"residence","input":"घर अपना नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0802","field":"residence","input":"किराया नहीं देते, अपना है","expected":"owned","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0803","field":"residence","input":"है अपना","expected":"owned","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0804","field":"residence","input":"रहते हैं किराये पर","expected":"rental","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0805","field":"residence","input":"है पुश्तैनी","expected":"ancestral","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0806","field":"residence","input":"घर है अपना","expected":"owned","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0807","field":"residence","input":"मकान किराये का है","expected":"rental","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0808","field":"residence","input":"है कंपनी का","expected":"company","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0809","field":"residence","input":"खुद का है घर","expected":"owned","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0810","field":"residence","input":"घर तो पुरखों का है","expected":"ancestral","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0811","field":"residence","input":"किराये पर है","expected":"rental","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0812","field":"residence","input":"मकान अपना है","expected":"owned","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0813","field":"residence","input":"own house","expected":"owned","heard_hi":"अपना घर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0814","field":"residence","input":"rented","expected":"rental","heard_hi":"किराये का","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0815","field":"residence","input":"रेंट पर","expected":"rental","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0816","field":"residence","input":"ओन हाउस","expected":"owned","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0817","field":"residence","input":"family house","expected":"ancestral","heard_hi":"परिवार का घर","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0818","field":"residence","input":"company quarter","expected":"company","heard_hi":"कंपनी का क्वार्टर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0819","field":"residence","input":"rent","expected":"rental","heard_hi":"किराया","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0820","field":"residence","input":"owned","expected":"owned","heard_hi":"अपना","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0821","field":"residence","input":"रेंटेड","expected":"rental","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0822","field":"residence","input":"own","expected":"owned","heard_hi":"अपना","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-0823","field":"residence","input":"अपना, सॉरी, किराये का","expected":"rental","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0824","field":"residence","input":"किराये का, नहीं, अपना","expected":"owned","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0825","field":"residence","input":"पुश्तैनी, मतलब पुरखों का","expected":"ancestral","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0826","field":"residence","input":"अपना, हाँ अपना","expected":"owned","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0827","field":"residence","input":"कंपनी का, नहीं, अपना","expected":"owned","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0828","field":"residence","input":"किराए का, किराए का","expected":"rental","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0829","field":"residence","input":"खानदानी, नहीं, अपना बनवाया","expected":"owned","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0830","field":"residence","input":"अपना, गलती से, पुश्तैनी","expected":"ancestral","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0831","field":"residence","input":"किराया, मतलब रेंट","expected":"rental","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0832","field":"residence","input":"क्वार्टर, सरकारी क्वार्टर","expected":"company","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0833","field":"residence","input":"बेटे का घर","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0834","field":"residence","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0835","field":"residence","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0836","field":"residence","input":"झोपड़ी","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0837","field":"residence","input":"पति के नाम पर","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0838","field":"residence","input":"लीज़ पर","expected":"rental","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0839","field":"residence","input":"सरकारी मकान","expected":"company","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0840","field":"residence","input":"पिताजी का","expected":"ancestral","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0841","field":"residence","input":"रिश्तेदार के यहाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0842","field":"residence","input":"इंदिरा आवास","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0843","field":"residence","input":"पहला","expected":"owned","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0844","field":"residence","input":"दूसरा","expected":"rental","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0845","field":"residence","input":"तीसरा","expected":"ancestral","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0846","field":"residence","input":"चौथा","expected":"company","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0847","field":"residence","input":"पहला वाला","expected":"owned","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0848","field":"residence","input":"दूसरा वाला","expected":"rental","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0849","field":"residence","input":"एक","expected":"owned","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0850","field":"residence","input":"नंबर दो","expected":"rental","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0851","field":"residence","input":"first","expected":"owned","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0852","field":"residence","input":"दो","expected":"rental","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0853","field":"residence","input":"अपना भी और किराये का भी","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0854","field":"residence","input":"अपना है, गाँव में","expected":"owned","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0855","field":"residence","input":"किराये का, पाँच हज़ार महीना","expected":"rental","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0856","field":"residence","input":"पुश्तैनी, दादा जी का","expected":"ancestral","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0857","field":"residence","input":"अपना है, दो कमरे","expected":"owned","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0858","field":"residence","input":"किराये पर, दस साल से","expected":"rental","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0859","field":"residence","input":"कंपनी का, रिटायर होने तक","expected":"company","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0860","field":"residence","input":"अपना, पत्नी के नाम","expected":"owned","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0861","field":"residence","input":"पुश्तैनी और अपना","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"heldout"}
+{"id":"gen-0862","field":"residence","input":"किराये का, मालिक शर्मा जी","expected":"rental","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0863","field":"id_doc","input":"आधार कार्ड","expected":"aadhaar","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0864","field":"id_doc","input":"वोटर कार्ड","expected":"voter","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0865","field":"id_doc","input":"पासपोर्ट","expected":"passport","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0866","field":"id_doc","input":"ड्राइविंग लाइसेंस","expected":"driving","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0867","field":"id_doc","input":"नरेगा जॉब कार्ड","expected":"nrega","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0868","field":"id_doc","input":"आधार","expected":"aadhaar","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0869","field":"id_doc","input":"वोटर आईडी","expected":"voter","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0870","field":"id_doc","input":"मतदाता पहचान पत्र","expected":"voter","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0871","field":"id_doc","input":"लाइसेंस","expected":"driving","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0872","field":"id_doc","input":"जॉब कार्ड","expected":"nrega","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0873","field":"id_doc","input":"एनपीआर","expected":"npr","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0874","field":"id_doc","input":"चुनाव वाला कार्ड","expected":"voter","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0875","field":"id_doc","input":"जी आधार कार्ड दे रहे हैं","expected":"aadhaar","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0876","field":"id_doc","input":"जी वोटर कार्ड","expected":"voter","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0877","field":"id_doc","input":"मेरे पास आधार है","expected":"aadhaar","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0878","field":"id_doc","input":"अच्छा, पासपोर्ट","expected":"passport","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0879","field":"id_doc","input":"जी लाइसेंस दूँगा","expected":"driving","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0880","field":"id_doc","input":"हाँ जी, आधार","expected":"aadhaar","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0881","field":"id_doc","input":"जी हमारा वोटर कार्ड","expected":"voter","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0882","field":"id_doc","input":"ये लीजिए आधार कार्ड","expected":"aadhaar","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0883","field":"id_doc","input":"जी मनरेगा का कार्ड","expected":"nrega","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0884","field":"id_doc","input":"जी, चुनाव वाला","expected":"voter","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0885","field":"id_doc","input":"आधार नहीं है, वोटर कार्ड है","expected":"voter","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0886","field":"id_doc","input":"पासपोर्ट नहीं, आधार","expected":"aadhaar","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0887","field":"id_doc","input":"वोटर नहीं, आधार कार्ड","expected":"aadhaar","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0888","field":"id_doc","input":"नहीं, लाइसेंस","expected":"driving","tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0889","field":"id_doc","input":"आधार नहीं लाया","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0890","field":"id_doc","input":"कोई कागज़ नहीं है","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0891","field":"id_doc","input":"नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0892","field":"id_doc","input":"लाइसेंस नहीं, पासपोर्ट","expected":"passport","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0893","field":"id_doc","input":"आधार नहीं, जॉब कार्ड","expected":"nrega","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0894","field":"id_doc","input":"वोटर कार्ड नहीं है","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-0895","field":"id_doc","input":"कार्ड आधार","expected":"aadhaar","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0896","field":"id_doc","input":"है आधार","expected":"aadhaar","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0897","field":"id_doc","input":"दे रहे हैं वोटर कार्ड","expected":"voter","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0898","field":"id_doc","input":"कार्ड वोटर वाला","expected":"voter","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0899","field":"id_doc","input":"लाइसेंस है ड्राइविंग का","expected":"driving","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0900","field":"id_doc","input":"है पासपोर्ट मेरे पास","expected":"passport","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0901","field":"id_doc","input":"आधार वाला कार्ड","expected":"aadhaar","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0902","field":"id_doc","input":"कार्ड जॉब नरेगा का","expected":"nrega","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0903","field":"id_doc","input":"लाए हैं आधार","expected":"aadhaar","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0904","field":"id_doc","input":"वोटर है","expected":"voter","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0905","field":"id_doc","input":"Aadhar card","expected":"aadhaar","heard_hi":"आधार कार्ड","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0906","field":"id_doc","input":"voter ID","expected":"voter","heard_hi":"वोटर आईडी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0907","field":"id_doc","input":"election card","expected":"voter","heard_hi":"इलेक्शन कार्ड","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0908","field":"id_doc","input":"DL","expected":"driving","heard_hi":"डीएल","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0909","field":"id_doc","input":"driving licence","expected":"driving","heard_hi":"ड्राइविंग लाइसेंस","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0910","field":"id_doc","input":"passport","expected":"passport","heard_hi":"पासपोर्ट","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0911","field":"id_doc","input":"इलेक्शन कार्ड","expected":"voter","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0912","field":"id_doc","input":"adhar","expected":"aadhaar","heard_hi":"आधार","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0913","field":"id_doc","input":"job card","expected":"nrega","heard_hi":"जॉब कार्ड","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0914","field":"id_doc","input":"आधार card","expected":"aadhaar","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-0915","field":"id_doc","input":"आधार, नहीं, पासपोर्ट","expected":"passport","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0916","field":"id_doc","input":"वोटर कार्ड, सॉरी, आधार","expected":"aadhaar","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0917","field":"id_doc","input":"लाइसेंस, मतलब ड्राइविंग लाइसेंस","expected":"driving","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0918","field":"id_doc","input":"आधार, हाँ आधार","expected":"aadhaar","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0919","field":"id_doc","input":"पासपोर्ट, नहीं, वोटर","expected":"voter","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0920","field":"id_doc","input":"आधार, गलती से, जॉब कार्ड","expected":"nrega","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0921","field":"id_doc","input":"वोटर, वोटर कार्ड","expected":"voter","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0922","field":"id_doc","input":"जॉब कार्ड, नहीं, आधार","expected":"aadhaar","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0923","field":"id_doc","input":"चुनाव वाला, नहीं, आधार","expected":"aadhaar","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-0924","field":"id_doc","input":"आधार कार्ड, आधार","expected":"aadhaar","tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-0925","field":"id_doc","input":"पैन कार्ड","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0926","field":"id_doc","input":"राशन कार्ड","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0927","field":"id_doc","input":"आधार, नंबर है 1234 5678 9012","expected":"aadhaar","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0928","field":"id_doc","input":"बैंक पासबुक","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0929","field":"id_doc","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0930","field":"id_doc","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0931","field":"id_doc","input":"आधार नंबर बोलूँ?","expected":"aadhaar","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0932","field":"id_doc","input":"किसान कार्ड","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0933","field":"id_doc","input":"पेंशन वाला कार्ड","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0934","field":"id_doc","input":"आयुष्मान कार्ड","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0935","field":"id_doc","input":"1234 5678 9012","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0936","field":"id_doc","input":"आधार का नंबर बारह अंक का","expected":"aadhaar","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-0937","field":"id_doc","input":"पहला","expected":"aadhaar","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0938","field":"id_doc","input":"दूसरा","expected":"voter","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0939","field":"id_doc","input":"तीसरा","expected":"passport","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0940","field":"id_doc","input":"चौथा","expected":"driving","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0941","field":"id_doc","input":"पहला वाला","expected":"aadhaar","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0942","field":"id_doc","input":"दूसरा वाला","expected":"voter","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0943","field":"id_doc","input":"एक","expected":"aadhaar","tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-0944","field":"id_doc","input":"नंबर दो","expected":"voter","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0945","field":"id_doc","input":"first","expected":"aadhaar","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0946","field":"id_doc","input":"पाँचवाँ","expected":"nrega","tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-0947","field":"id_doc","input":"आधार और वोटर दोनों हैं","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0948","field":"id_doc","input":"आधार और पासपोर्ट","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0949","field":"id_doc","input":"आधार, फोटो वाला","expected":"aadhaar","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0950","field":"id_doc","input":"वोटर कार्ड, पुराना वाला","expected":"voter","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0951","field":"id_doc","input":"आधार कार्ड, और पैन भी","expected":"aadhaar","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0952","field":"id_doc","input":"लाइसेंस, नया बना है","expected":"driving","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0953","field":"id_doc","input":"आधार, बेटे ने बनवाया","expected":"aadhaar","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0954","field":"id_doc","input":"वोटर कार्ड और राशन कार्ड","expected":"voter","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0955","field":"id_doc","input":"पासपोर्ट, एक्सपायर नहीं हुआ","expected":"passport","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0956","field":"id_doc","input":"आधार और वोटर","expected":{"behaviour":"re-ask"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-0957","field":"changed","input":"हाँ","expected":"yes","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0958","field":"changed","input":"नहीं","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0959","field":"changed","input":"हां","expected":"yes","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0960","field":"changed","input":"ना","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0961","field":"changed","input":"जी हाँ","expected":"yes","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0962","field":"changed","input":"जी नहीं","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0963","field":"changed","input":"बदला है","expected":"yes","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0964","field":"changed","input":"नहीं बदला","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0965","field":"changed","input":"हाँ बदला है","expected":"yes","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0966","field":"changed","input":"कुछ नहीं बदला","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0967","field":"changed","input":"वही है","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0968","field":"changed","input":"सब वही है","expected":"no","tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-0969","field":"changed","input":"नहीं जी, कुछ नहीं बदला","expected":"no","tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-0970","field":"changed","input":"हाँ जी, बदल गया है","expected":"yes","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0971","field":"changed","input":"अरे नहीं","expected":"no","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0972","field":"changed","input":"जी हाँ बिल्कुल","expected":"yes","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0973","field":"changed","input":"नहीं नहीं, वही है","expected":"no","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0974","field":"changed","input":"हाँ जी","expected":"yes","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0975","field":"changed","input":"जी, बदला है","expected":"yes","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0976","field":"changed","input":"ना जी","expected":"no","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0977","field":"changed","input":"अच्छा, हाँ","expected":"yes","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0978","field":"changed","input":"नहीं जी","expected":"no","tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-0979","field":"changed","input":"बदला नहीं है","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0980","field":"changed","input":"नहीं बदला है","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0981","field":"changed","input":"कोई बदलाव नहीं","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0982","field":"changed","input":"पता नहीं बदला","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0983","field":"changed","input":"मोबाइल नहीं बदला, पता भी वही","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0984","field":"changed","input":"नहीं, सब पुराना है","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0985","field":"changed","input":"बदला तो नहीं","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0986","field":"changed","input":"नहीं हुआ","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0987","field":"changed","input":"ऐसा नहीं है","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0988","field":"changed","input":"कुछ भी नहीं बदला","expected":"no","tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-0989","field":"changed","input":"बदला तो है हाँ","expected":"yes","tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-0990","field":"changed","input":"बदल गया है पता","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0991","field":"changed","input":"पता बदला है","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0992","field":"changed","input":"मोबाइल बदला है","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0993","field":"changed","input":"नंबर बदल गया","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0994","field":"changed","input":"है बदला","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0995","field":"changed","input":"वही है सब","expected":"no","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0996","field":"changed","input":"पुराना ही है","expected":"no","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0997","field":"changed","input":"घर बदल लिया है","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0998","field":"changed","input":"नया नंबर है","expected":"yes","tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-0999","field":"changed","input":"yes","expected":"yes","heard_hi":"हाँ","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1000","field":"changed","input":"no","expected":"no","heard_hi":"नहीं","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1001","field":"changed","input":"nahi","expected":"no","heard_hi":"नहीं","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1002","field":"changed","input":"haan","expected":"yes","heard_hi":"हाँ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1003","field":"changed","input":"no change","expected":"no","heard_hi":"कोई बदलाव नहीं","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1004","field":"changed","input":"yes changed","expected":"yes","heard_hi":"हाँ बदला","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1005","field":"changed","input":"नो चेंज","expected":"no","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1006","field":"changed","input":"चेंज हुआ है","expected":"yes","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1007","field":"changed","input":"ओके हाँ","expected":"yes","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1008","field":"changed","input":"same है","expected":"no","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1009","field":"changed","input":"हाँ... नहीं नहीं, कुछ नहीं बदला","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1010","field":"changed","input":"नहीं, अरे हाँ, मोबाइल बदला है","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1011","field":"changed","input":"हाँ, सॉरी, नहीं","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1012","field":"changed","input":"नहीं, मतलब हाँ","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1013","field":"changed","input":"नहीं, नहीं","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1014","field":"changed","input":"हाँ, हाँ","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1015","field":"changed","input":"नहीं... रुकिए, हाँ बदला है","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1016","field":"changed","input":"हाँ, गलती से बोला, नहीं","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1017","field":"changed","input":"नहीं, पर नंबर नया है","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1018","field":"changed","input":"हाँ, मतलब पता वही है","expected":{"behaviour":"re-ask"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1019","field":"changed","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1020","field":"changed","input":"हाँ नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1021","field":"changed","input":"जी","expected":"yes","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1022","field":"changed","input":"याद नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1023","field":"changed","input":"मोबाइल बदला है, पता वही","expected":"yes","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1024","field":"changed","input":"पता नहीं बदला पर मोबाइल नया है","expected":"yes","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1025","field":"changed","input":"क्या?","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1026","field":"changed","input":"शायद","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1027","field":"changed","input":"बेटे से पूछना पड़ेगा","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1028","field":"changed","input":"पता वही, नंबर नया","expected":"yes","tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1029","field":"changed","input":"ठीक है","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1030","field":"changed","input":"मालूम नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1031","field":"changed","input":"पता बदला और मोबाइल भी","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1032","field":"changed","input":"पता वही, मोबाइल वही","expected":"no","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1033","field":"changed","input":"हाँ, नया पता सीतापुर","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1034","field":"changed","input":"हाँ, मोबाइल 9876543210 है","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1035","field":"changed","input":"नहीं, सब पुराना, मोबाइल भी","expected":"no","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1036","field":"changed","input":"हाँ, घर बदला दो साल पहले","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1037","field":"changed","input":"नहीं, उसी घर में हूँ","expected":"no","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1038","field":"changed","input":"हाँ, बेटे के पास आ गए","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1039","field":"changed","input":"नहीं, तीस साल से वहीं","expected":"no","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1040","field":"changed","input":"हाँ, पता भी और फ़ोन भी","expected":"yes","tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1041","field":"address_sentence","input":"मकान नंबर 12 राम मंदिर के पास सीतापुर उत्तर प्रदेश 261001","expected":{"p_house":"12","p_landmark":"NEAR RAM MANDIR","p_city":"SITAPUR","p_state":"UTTAR PRADESH","p_pin":"261001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1042","field":"address_sentence","input":"घर नंबर 414 गाँव बलेवा","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1043","field":"address_sentence","input":"मकान नंबर 7 गली नंबर 3 लखनऊ","expected":{"p_house":"7","p_gali":"GALI NO 3","p_city":"LUCKNOW"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1044","field":"address_sentence","input":"मकान नंबर 25 शिवाजी नगर पुणे महाराष्ट्र 411005","expected":{"p_house":"25","p_city":"SHIVAJI NAGAR PUNE","p_state":"MAHARASHTRA","p_pin":"411005"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1045","field":"address_sentence","input":"घर नंबर 9 मोहल्ला काज़ीपुरा बहराइच","expected":{"p_house":"9","p_gali":"MOHALLA KAZIPURA","p_city":"BAHRAICH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1046","field":"address_sentence","input":"मकान नंबर 101 स्टेशन रोड कानपुर 208001","expected":{"p_house":"101","p_city":"STATION ROAD KANPUR","p_pin":"208001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1047","field":"address_sentence","input":"गाँव रामपुर जिला सीतापुर","expected":{"p_city":"VILLAGE RAMPUR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1048","field":"address_sentence","input":"मकान नंबर 56 वार्ड नंबर 4 हरदोई उत्तर प्रदेश","expected":{"p_house":"56","p_gali":"WARD NO 4","p_city":"HARDOI","p_state":"UTTAR PRADESH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1049","field":"address_sentence","input":"घर नंबर 3 पोस्ट ऑफिस के सामने जयपुर राजस्थान","expected":{"p_house":"3","p_landmark":"OPPOSITE POST OFFICE","p_city":"JAIPUR","p_state":"RAJASTHAN"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1050","field":"address_sentence","input":"मकान नंबर 18 गाँव मझौली बिहार 841001","expected":{"p_house":"18","p_city":"VILLAGE MAJHAULI","p_state":"BIHAR","p_pin":"841001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1051","field":"address_sentence","input":"जी हमारा मकान नंबर 12 है, राम मंदिर के पास, सीतापुर में","expected":{"p_house":"12","p_landmark":"NEAR RAM MANDIR","p_city":"SITAPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1052","field":"address_sentence","input":"गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है","expected":{"p_house":"414","p_gali":null,"p_city":"VILLAGE BALEVA"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1053","field":"address_sentence","input":"हम रहते हैं घर नंबर 7 में, गाँव रामपुर","expected":{"p_house":"7","p_city":"VILLAGE RAMPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1054","field":"address_sentence","input":"जी पता है मकान नंबर 25, लखनऊ, उत्तर प्रदेश","expected":{"p_house":"25","p_city":"LUCKNOW","p_state":"UTTAR PRADESH"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1055","field":"address_sentence","input":"अच्छा तो मकान नंबर 9 है जी, गली नंबर 2","expected":{"p_house":"9","p_gali":"GALI NO 2"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1056","field":"address_sentence","input":"हमारा घर तो गाँव बलेवा में है, मकान नंबर 414","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1057","field":"address_sentence","input":"जी लिखिए मकान नंबर 33 सीतापुर","expected":{"p_house":"33","p_city":"SITAPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1058","field":"address_sentence","input":"मेरा पता है घर नंबर 5, मोहल्ला किला, बरेली","expected":{"p_house":"5","p_gali":"MOHALLA KILA","p_city":"BAREILLY"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1059","field":"address_sentence","input":"हाँ जी, मकान नंबर 101, कानपुर","expected":{"p_house":"101","p_city":"KANPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1060","field":"address_sentence","input":"जी वो मकान नंबर 6 है, थाने के पीछे, हरदोई","expected":{"p_house":"6","p_landmark":"BEHIND THANE","p_city":"HARDOI"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1061","field":"address_sentence","input":"गली नहीं है, गाँव बलेवा, मकान नंबर 414","expected":{"p_house":"414","p_gali":null,"p_city":"VILLAGE BALEVA"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1062","field":"address_sentence","input":"मकान नंबर नहीं है, गाँव रामपुर","expected":{"p_house":null,"p_city":"VILLAGE RAMPUR"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1063","field":"address_sentence","input":"मकान नंबर 12, गली नहीं है, सीतापुर","expected":{"p_house":"12","p_gali":null,"p_city":"SITAPUR"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1064","field":"address_sentence","input":"लखनऊ नहीं, कानपुर, मकान नंबर 7","expected":{"p_house":"7","p_city":"KANPUR"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1065","field":"address_sentence","input":"मकान नंबर 21 नहीं 12, सीतापुर","expected":{"p_house":"12","p_city":"SITAPUR"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1066","field":"address_sentence","input":"कोई गली नहीं, घर नंबर 3, गाँव मझौली","expected":{"p_house":"3","p_gali":null,"p_city":"VILLAGE MAJHAULI"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1067","field":"address_sentence","input":"घर का नंबर नहीं है, मंदिर के पास, गाँव बलेवा","expected":{"p_house":null,"p_landmark":"NEAR MANDIR","p_city":"VILLAGE BALEVA"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1068","field":"address_sentence","input":"गली वली कुछ नहीं, गाँव है रामपुर","expected":{"p_gali":null,"p_city":"VILLAGE RAMPUR"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1069","field":"address_sentence","input":"पिन कोड याद नहीं, मकान नंबर 9 लखनऊ","expected":{"p_house":"9","p_city":"LUCKNOW"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1070","field":"address_sentence","input":"मकान नंबर 56, लैंडमार्क नहीं है, हरदोई","expected":{"p_house":"56","p_landmark":null,"p_city":"HARDOI"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1071","field":"address_sentence","input":"गाँव बलेवा, घर नंबर 414","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1072","field":"address_sentence","input":"सीतापुर, राम मंदिर के पास, मकान नंबर 12","expected":{"p_house":"12","p_landmark":"NEAR RAM MANDIR","p_city":"SITAPUR"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1073","field":"address_sentence","input":"उत्तर प्रदेश, लखनऊ, मकान नंबर 25","expected":{"p_house":"25","p_city":"LUCKNOW","p_state":"UTTAR PRADESH"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1074","field":"address_sentence","input":"261001 सीतापुर मकान नंबर 12","expected":{"p_house":"12","p_city":"SITAPUR","p_pin":"261001"},"tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-1075","field":"address_sentence","input":"जिला सीतापुर, गाँव रामपुर, मकान नंबर 7","expected":{"p_house":"7","p_city":"VILLAGE RAMPUR"},"tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-1076","field":"address_sentence","input":"गली नंबर 3, मकान नंबर 7, लखनऊ","expected":{"p_house":"7","p_gali":"GALI NO 3","p_city":"LUCKNOW"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1077","field":"address_sentence","input":"बिहार, गाँव मझौली, घर नंबर 18","expected":{"p_house":"18","p_city":"VILLAGE MAJHAULI","p_state":"BIHAR"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1078","field":"address_sentence","input":"पोस्ट ऑफिस के सामने, घर नंबर 3, जयपुर","expected":{"p_house":"3","p_landmark":"OPPOSITE POST OFFICE","p_city":"JAIPUR"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1079","field":"address_sentence","input":"मोहल्ला काज़ीपुरा, घर नंबर 9, बहराइच","expected":{"p_house":"9","p_gali":"MOHALLA KAZIPURA","p_city":"BAHRAICH"},"tags":["out-of-order"],"source":"generated","split":"dev"}
+{"id":"gen-1080","field":"address_sentence","input":"कानपुर 208001, मकान नंबर 101","expected":{"p_house":"101","p_city":"KANPUR","p_pin":"208001"},"tags":["out-of-order"],"source":"generated","split":"heldout"}
+{"id":"gen-1081","field":"address_sentence","input":"मकान नंबर चार सौ चौदह गाँव बलेवा","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1082","field":"address_sentence","input":"मकान नंबर बारह राम मंदिर के पास सीतापुर पिन दो छह एक शून्य शून्य एक","expected":{"p_house":"12","p_landmark":"NEAR RAM MANDIR","p_city":"SITAPUR","p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1083","field":"address_sentence","input":"घर नंबर सात गली नंबर तीन लखनऊ","expected":{"p_house":"7","p_gali":"GALI NO 3","p_city":"LUCKNOW"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1084","field":"address_sentence","input":"मकान नंबर पच्चीस पुणे पिन चार एक एक शून्य शून्य पांच","expected":{"p_house":"25","p_city":"PUNE","p_pin":"411005"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1085","field":"address_sentence","input":"घर नंबर नौ वार्ड नंबर चार हरदोई","expected":{"p_house":"9","p_gali":"WARD NO 4","p_city":"HARDOI"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1086","field":"address_sentence","input":"मकान नंबर एक सौ एक कानपुर","expected":{"p_house":"101","p_city":"KANPUR"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1087","field":"address_sentence","input":"मकान नंबर छप्पन सीतापुर","expected":{"p_house":"56","p_city":"SITAPUR"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1088","field":"address_sentence","input":"घर नंबर तीन गाँव रामपुर","expected":{"p_house":"3","p_city":"VILLAGE RAMPUR"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1089","field":"address_sentence","input":"मकान नंबर अठारह गाँव मझौली","expected":{"p_house":"18","p_city":"VILLAGE MAJHAULI"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1090","field":"address_sentence","input":"घर नंबर बाईस, गली नंबर पांच, बरेली","expected":{"p_house":"22","p_gali":"GALI NO 5","p_city":"BAREILLY"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1091","field":"address_sentence","input":"house number 12 near Ram Mandir Sitapur","expected":{"p_house":"12","p_landmark":"NEAR RAM MANDIR","p_city":"SITAPUR"},"heard_hi":"मकान नंबर 12 राम मंदिर के पास सीतापुर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1092","field":"address_sentence","input":"हाउस नंबर 414 विलेज बलेवा","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1093","field":"address_sentence","input":"house no 7 gali number 3 Lucknow","expected":{"p_house":"7","p_gali":"GALI NO 3","p_city":"LUCKNOW"},"heard_hi":"मकान नंबर 7 गली नंबर 3 लखनऊ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1094","field":"address_sentence","input":"मकान नंबर 25 near post office Jaipur","expected":{"p_house":"25","p_landmark":"NEAR POST OFFICE","p_city":"JAIPUR"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1095","field":"address_sentence","input":"house number 9 ward number 4 Hardoi UP","expected":{"p_house":"9","p_gali":"WARD NO 4","p_city":"HARDOI","p_state":"UTTAR PRADESH"},"heard_hi":"मकान नंबर 9 वार्ड नंबर 4 हरदोई यूपी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1096","field":"address_sentence","input":"हाउस नंबर 101 स्टेशन रोड कानपुर","expected":{"p_house":"101","p_city":"STATION ROAD KANPUR"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1097","field":"address_sentence","input":"village Rampur district Sitapur","expected":{"p_city":"VILLAGE RAMPUR"},"heard_hi":"गाँव रामपुर जिला सीतापुर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1098","field":"address_sentence","input":"मकान नंबर 56 opposite थाना हरदोई","expected":{"p_house":"56","p_landmark":"OPPOSITE THANA","p_city":"HARDOI"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1099","field":"address_sentence","input":"house 18 village Majhauli Bihar","expected":{"p_house":"18","p_city":"VILLAGE MAJHAULI","p_state":"BIHAR"},"heard_hi":"मकान 18 गाँव मझौली बिहार","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1100","field":"address_sentence","input":"हाउस नंबर 3 पिन कोड 261001","expected":{"p_house":"3","p_pin":"261001"},"tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1101","field":"address_sentence","input":"मकान नंबर 12, नहीं 21, सीतापुर","expected":{"p_house":"21","p_city":"SITAPUR"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1102","field":"address_sentence","input":"गाँव बलेवा, सॉरी, गाँव बेलवा, घर नंबर 414","expected":{"p_house":"414","p_city":"VILLAGE BELWA"},"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1103","field":"address_sentence","input":"मकान नंबर 7... मतलब 17, लखनऊ","expected":{"p_house":"17","p_city":"LUCKNOW"},"tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1104","field":"address_sentence","input":"घर नंबर 3, गली नंबर 2, नहीं नहीं गली नंबर 4","expected":{"p_house":"3","p_gali":"GALI NO 4"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1105","field":"address_sentence","input":"सीतापुर, नहीं, लखीमपुर, मकान नंबर 9","expected":{"p_house":"9","p_city":"LAKHIMPUR"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1106","field":"address_sentence","input":"मकान नंबर 25, गलती से, 52, कानपुर","expected":{"p_house":"52","p_city":"KANPUR"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1107","field":"address_sentence","input":"पिन 261001, नहीं 261002, मकान नंबर 12","expected":{"p_house":"12","p_pin":"261002"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1108","field":"address_sentence","input":"गाँव रामपुर, अरे नहीं, गाँव रामनगर, मकान नंबर 5","expected":{"p_house":"5","p_city":"VILLAGE RAMNAGAR"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1109","field":"address_sentence","input":"मकान नंबर 101, हाँ 101, कानपुर","expected":{"p_house":"101","p_city":"KANPUR"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1110","field":"address_sentence","input":"मंदिर के पास, नहीं, मस्जिद के पास, घर नंबर 6","expected":{"p_house":"6","p_landmark":"NEAR MASJID"},"tags":["correction"],"source":"generated","split":"heldout"}
+{"id":"gen-1111","field":"address_sentence","input":"पीपल के पेड़ वाला घर","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1112","field":"address_sentence","input":"वही पुराना पता","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1113","field":"address_sentence","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1114","field":"address_sentence","input":"मकान नंबर 12 बी सीतापुर","expected":{"p_house":"12B","p_city":"SITAPUR"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1115","field":"address_sentence","input":"मकान नंबर 12/3 लखनऊ","expected":{"p_house":"12/3","p_city":"LUCKNOW"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1116","field":"address_sentence","input":"दिल्ली, मकान नंबर 40","expected":{"p_house":"40","p_city":"DELHI"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1117","field":"address_sentence","input":"प्रधान जी के घर के पास, गाँव बलेवा","expected":{"p_landmark":"NEAR PRADHAN JI KE GHAR","p_city":"VILLAGE BALEVA"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1118","field":"address_sentence","input":"सीतापुर","expected":{"p_city":"SITAPUR"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1119","field":"address_sentence","input":"हाँ","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"heldout"}
+{"id":"gen-1120","field":"address_sentence","input":"बस स्टैंड के सामने, बहराइच","expected":{"p_landmark":"OPPOSITE BUS STAND","p_city":"BAHRAICH"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1121","field":"address_sentence","input":"मकान नंबर 12, फ्लैट नंबर 3","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1122","field":"address_sentence","input":"गाँव बलेवा पोस्ट महमूदाबाद जिला सीतापुर","expected":{"p_city":"VILLAGE BALEVA"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1123","field":"address_sentence","input":"मकान नंबर 12 सीतापुर, और मोबाइल 9876543210","expected":{"p_house":"12","p_city":"SITAPUR"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1124","field":"address_sentence","input":"घर नंबर 414 गाँव बलेवा, पहले रामपुर में थे","expected":{"p_house":"414","p_city":"VILLAGE BALEVA"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1125","field":"address_sentence","input":"मकान नंबर 7 लखनऊ, बेटे के साथ रहते हैं","expected":{"p_house":"7","p_city":"LUCKNOW"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1126","field":"address_sentence","input":"मकान नंबर 25 कानपुर, पुराना पता सीतापुर था","expected":{"p_house":"25","p_city":"KANPUR"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1127","field":"address_sentence","input":"घर नंबर 9 हरदोई, किराये का है","expected":{"p_house":"9","p_city":"HARDOI"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1128","field":"address_sentence","input":"मकान नंबर 3 जयपुर, दो साल से","expected":{"p_house":"3","p_city":"JAIPUR"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1129","field":"address_sentence","input":"गाँव मझौली, घर नंबर 18, खेती भी वहीं है","expected":{"p_house":"18","p_city":"VILLAGE MAJHAULI"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1130","field":"address_sentence","input":"मकान नंबर 101 कानपुर, फ़ोन नंबर वही है","expected":{"p_house":"101","p_city":"KANPUR"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1131","field":"address_sentence","input":"घर नंबर 6 बरेली, पत्नी के नाम पर","expected":{"p_house":"6","p_city":"BAREILLY"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1132","field":"address_sentence","input":"मकान नंबर 56 हरदोई और दूसरा घर लखनऊ में","expected":{"p_house":"56","p_city":"HARDOI"},"tags":["multi-answer"],"source":"generated","split":"dev"}
+{"id":"gen-1133","field":"p_house","input":"12","expected":{"p_house":"12"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1134","field":"p_house","input":"मकान नंबर 414","expected":{"p_house":"414"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1135","field":"p_house","input":"घर नंबर 7","expected":{"p_house":"7"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1136","field":"p_house","input":"101","expected":{"p_house":"101"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1137","field":"p_house","input":"मकान नंबर 25","expected":{"p_house":"25"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1138","field":"p_house","input":"नंबर 9","expected":{"p_house":"9"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1139","field":"p_house","input":"56","expected":{"p_house":"56"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1140","field":"p_house","input":"घर नंबर 3","expected":{"p_house":"3"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1141","field":"p_house","input":"18","expected":{"p_house":"18"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1142","field":"p_house","input":"मकान नंबर 33","expected":{"p_house":"33"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1143","field":"p_house","input":"बारह","expected":{"p_house":"12"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1144","field":"p_house","input":"चार सौ चौदह","expected":{"p_house":"414"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1145","field":"p_house","input":"सात","expected":{"p_house":"7"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1146","field":"p_house","input":"एक सौ एक","expected":{"p_house":"101"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1147","field":"p_house","input":"पच्चीस","expected":{"p_house":"25"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1148","field":"p_house","input":"मकान नंबर नौ","expected":{"p_house":"9"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1149","field":"p_house","input":"छप्पन","expected":{"p_house":"56"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1150","field":"p_house","input":"घर नंबर तीन","expected":{"p_house":"3"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1151","field":"p_house","input":"अठारह","expected":{"p_house":"18"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1152","field":"p_house","input":"तैंतीस","expected":{"p_house":"33"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1153","field":"p_house","input":"नहीं है","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1154","field":"p_house","input":"मकान नंबर नहीं है","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1155","field":"p_house","input":"कोई नंबर नहीं","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1156","field":"p_house","input":"नंबर नहीं पड़ा","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1157","field":"p_house","input":"21 नहीं, 12","expected":{"p_house":"12"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1158","field":"p_house","input":"नहीं, 414","expected":{"p_house":"414"},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1159","field":"p_house","input":"नंबर तो नहीं है जी","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1160","field":"p_house","input":"नहीं पता","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1161","field":"p_house","input":"घर का नंबर नहीं, बस गाँव","expected":{"p_house":null},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1162","field":"p_house","input":"7 नहीं 17","expected":{"p_house":"17"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1163","field":"p_gali","input":"गली नंबर 3","expected":{"p_gali":"GALI NO 3"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1164","field":"p_gali","input":"मोहल्ला काज़ीपुरा","expected":{"p_gali":"MOHALLA KAZIPURA"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1165","field":"p_gali","input":"वार्ड नंबर 4","expected":{"p_gali":"WARD NO 4"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1166","field":"p_gali","input":"गली नंबर 12","expected":{"p_gali":"GALI NO 12"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1167","field":"p_gali","input":"मोहल्ला किला","expected":{"p_gali":"MOHALLA KILA"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1168","field":"p_gali","input":"लेन नंबर 2","expected":{"p_gali":"LANE NO 2"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1169","field":"p_gali","input":"गली नंबर 5","expected":{"p_gali":"GALI NO 5"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1170","field":"p_gali","input":"वार्ड नंबर 11","expected":{"p_gali":"WARD NO 11"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1171","field":"p_gali","input":"मोहल्ला गंज","expected":{"p_gali":"MOHALLA GANJ"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1172","field":"p_gali","input":"गली नंबर 1","expected":{"p_gali":"GALI NO 1"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1173","field":"p_gali","input":"नहीं है","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1174","field":"p_gali","input":"गली नहीं है","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1175","field":"p_gali","input":"कोई गली नहीं","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1176","field":"p_gali","input":"नहीं","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1177","field":"p_gali","input":"गली वली नहीं है जी","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"dev"}
+{"id":"gen-1178","field":"p_gali","input":"गली नंबर 3 नहीं, 4","expected":{"p_gali":"GALI NO 4"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1179","field":"p_gali","input":"गली नहीं, मोहल्ला किला","expected":{"p_gali":"MOHALLA KILA"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1180","field":"p_gali","input":"ऐसा कुछ नहीं है","expected":{"p_gali":null},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1181","field":"p_gali","input":"पता नहीं","expected":{"behaviour":"re-ask"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1182","field":"p_gali","input":"मोहल्ला नहीं, वार्ड नंबर 4","expected":{"p_gali":"WARD NO 4"},"tags":["negation"],"source":"generated","split":"heldout"}
+{"id":"gen-1183","field":"p_landmark","input":"राम मंदिर के पास","expected":{"p_landmark":"NEAR RAM MANDIR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1184","field":"p_landmark","input":"पोस्ट ऑफिस के सामने","expected":{"p_landmark":"OPPOSITE POST OFFICE"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1185","field":"p_landmark","input":"थाने के पीछे","expected":{"p_landmark":"BEHIND THANE"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1186","field":"p_landmark","input":"मस्जिद के पास","expected":{"p_landmark":"NEAR MASJID"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1187","field":"p_landmark","input":"स्कूल के सामने","expected":{"p_landmark":"OPPOSITE SCHOOL"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1188","field":"p_landmark","input":"बस स्टैंड के पास","expected":{"p_landmark":"NEAR BUS STAND"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1189","field":"p_landmark","input":"पानी की टंकी के पास","expected":{"p_landmark":"NEAR PANI KI TANKI"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1190","field":"p_landmark","input":"हनुमान मंदिर के पीछे","expected":{"p_landmark":"BEHIND HANUMAN MANDIR"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1191","field":"p_landmark","input":"अस्पताल के सामने","expected":{"p_landmark":"OPPOSITE ASPATAL"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1192","field":"p_landmark","input":"पंचायत भवन के पास","expected":{"p_landmark":"NEAR PANCHAYAT BHAVAN"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1193","field":"p_landmark","input":"जी राम मंदिर के पास है","expected":{"p_landmark":"NEAR RAM MANDIR"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1194","field":"p_landmark","input":"वो पोस्ट ऑफिस के सामने","expected":{"p_landmark":"OPPOSITE POST OFFICE"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1195","field":"p_landmark","input":"अरे थाने के पीछे ही","expected":{"p_landmark":"BEHIND THANE"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1196","field":"p_landmark","input":"जी हमारा घर मस्जिद के पास है","expected":{"p_landmark":"NEAR MASJID"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1197","field":"p_landmark","input":"बस स्कूल के सामने जी","expected":{"p_landmark":"OPPOSITE SCHOOL"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1198","field":"p_landmark","input":"जी, बस स्टैंड के पास","expected":{"p_landmark":"NEAR BUS STAND"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1199","field":"p_landmark","input":"हाँ जी, पानी की टंकी के पास","expected":{"p_landmark":"NEAR PANI KI TANKI"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1200","field":"p_landmark","input":"अच्छा, हनुमान मंदिर के पीछे","expected":{"p_landmark":"BEHIND HANUMAN MANDIR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1201","field":"p_landmark","input":"जी वो अस्पताल के सामने","expected":{"p_landmark":"OPPOSITE ASPATAL"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1202","field":"p_landmark","input":"जी पंचायत भवन के पास पड़ता है","expected":{"p_landmark":"NEAR PANCHAYAT BHAVAN"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1203","field":"p_city","input":"सीतापुर","expected":{"p_city":"SITAPUR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1204","field":"p_city","input":"लखनऊ","expected":{"p_city":"LUCKNOW"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1205","field":"p_city","input":"गाँव बलेवा","expected":{"p_city":"VILLAGE BALEVA"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1206","field":"p_city","input":"कानपुर","expected":{"p_city":"KANPUR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1207","field":"p_city","input":"हरदोई","expected":{"p_city":"HARDOI"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1208","field":"p_city","input":"गाँव रामपुर","expected":{"p_city":"VILLAGE RAMPUR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1209","field":"p_city","input":"बहराइच","expected":{"p_city":"BAHRAICH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1210","field":"p_city","input":"जयपुर","expected":{"p_city":"JAIPUR"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1211","field":"p_city","input":"बरेली","expected":{"p_city":"BAREILLY"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1212","field":"p_city","input":"गाँव मझौली","expected":{"p_city":"VILLAGE MAJHAULI"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1213","field":"p_city","input":"मेरठ","expected":{"p_city":"MEERUT"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1214","field":"p_city","input":"गोरखपुर","expected":{"p_city":"GORAKHPUR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1215","field":"p_city","input":"जी सीतापुर में रहते हैं","expected":{"p_city":"SITAPUR"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1216","field":"p_city","input":"हमारा गाँव बलेवा है","expected":{"p_city":"VILLAGE BALEVA"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1217","field":"p_city","input":"जी लखनऊ","expected":{"p_city":"LUCKNOW"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1218","field":"p_city","input":"शहर कानपुर","expected":{"p_city":"KANPUR"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1219","field":"p_city","input":"अच्छा, हरदोई","expected":{"p_city":"HARDOI"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1220","field":"p_city","input":"जी गाँव रामपुर में","expected":{"p_city":"VILLAGE RAMPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1221","field":"p_city","input":"हम बहराइच के हैं","expected":{"p_city":"BAHRAICH"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1222","field":"p_city","input":"जी जयपुर शहर","expected":{"p_city":"JAIPUR"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1223","field":"p_city","input":"बरेली में जी","expected":{"p_city":"BAREILLY"},"tags":["filler"],"source":"generated","split":"dev"}
+{"id":"gen-1224","field":"p_city","input":"हमारा तो गाँव मझौली","expected":{"p_city":"VILLAGE MAJHAULI"},"tags":["filler"],"source":"generated","split":"heldout"}
+{"id":"gen-1225","field":"p_city","input":"Sitapur","expected":{"p_city":"SITAPUR"},"heard_hi":"सीतापुर","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1226","field":"p_city","input":"Lucknow","expected":{"p_city":"LUCKNOW"},"heard_hi":"लखनऊ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1227","field":"p_city","input":"village Baleva","expected":{"p_city":"VILLAGE BALEVA"},"heard_hi":"गाँव बलेवा","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1228","field":"p_city","input":"Kanpur city","expected":{"p_city":"KANPUR"},"heard_hi":"कानपुर शहर","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1229","field":"p_city","input":"Hardoi","expected":{"p_city":"HARDOI"},"heard_hi":"हरदोई","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1230","field":"p_city","input":"विलेज रामपुर","expected":{"p_city":"VILLAGE RAMPUR"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1231","field":"p_city","input":"Bahraich","expected":{"p_city":"BAHRAICH"},"heard_hi":"बहराइच","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1232","field":"p_city","input":"जयपुर city","expected":{"p_city":"JAIPUR"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1233","field":"p_city","input":"Bareilly","expected":{"p_city":"BAREILLY"},"heard_hi":"बरेली","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1234","field":"p_city","input":"Meerut","expected":{"p_city":"MEERUT"},"heard_hi":"मेरठ","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1235","field":"p_state","input":"उत्तर प्रदेश","expected":{"p_state":"UTTAR PRADESH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1236","field":"p_state","input":"यूपी","expected":{"p_state":"UTTAR PRADESH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1237","field":"p_state","input":"बिहार","expected":{"p_state":"BIHAR"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1238","field":"p_state","input":"राजस्थान","expected":{"p_state":"RAJASTHAN"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1239","field":"p_state","input":"मध्य प्रदेश","expected":{"p_state":"MADHYA PRADESH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1240","field":"p_state","input":"दिल्ली","expected":{"p_state":"DELHI"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1241","field":"p_state","input":"महाराष्ट्र","expected":{"p_state":"MAHARASHTRA"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1242","field":"p_state","input":"पंजाब","expected":{"p_state":"PUNJAB"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1243","field":"p_state","input":"हरियाणा","expected":{"p_state":"HARYANA"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1244","field":"p_state","input":"उत्तराखंड","expected":{"p_state":"UTTARAKHAND"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1245","field":"p_state","input":"एमपी","expected":{"p_state":"MADHYA PRADESH"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1246","field":"p_state","input":"पश्चिम बंगाल","expected":{"p_state":"WEST BENGAL"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1247","field":"p_state","input":"UP","expected":{"p_state":"UTTAR PRADESH"},"heard_hi":"यूपी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1248","field":"p_state","input":"Uttar Pradesh","expected":{"p_state":"UTTAR PRADESH"},"heard_hi":"उत्तर प्रदेश","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1249","field":"p_state","input":"Bihar","expected":{"p_state":"BIHAR"},"heard_hi":"बिहार","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1250","field":"p_state","input":"MP","expected":{"p_state":"MADHYA PRADESH"},"heard_hi":"एमपी","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1251","field":"p_state","input":"Delhi","expected":{"p_state":"DELHI"},"heard_hi":"दिल्ली","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1252","field":"p_state","input":"यू पी","expected":{"p_state":"UTTAR PRADESH"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1253","field":"p_state","input":"Rajasthan","expected":{"p_state":"RAJASTHAN"},"heard_hi":"राजस्थान","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1254","field":"p_state","input":"West Bengal","expected":{"p_state":"WEST BENGAL"},"heard_hi":"पश्चिम बंगाल","tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1255","field":"p_state","input":"Punjab","expected":{"p_state":"PUNJAB"},"heard_hi":"पंजाब","tags":["hinglish"],"source":"generated","split":"heldout"}
+{"id":"gen-1256","field":"p_state","input":"स्टेट यूपी","expected":{"p_state":"UTTAR PRADESH"},"tags":["hinglish"],"source":"generated","split":"dev"}
+{"id":"gen-1257","field":"p_pin","input":"261001","expected":{"p_pin":"261001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1258","field":"p_pin","input":"226001","expected":{"p_pin":"226001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1259","field":"p_pin","input":"208001","expected":{"p_pin":"208001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1260","field":"p_pin","input":"302001","expected":{"p_pin":"302001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1261","field":"p_pin","input":"241001","expected":{"p_pin":"241001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1262","field":"p_pin","input":"271801","expected":{"p_pin":"271801"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1263","field":"p_pin","input":"243001","expected":{"p_pin":"243001"},"tags":["clean"],"source":"generated","split":"heldout"}
+{"id":"gen-1264","field":"p_pin","input":"250001","expected":{"p_pin":"250001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1265","field":"p_pin","input":"273001","expected":{"p_pin":"273001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1266","field":"p_pin","input":"841001","expected":{"p_pin":"841001"},"tags":["clean"],"source":"generated","split":"dev"}
+{"id":"gen-1267","field":"p_pin","input":"दो छह एक शून्य शून्य एक","expected":{"p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1268","field":"p_pin","input":"दो दो छह शून्य शून्य एक","expected":{"p_pin":"226001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1269","field":"p_pin","input":"दो शून्य आठ शून्य शून्य एक","expected":{"p_pin":"208001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1270","field":"p_pin","input":"तीन शून्य दो शून्य शून्य एक","expected":{"p_pin":"302001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1271","field":"p_pin","input":"दो चार एक शून्य शून्य एक","expected":{"p_pin":"241001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1272","field":"p_pin","input":"दो सात एक आठ शून्य एक","expected":{"p_pin":"271801"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1273","field":"p_pin","input":"two six one zero zero one","expected":{"p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"heldout"}
+{"id":"gen-1274","field":"p_pin","input":"दो छह एक, शून्य शून्य एक","expected":{"p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1275","field":"p_pin","input":"छब्बीस दस शून्य एक","expected":{"p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1276","field":"p_pin","input":"दो छह एक डबल ज़ीरो एक","expected":{"p_pin":"261001"},"tags":["number-words"],"source":"generated","split":"dev"}
+{"id":"gen-1277","field":"p_pin","input":"26100","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1278","field":"p_pin","input":"2610011","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1279","field":"p_pin","input":"061001","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1280","field":"p_pin","input":"पिन कोड याद नहीं","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1281","field":"p_pin","input":"पिन कोड 261001","expected":{"p_pin":"261001"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1282","field":"p_pin","input":"सीतापुर का पिन","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1283","field":"p_pin","input":"261 001","expected":{"p_pin":"261001"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1284","field":"p_pin","input":"मोबाइल 9876543210","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1285","field":"p_pin","input":"दो छह एक","expected":{"behaviour":"re-ask"},"tags":["tricky"],"source":"generated","split":"dev"}
+{"id":"gen-1286","field":"p_pin","input":"पिन है जी 261001","expected":{"p_pin":"261001"},"tags":["tricky"],"source":"generated","split":"dev"}

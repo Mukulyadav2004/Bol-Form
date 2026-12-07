@@ -436,7 +436,7 @@ end (PAN keypad, address skipped, ends on the form with Print, no mic, no JS err
 3. Open http://localhost:8080/?trap=income,name for a user session: one wrong read-back each; see the console.
 
 **New limitations**
-- Occupation and source of funds take one answer each; "पेंशन और खेती" is asked again (a tie).
+- Occupation takes one answer; "नौकरी और खेती" is asked again (a tie). Source of funds ticks every box heard (8 Dec).
 - The employer-type boxes of the real form (Private Limited, Government…) are not asked; occupation covers it.
 - A relation other than son, daughter or wife (S/o, D/o, W/o) isn't on the form and is asked again.
 
