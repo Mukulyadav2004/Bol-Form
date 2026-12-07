@@ -61,7 +61,8 @@ describe('answerTokens', () => {
 });
 
 // The form choice, from the real form files.
-const FORM_OPTIONS = FORMS.map((form) => ({ id: form.id, ...form.choice }));
+// The withdrawal slip and the FD form in that order, so the ordinals below stay about them.
+const FORM_OPTIONS = FORMS.filter((f) => f.id !== 'rekyc').map((form) => ({ id: form.id, ...form.choice }));
 const GENDER = [
   { id: 'male', label_hi: 'पुरुष', label_en: 'Male', keywords: ['आदमी', 'मर्द', 'मेल'] },
   { id: 'female', label_hi: 'महिला', label_en: 'Female', keywords: ['औरत', 'स्त्री', 'फीमेल'] },

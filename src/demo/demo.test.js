@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DEMOS, getDemo, stepOf } from './scripts.js';
 import { withDemo, DEMO_LEAD_MS, DEMO_TYPE_MS, DEMO_AFTER_MS } from './demoSpeech.js';
 import { initialState, reduce, currentField } from '../engine/flow.js';
-import { FORMS, getForm } from '../forms/index.js';
-import { printRows, assertPrintable } from '../print/layout.js';
+import { FORMS, getForm, usesKeypad } from '../forms/index.js';
+import { printRows, printPages, assertPrintable } from '../print/layout.js';
 
 const NOW = new Date(2026, 10, 29, 10, 0).getTime();
 
@@ -17,7 +17,7 @@ function playDemo(demo) {
   demo.steps.map(stepOf).forEach((step, i) => {
     const where = `step ${i + 1} ${JSON.stringify(step)} in phase ${state.phase}`;
     if (step.keypad) {
-      expect(currentField(state)?.type === 'keypad' && state.step === 'ask', where).toBe(true);
+      expect(usesKeypad(currentField(state)) && state.step === 'ask', where).toBe(true);
       state = reduce(state, { type: 'ANSWER', alternatives: [step.keypad], via: 'keypad' });
     } else {
       expect(state.turn?.listen, where).toBe(true);
@@ -69,6 +69,26 @@ it('fd: a below-minimum amount is rejected, and the whole form is filled in capi
     house: '414', gali: '', village: 'BALEVA', district: 'SITAPUR', pin: '261001',
     account: '1234 5678 9012', amount: '₹50,000', period: '24 MONTHS', nominee: 'SITA DEVI', relation: 'DAUGHTER',
   });
+});
+
+it('rekyc: keypad for the customer ID and PAN, an amount in its band, and no address asked when nothing changed', () => {
+  const states = playDemo(getDemo('rekyc'));
+  const review = states.find((s) => s.phase === 'review');
+  const v = Object.fromEntries(Object.entries(review.values).map(([id, e]) => [id, e.value]));
+  expect(v).toMatchObject({
+    customer_id: '123456789', name: 'RAMPRASAD VERMA', relative_name: 'SHIVPRASAD VERMA', relation: 'so', gender: 'male',
+    has_pan: 'yes', pan: 'ABCDE1234F', id_doc: 'aadhaar', occupation: 'retired', source_funds: 'salary_pension',
+    income: 'lt50k', residence: 'ancestral', changed: 'no', place: 'SITAPUR',
+  });
+  // No address question was ever asked.
+  expect(states.some((s) => /^(p_|m_)|^mobile$|^same_address$/.test(s.fieldId || ''))).toBe(false);
+  const { pages } = printPages(getForm(FORMS, 'rekyc'), review.values, NOW);
+  expect(pages).toHaveLength(2);
+  const cells = pages.flatMap((p) => p.rows.flat());
+  expect(cells.find((c) => c.id === 'change').options[0]).toEqual({ label: 'THERE IS NO CHANGE IN MY MAILING/PERMANENT ADDRESS/CONTACT NUMBER', ticked: true });
+  expect(cells.find((c) => c.id === 'form60').options[0].ticked).toBe(false);
+  expect(cells.find((c) => c.id === 'income').options.find((o) => o.ticked).label).toBe('<50,000');
+  expect(cells.find((c) => c.id === 'p_city').boxes.join('')).toBe(''); // the address section stays blank
 });
 
 describe('withDemo', () => {

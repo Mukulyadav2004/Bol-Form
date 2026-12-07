@@ -16,7 +16,8 @@ import rekyc from './rekyc.json';
 import { amountToWordsEN, formatDate, todayParts } from '../lib/numbers.js';
 import { formatIndian } from '../lib/validators.js';
 
-export const FORMS = [withdrawal, fd, rekyc];
+// Re-KYC first: real users found the withdrawal slip easy; Re-KYC is the one seniors struggle with (7 Dec).
+export const FORMS = [rekyc, withdrawal, fd];
 
 export const getForm = (forms, id) => forms.find((form) => form.id === id) || null;
 export const isAskable = (field) => field.type !== 'derived';

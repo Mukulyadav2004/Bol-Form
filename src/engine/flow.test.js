@@ -61,7 +61,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
     for (const yes of ['हाँ', 'जी हाँ', 'ठीक है', 'yes', 'आगे बढ़े और हाँ', 'ok चलो', { type: 'YES' }]) {
       const state = play(START, 'हिंदी', yes);
       expect(state.phase).toBe('choose_form');
-      expect(state.turn.say.hi).toBe('कौनसा फ़ॉर्म भरना है? बोलिए, पर्ची, एफ़डी, या री-केवाईसी।'); // short option names
+      expect(state.turn.say.hi).toBe('कौनसा फ़ॉर्म भरना है? बोलिए, री-केवाईसी, पर्ची, या एफ़डी।'); // short option names
     }
   });
 
@@ -95,7 +95,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
     expect(state.turn.say).toEqual(P.consent);
   });
 
-  it.each(['पैसे निकालने की पर्ची', 'पर्ची', 'withdrawal', 'पहला वाला', 'पैसे निकालने हैं'])('form "%s" opens the withdrawal slip at the name', (said) => {
+  it.each(['पैसे निकालने की पर्ची', 'पर्ची', 'withdrawal', 'दूसरा वाला', 'पैसे निकालने हैं'])('form "%s" opens the withdrawal slip at the name', (said) => {
     const state = play(START, 'हिंदी', 'हाँ', said);
     expect(state).toMatchObject({ phase: 'field', formId: 'withdrawal', fieldId: 'name', step: 'ask' });
     expect(state.turn.say.hi).toBe('खाताधारक का पूरा नाम बताइए।');

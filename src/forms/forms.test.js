@@ -77,8 +77,11 @@ describe('choosing a form by voice', () => {
     ['एफ डी', 'fd'],
     ['फिक्स्ड डिपॉजिट खोलना है', 'fd'],
     ['पैसे जमा करने हैं', 'fd'],
-    ['पहला वाला', 'withdrawal'],
-    ['दूसरा वाला', 'fd'],
+    ['पहला वाला', 'rekyc'],
+    ['दूसरा वाला', 'withdrawal'],
+    ['केवाईसी', 'rekyc'],
+    ['री केवाईसी फॉर्म भरना है', 'rekyc'],
+    ['KYC update', 'rekyc'],
     ['पर्ची या एफडी', null],
   ])('%s -> %s', (said, expected) => {
     expect(matchChoice(said, choices)?.id ?? null).toBe(expected);

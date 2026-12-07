@@ -4,7 +4,7 @@
 //
 // A step is:
 //   'text'                  a spoken answer (what Chrome would hear)
-//   { keypad: '1234…' }     digits typed on the on-screen keypad (the account number is never spoken)
+//   { keypad: '1234…' }     typed on the on-screen keypad (account number, customer ID, PAN: never spoken)
 //   { say, note }           a spoken answer with a caption for the viewer, shown while the app reacts to it
 //
 // demo.test.js plays every script through the reducer, so a script can't drift away from the engine.
@@ -12,6 +12,59 @@
 const note = (hi, en) => ({ hi, en });
 
 export const DEMOS = [
+  {
+    id: 'rekyc',
+    label_hi: 'री-केवाईसी का डेमो',
+    label_en: 'Re-KYC demo',
+    // The main form: keypad for the customer ID and PAN, the ID document by name only, an income said as an
+    // amount, and "पता नहीं बदला" skipping the whole address section.
+    steps: [
+      'हिंदी',
+      'हाँ जी',
+      'री केवाईसी फॉर्म भरना है',
+      { keypad: '123456789' },
+      'हाँ',
+      'रामप्रसाद वर्मा',
+      'हाँ',
+      'शिवप्रसाद वर्मा',
+      'हाँ',
+      'बेटा',
+      'हाँ',
+      'पंद्रह मार्च उन्नीस सौ अट्ठावन',
+      'सही है',
+      'पुरुष',
+      'हाँ',
+      'हाँ है',
+      { keypad: 'ABCDE1234F' },
+      'हाँ',
+      {
+        say: 'आधार कार्ड',
+        note: note('सिर्फ़ कागज़ का नाम पूछा जाता है, उसका नंबर कभी नहीं।', 'Only the name of the document is asked, never its number.'),
+      },
+      'हाँ',
+      'रिटायर हूँ जी',
+      'हाँ',
+      'पेंशन आती है',
+      'हाँ',
+      {
+        say: 'साल में चालीस हज़ार',
+        note: note('रकम बोली, और सही खाने में निशान लगा: <50,000।', 'An amount is said, and the right box is ticked: <50,000.'),
+      },
+      'हाँ',
+      'पुश्तैनी मकान है',
+      'हाँ',
+      {
+        say: 'नहीं जी, वही है',
+        note: note('पता नहीं बदला: "There is no change" पर निशान, और पूरा पता नहीं पूछा गया।', 'Nothing changed: "There is no change" is ticked and the whole address section is skipped.'),
+      },
+      'सीतापुर',
+      'हाँ',
+      {
+        say: 'प्रिंट करो',
+        note: note('दोनों पन्ने तैयार: री-केवाईसी और सीकेवाईसी सहमति। प्रिंट बटन दबाइए।', 'Both pages are ready: Re-KYC and the CKYC consent. Press Print.'),
+      },
+    ],
+  },
   {
     id: 'withdrawal',
     label_hi: 'पर्ची का डेमो',
