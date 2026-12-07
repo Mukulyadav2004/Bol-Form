@@ -102,7 +102,7 @@ const saysPrint = (alternatives) => alternatives.some((alt) => wordKeys(alt).som
 
 /** The short spoken summary on the review screen: fields marked "summary" in the form JSON. */
 export function summaryOf(form, values) {
-  const parts = askableFields(form)
+  const parts = askableFields(form, values)
     .filter((f) => f.summary && values[f.id]?.speech)
     .map((f) => say(`${f.label_hi}: ${values[f.id].speech.hi}।`, `${f.label_en}: ${values[f.id].speech.en}.`));
   return join(...parts);
@@ -189,7 +189,7 @@ function enterChooseForm(state, prefix = null) {
 function chooseForm(state, formId) {
   const form = getForm(state.forms, formId);
   if (!form) return enterChooseForm(state, P.notUnderstood);
-  const first = askableFields(form)[0];
+  const first = askableFields(form, {})[0];
   return enterField({ ...state, formId, values: {} }, first.id);
 }
 
@@ -274,7 +274,7 @@ const validateOptions = (state) => ({
 
 function answerField(state, alternatives, via) {
   const field = currentField(state);
-  const command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state)) });
+  const command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state), state.values) });
   if (command) return fieldCommand(state, command);
   // An address part: one answer can fill several parts, so it is read before any yes/no
   // ("गली नहीं है, गाँव बलेवा" skips the gali and fills the village).
@@ -339,9 +339,12 @@ function retryField(state, reason) {
   return reask(next, join(reason, attempts === MAX_ATTEMPTS - 1 ? P.slowly : null));
 }
 
-/** The next field without a value (so "back" and "change" return to where the user left off), or review. */
+/**
+ * The next field without a value (so "back" and "change" return to where the user left off), or review. Only
+ * fields whose askIf holds for the answers so far: "पता बदला? नहीं" skips the whole address section.
+ */
 function goNext(state, prefix = null) {
-  const next = askableFields(currentForm(state)).find((f) => !(f.id in state.values));
+  const next = askableFields(currentForm(state), state.values).find((f) => !(f.id in state.values));
   return next ? enterField(state, next.id, prefix) : enterReview(state, prefix);
 }
 
@@ -358,7 +361,7 @@ function reviewCommand(state, command) {
     case 'change':
       return command.fieldId ? enterField(state, command.fieldId) : reask(state, P.reviewWhat);
     case 'back':
-      return enterField(state, askableFields(currentForm(state)).at(-1).id);
+      return enterField(state, askableFields(currentForm(state), state.values).at(-1).id);
     case 'help':
       return reask(state, P.reviewChange);
     case 'pause':
@@ -369,7 +372,7 @@ function reviewCommand(state, command) {
 }
 
 function answerReview(state, alternatives) {
-  const fields = askableFields(currentForm(state));
+  const fields = askableFields(currentForm(state), state.values);
   const command = matchCommand(firstAlt(alternatives), { fields });
   if (command) return reviewCommand(state, command);
   const answer = yesNoOf(alternatives);
@@ -408,7 +411,7 @@ function finish(state, { silent = false } = {}) {
 
 function fieldCommand(state, command) {
   const field = currentField(state);
-  const fields = askableFields(currentForm(state));
+  const fields = askableFields(currentForm(state), state.values);
   switch (command.type) {
     case 'repeat':
       return reask(state);

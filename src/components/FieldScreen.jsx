@@ -7,7 +7,7 @@ import { currentField, currentForm } from '../engine/flow.js';
 export default function FieldScreen({ state, status, dispatch, children }) {
   const form = currentForm(state);
   const field = currentField(state);
-  const fields = askableFields(form);
+  const fields = askableFields(form, state.values); // only the questions this person gets (askIf)
   return (
     <div className="fill">
       <QuestionPanel state={state} status={status} field={field} index={fields.indexOf(field) + 1} total={fields.length}>

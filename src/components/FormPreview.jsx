@@ -1,4 +1,4 @@
-import { displayText, isAskable } from '../forms/index.js';
+import { displayText, isAskable, isActive } from '../forms/index.js';
 
 // The form as it fills up, current field in yellow (PROJECT_CONTEXT §8). Values are what will be printed:
 // BLOCK CAPITALS and digits. With onEdit, each answered field can be tapped to change it.
@@ -10,7 +10,7 @@ export default function FormPreview({ form, values, startedAt, currentId = null,
         <span lang="en">{form.title_en}</span>
       </h2>
       <ol className="preview__rows">
-        {form.fields.filter((field) => field.screen !== false).map((field) => {
+        {form.fields.filter((field) => field.screen !== false && isActive(field, values)).map((field) => {
           const text = displayText(field, values, startedAt);
           const skipped = values[field.id]?.via === 'skip';
           const current = field.id === currentId;
