@@ -6,7 +6,8 @@
 // the address line). A field with "screen": false is printed but not shown in the on-screen preview.
 //
 // "askIf" makes a field conditional on earlier answers: it is asked, shown and printed only while the
-// condition holds. { "field": "changed", "equals": "yes" }, { "field": "x", "in": [..] }, { "all": [..] },
+// condition holds. { "field": "changed", "equals": "yes" }, { "field": "x", "in": [..] },
+// { "field": "x", "answered": true }, { "all": [..] },
 // { "any": [..] }, { "not": {..} }. A field with no askIf is always active, so older forms are unchanged.
 
 import withdrawal from './withdrawal.json';
@@ -29,6 +30,7 @@ export function conditionHolds(cond, values = {}) {
   if (Array.isArray(cond.any)) return cond.any.some((c) => conditionHolds(c, values));
   if (cond.not) return !conditionHolds(cond.not, values);
   const value = values[cond.field]?.value;
+  if (cond.answered === true) return value !== undefined && value !== null;
   if ('equals' in cond) return value === cond.equals;
   if (Array.isArray(cond.in)) return cond.in.includes(value);
   throw new Error(`askIf: unknown condition ${JSON.stringify(cond)}`);

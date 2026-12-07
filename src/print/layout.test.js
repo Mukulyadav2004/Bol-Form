@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toBoxes, toDateBoxes, printRows, choiceOptions, printable, assertPrintable } from './layout.js';
+import { toBoxes, toDateBoxes, printRows, printPages, wrapToBoxes, choiceOptions, printable, assertPrintable } from './layout.js';
 import { FORMS, getForm } from '../forms/index.js';
 
 const STARTED = new Date(2026, 10, 29, 10, 0).getTime();
@@ -127,5 +127,44 @@ describe('no Devanagari on the printed form, ever', () => {
 
   it('assertPrintable() fails loudly if Devanagari ever gets through', () => {
     expect(() => assertPrintable([[{ id: 'x', text: 'गली' }]])).toThrow(/Devanagari on the printed form in x/);
+  });
+});
+
+describe('wrapping and the overflow rule', () => {
+  it('wraps a long value onto more rows of boxes, only between words', () => {
+    expect(wrapToBoxes('RAM', 5)).toEqual(['RAM']);
+    expect(wrapToBoxes('HOUSE NO 414 NEAR RAM MANDIR', 14, 2)).toBeNull(); // "NEAR RAM MANDIR" is 15 letters
+    expect(wrapToBoxes('HOUSE NO 414 NEAR TEMPLE', 14, 2)).toEqual(['HOUSE NO 414', 'NEAR TEMPLE']);
+    expect(wrapToBoxes('VENKATASATYANARAYANA', 10, 3)).toBeNull(); // one word longer than a row
+    expect(wrapToBoxes('A B C D E F', 3, 2)).toBeNull(); // too many rows
+  });
+
+  it('prints a value that does not fit on a line, whole, and lists it for staff', () => {
+    const long = { ...values, name: { value: 'VENKATA SATYANARAYANA MURTHY', display: 'VENKATA SATYANARAYANA MURTHY' } };
+    const { overflow } = printPages(withdrawal, long, STARTED);
+    expect(overflow).toEqual([{ id: 'name', label_en: "Account holder's name", label_hi: 'खाताधारक का नाम', text: 'VENKATA SATYANARAYANA MURTHY', boxes: 26 }]);
+    expect(printPages(withdrawal, values, STARTED).overflow).toEqual([]);
+  });
+
+  it('several pages, fixed text and fixed tick boxes', () => {
+    const form = {
+      fields: [{ id: 'changed', type: 'yesno', label_en: 'Changed', label_hi: 'बदला' }, { id: 'name', type: 'name', label_en: 'Name', label_hi: 'नाम' }],
+      print: {
+        pages: [
+          { title_en: 'ONE', rows: [[{ id: 'chg', style: 'ticks', options: [{ label: 'There is no change', tick: { field: 'changed', equals: 'no' } }, { label: 'Normal', tick: true }, { label: 'Minor' }] }]] },
+          { title_en: 'TWO', rows: [[{ id: 'consent', style: 'text', text_en: 'I give my consent.' }], [{ field: 'name', boxes: 9, rows: 2 }]] },
+        ],
+      },
+    };
+    const vals = { changed: { value: 'no', display: 'NO' }, name: { value: 'SITA DEVI RANI', display: 'SITA DEVI RANI' } };
+    const { pages, overflow } = printPages(form, vals, STARTED);
+    expect(pages.map((p) => p.title_en)).toEqual(['ONE', 'TWO']);
+    expect(pages[0].rows[0][0].options).toEqual([
+      { label: 'THERE IS NO CHANGE', ticked: true }, { label: 'NORMAL', ticked: true }, { label: 'MINOR', ticked: false },
+    ]);
+    expect(pages[1].rows[0][0]).toMatchObject({ style: 'text', text: 'I GIVE MY CONSENT.' });
+    expect(pages[1].rows[1][0].boxRows.map((r) => r.join(''))).toEqual(['SITADEVI', 'RANI']);
+    expect(overflow).toEqual([]);
+    expect(printRows(form, vals, STARTED)).toHaveLength(3); // every page's rows, in order
   });
 });

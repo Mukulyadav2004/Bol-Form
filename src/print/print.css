@@ -244,3 +244,59 @@
   font-size: 9pt;
   font-weight: 700;
 }
+
+/* Several pages (Re-KYC + CKYC consent): each one starts a new sheet. */
+.pf + .pf {
+  break-before: page;
+}
+
+.pf-annexure {
+  font-size: 9pt;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* A long value wraps onto more rows of boxes, never cut mid-word. */
+.pf-boxrows {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1.2mm;
+}
+
+/* Fixed wording of the form (consent text). */
+.pf-cell--text {
+  flex: 1 1 100%;
+}
+
+.pf-text {
+  margin: 0;
+  font-size: 9.5pt;
+  line-height: 1.45;
+}
+
+.pf-text--large .pf-text {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.pf-text--small .pf-text {
+  font-size: 8pt;
+}
+
+.pf-text-hi {
+  margin: 0.8mm 0 0;
+  font-size: 7.5pt;
+}
+
+.pf-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1mm;
+  width: 30mm;
+  height: 36mm;
+  border: 0.3mm solid #000;
+  font-size: 6.5pt;
+  text-align: center;
+}
