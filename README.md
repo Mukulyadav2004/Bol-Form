@@ -24,13 +24,18 @@ No API keys, no `.env`, no backend: everything runs in the browser. The first ru
 2. **🔊 आवाज़ टेस्ट / Test voice**: you should hear one Hindi sentence.
 3. **Tap to start**, and answer after the red **🎤 अब बोलिए…** appears.
 
-**No microphone?** Press **Withdrawal slip demo** or **FD form demo**. Scripted answers go through the real app: the
-misheard name corrected by the read-back, the nine-digit mobile number rejected, a rambling address split into
-parts. The demo ends on the filled form; press **Print** → Save as PDF.
+**No microphone?** Press **Re-KYC demo**, **Withdrawal slip demo** or **FD form demo**. Scripted answers go through
+the real app: a Re-KYC with the PAN on the keypad and the address section skipped when nothing changed, a misheard
+name corrected by the read-back, a rambling address split into parts. The demo ends on the filled form; press
+**Print** → Save as PDF.
 
 ## What it does
 
-- Two forms: a cash withdrawal slip and a fixed deposit opening form (Demo Bank, mock data).
+- Three forms (Demo Bank, mock data): **Re-KYC with its CKYC consent page**, the one seniors must do or their account
+  is partly frozen (two A4 pages, many tick boxes, conditional sections); a cash withdrawal slip; and a fixed deposit
+  opening form.
+- Asks only what applies: "क्या आपका पता या मोबाइल नंबर बदला है? नहीं" ticks "There is no change" and skips the whole
+  address section. The PAN goes on a keypad; an ID document is asked by name only, never its number.
 - Every answer is read back and shown in capitals; "नहीं" asks again. Errors are explained ("आपने नौ बोले").
 - Understands meaning, not exact phrases: "आगे बढ़े और हाँ", "डेढ़ लाख" (₹1,50,000), "गांव बलेवा, घर नंबर 414".
 - Every step also works with big buttons or typing; the account number uses an on-screen keypad.
@@ -42,6 +47,8 @@ parts. The demo ends on the filled form; press **Print** → Save as PDF.
 - Hindi speech needs a Hindi voice (Lekha on a Mac, or Chrome's "Google हिन्दी"); without one the questions are shown,
   not spoken.
 - `?debug=1` shows which voice speaks and a timeline of each listen.
+- `?trap=name,income` (user research only): the first read-back of those fields says a deliberately wrong value once,
+  to see whether people notice; answers are logged to the console. The real value is always what gets printed.
 
 ## How it's built
 

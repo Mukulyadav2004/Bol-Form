@@ -397,6 +397,49 @@ For the owner:
 - [ ] Deck PDF, including "What it depends on" (Chrome/Edge cloud speech, no SLA; PROJECT_CONTEXT §13).
 - [ ] Submit the repo link, video, deck and live link before **30 Nov, 23:59 IST**.
 
+## New main form: Re-KYC with CKYC consent (7 Dec)
+
+Real user research: the owner's grandfather found the withdrawal slip easy, so it is no longer the main form. The
+new main form is a re-KYC form for individuals plus the CKYC consent form, modelled on a real bank's paper forms
+(photos in `docs/image*.png`, not committed: they carry a real bank's logo). Seniors must do re-KYC or the account
+is partly frozen. Demo Bank version only: no bank name or logo.
+
+**What works**
+- `askIf` conditions on fields (`{ field, equals | in | answered }`, `all`, `any`, `not`): a field is asked,
+  counted, shown and printed only while its condition holds. Existing forms have none and are unchanged.
+- New field types: `yesno` (answered without a read-back), `band` (income from a spoken amount: "चालीस हज़ार" ->
+  <50,000, "एक लाख से ज़्यादा" -> 1-3 Lac), `pan` (a PAN keypad that switches to letters by itself; never spoken).
+  Option buttons send the option's id. Keypad fields can set their digit range (customer ID).
+- Address extractor: state names in Hindi and English (UP, उत्तर प्रदेश…), landmarks ("राम मंदिर के पास" -> NEAR RAM
+  MANDIR), and address groups so the permanent and mailing addresses never fill each other.
+- `rekyc.json`: up to 29 short questions. "पता या मोबाइल बदला? नहीं" ticks "There is no change" and skips the whole
+  address section (14 questions in all); yes asks the permanent address, then "अभी भी इसी पते पर?" decides the
+  mailing address. Occupation, source of funds, income, residence and ID document tick boxes from Hindi or English
+  answers; anything else for occupation is kept as said. Date, country INDIA, account type Normal and "proof
+  provided" are filled automatically; branch use, risk, signature and photo stay blank.
+- Print: two A4 pages in a compact layout like the bank's own (labels beside boxes). The CKYC consent page is filled
+  from the same answers (I/WE NAME S/O RELATIVE, customer ID, date). A long value wraps onto more rows of boxes at word
+  breaks; if it still doesn't fit it is printed whole on a line and the review screen tells staff (never cut).
+- Read-back check for user research: `?trap=fieldA,fieldB` reads back one deliberately wrong value per field once
+  and logs हाँ (missed) or नहीं / a correction (caught); the real value is always stored. Off by default, never in
+  demo mode.
+- Re-KYC is first everywhere (form question, buttons, demos), with its own demo script.
+
+**How it was checked:** 775 unit tests. In headless Chrome: a whole Re-KYC filled by scripted voice (address changed,
+separate mailing address) and printed to PDF: exactly 2 pages, every box and tick in place; the Re-KYC demo end to
+end (PAN keypad, address skipped, ends on the form with Print, no mic, no JS errors); trap mode on :8080.
+
+**Check by hand in Chrome** (hard-refresh http://localhost:8080)
+1. Press **Re-KYC demo** and watch it to the end; Print → Save as PDF: two pages, the second the CKYC consent.
+2. Tap start, say "केवाईसी", and fill it yourself. At "पता बदला?" say "हाँ", and give the whole address in one go
+   ("मकान नंबर 12 राम मंदिर के पास सीतापुर उत्तर प्रदेश दो छह एक शून्य शून्य एक"): those questions should be skipped.
+3. Open http://localhost:8080/?trap=income,name for a user session: one wrong read-back each; see the console.
+
+**New limitations**
+- Occupation and source of funds take one answer each; "पेंशन और खेती" is asked again (a tie).
+- The employer-type boxes of the real form (Private Limited, Government…) are not asked; occupation covers it.
+- A relation other than son, daughter or wife (S/o, D/o, W/o) isn't on the form and is asked again.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for
