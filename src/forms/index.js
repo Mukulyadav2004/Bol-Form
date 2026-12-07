@@ -19,6 +19,9 @@ export const FORMS = [withdrawal, fd];
 export const getForm = (forms, id) => forms.find((form) => form.id === id) || null;
 export const isAskable = (field) => field.type !== 'derived';
 
+/** Typed on the on-screen keypad, never spoken or read aloud (T15): account number, customer ID, PAN. */
+export const usesKeypad = (field) => field?.type === 'keypad' || field?.type === 'pan';
+
 /** Does an askIf condition hold for these answers? Compares the confirmed `value` of the named field. */
 export function conditionHolds(cond, values = {}) {
   if (!cond) return true;
@@ -76,6 +79,7 @@ export function printText(field, values, startedAt) {
     case 'mobile':
     case 'pin':
     case 'keypad':
+    case 'pan':
       return String(entry.value);
     case 'date':
       return formatDate(entry.value);

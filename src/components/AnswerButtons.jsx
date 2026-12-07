@@ -1,4 +1,5 @@
 import { LANGUAGES, currentField } from '../engine/flow.js';
+import { usesKeypad } from '../forms/index.js';
 import { numberToWordsHI } from '../lib/numbers.js';
 
 // Every voice step also has big buttons (CLAUDE.md rule 6). They dispatch the same actions the voice
@@ -23,8 +24,18 @@ function Label({ hi, en, lang, icon }) {
 
 /** The options of a choice or period question, as { key, hi, en, answer } (answer is what a tap "says"). */
 function optionsOf(field) {
+  // A tap sends the option's id, so it always picks exactly that option (validators.js "option:<id>").
   if (field?.type === 'choice') {
-    return field.choices.map((c) => ({ key: c.id, hi: c.label_hi, en: c.label_en, answer: c.label_en }));
+    return field.choices.map((c) => ({ key: c.id, hi: c.label_hi, en: c.label_en, answer: `option:${c.id}` }));
+  }
+  if (field?.type === 'band') {
+    return field.bands.map((b) => ({ key: b.id, hi: b.label_hi, en: b.label_en, answer: `option:${b.id}` }));
+  }
+  if (field?.type === 'yesno') {
+    return [
+      { key: 'yes', hi: 'हाँ', en: 'Yes', answer: 'हाँ', kind: 'yes', icon: '✔' },
+      { key: 'no', hi: 'नहीं', en: 'No', answer: 'नहीं', kind: 'no', icon: '✘' },
+    ];
   }
   if (field?.type === 'months') {
     return field.allowed.map((m) => {
@@ -49,7 +60,7 @@ export default function AnswerButtons({ state, status, dispatch }) {
   const { phase, step, lang } = state;
   const command = (type) => () => dispatch({ type: 'COMMAND', command: { type } });
   const field = phase === 'field' ? currentField(state) : null;
-  const micIdle = status.mode === 'idle' && phase !== 'idle' && !(field?.type === 'keypad' && step === 'ask');
+  const micIdle = status.mode === 'idle' && phase !== 'idle' && !(usesKeypad(field) && step === 'ask');
 
   let main = null;
   if (phase === 'language') {
@@ -70,7 +81,8 @@ export default function AnswerButtons({ state, status, dispatch }) {
     main = optionsOf(field).map((o) => (
       <Btn
         key={o.key}
-        kind="primary"
+        kind={o.kind || 'primary'}
+        icon={o.icon}
         hi={o.hi}
         en={o.en}
         lang={lang}

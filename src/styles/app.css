@@ -871,6 +871,20 @@ body {
   width: min(100%, 420px);
 }
 
+.keypad--letters .keypad__grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: min(100%, 640px);
+}
+
+.keypad--letters .keypad__key {
+  min-height: 72px;
+}
+
+.keypad--letters .keypad__key--ok,
+.keypad--letters .keypad__key--del {
+  grid-column: span 2;
+}
+
 .keypad__key {
   min-height: 84px;
   border: 3px solid var(--brand);

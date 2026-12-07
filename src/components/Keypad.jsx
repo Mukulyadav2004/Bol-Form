@@ -1,48 +1,77 @@
 import { useEffect, useState } from 'react';
 
-// On-screen keypad for the account number (PROJECT_CONTEXT T15): saying it aloud in a branch is a privacy
-// risk, so it is tapped in, shown on screen, and never spoken. The digits go through the same validator
-// and confirm step as everything else. A physical keyboard works too, for staff.
-const MAX_DIGITS = 18;
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+// On-screen keypad for numbers that must not be said aloud in a branch (PROJECT_CONTEXT T15): the account
+// number, the customer ID, and the PAN. Tapped in, shown on screen, never spoken. What is typed goes through
+// the same validator and confirm step as everything else. A physical keyboard works too, for staff.
+//
+// mode 'digits': up to `maxDigits` digits. mode 'pan': a PAN is 5 letters, 4 digits, 1 letter, so the
+// keypad shows letters or digits for the next position by itself and nothing else can be typed.
+const DIGIT_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const PAN_LENGTH = 10;
+const panWantsLetter = (position) => position < 5 || position === 9;
 
-export default function Keypad({ lang, onSubmit }) {
-  const [digits, setDigits] = useState('');
+function accepts(mode, current, key, maxDigits) {
+  if (mode === 'pan') {
+    if (current.length >= PAN_LENGTH) return false;
+    return panWantsLetter(current.length) ? /^[A-Z]$/.test(key) : /^\d$/.test(key);
+  }
+  return /^\d$/.test(key) && current.length < maxDigits;
+}
+
+function shown(mode, value) {
+  if (mode === 'pan') return value.replace(/^(.{5})(.{0,4})(.?)$/, (_, a, b, c) => [a, b, c].filter(Boolean).join(' '));
+  return value.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+export default function Keypad({ lang, onSubmit, mode = 'digits', maxDigits = 18, label }) {
+  const [value, setValue] = useState('');
+  const ready = mode === 'pan' ? value.length === PAN_LENGTH : value.length > 0;
 
   const press = (key) => {
-    if (key === 'del') setDigits((d) => d.slice(0, -1));
+    if (key === 'del') setValue((v) => v.slice(0, -1));
     else if (key === 'ok') {
-      if (digits) onSubmit(digits);
-    } else setDigits((d) => (d.length < MAX_DIGITS ? d + key : d));
+      if (ready) onSubmit(value);
+    } else setValue((v) => (accepts(mode, v, key, maxDigits) ? v + key : v));
   };
 
   useEffect(() => {
     const onKey = (event) => {
       if (event.target instanceof HTMLInputElement) return;
-      if (/^\d$/.test(event.key)) setDigits((d) => (d.length < MAX_DIGITS ? d + event.key : d));
-      else if (event.key === 'Backspace') setDigits((d) => d.slice(0, -1));
-      else if (event.key === 'Enter') {
+      const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      if (key === 'Backspace') setValue((v) => v.slice(0, -1));
+      else if (key === 'Enter') {
         event.preventDefault();
-        setDigits((d) => {
-          if (d) onSubmit(d);
-          return d;
+        setValue((v) => {
+          if (mode === 'pan' ? v.length === PAN_LENGTH : v) onSubmit(v);
+          return v;
         });
-      }
+      } else setValue((v) => (accepts(mode, v, key, maxDigits) ? v + key : v));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onSubmit]);
+  }, [onSubmit, mode, maxDigits]);
 
+  const letters = mode === 'pan' && value.length < PAN_LENGTH && panWantsLetter(value.length);
+  const keys = letters ? [...LETTERS, 'del', 'ok'] : DIGIT_KEYS;
+  const placeholder = mode === 'pan' ? 'A A A A A  0 0 0 0  A' : '— — — —';
   return (
-    <div className="keypad">
-      <output className="keypad__display" aria-live="polite" aria-label={lang === 'en' ? 'Account number' : 'खाता संख्या'}>
-        {digits ? digits.replace(/(\d{4})(?=\d)/g, '$1 ') : <span className="keypad__placeholder">— — — —</span>}
+    <div className={`keypad${letters ? ' keypad--letters' : ''}`}>
+      <output className="keypad__display" aria-live="polite" aria-label={label || (lang === 'en' ? 'Number' : 'नंबर')}>
+        {value ? shown(mode, value) : <span className="keypad__placeholder">{placeholder}</span>}
       </output>
       <p className="keypad__note">
         <span lang="hi">यह नंबर बोला नहीं जाएगा।</span> <span lang="en">This number is never read aloud.</span>
+        {mode === 'pan' && (
+          <>
+            {' '}
+            <span lang="hi">{letters ? 'अब अक्षर दबाइए।' : 'अब अंक दबाइए।'}</span>{' '}
+            <span lang="en">{letters ? 'Now a letter.' : 'Now a digit.'}</span>
+          </>
+        )}
       </p>
       <div className="keypad__grid">
-        {KEYS.map((key) => {
+        {keys.map((key) => {
           if (key === 'del') {
             return (
               <button key={key} type="button" className="keypad__key keypad__key--del" onClick={() => press(key)} aria-label="Delete">
@@ -52,7 +81,7 @@ export default function Keypad({ lang, onSubmit }) {
           }
           if (key === 'ok') {
             return (
-              <button key={key} type="button" className="keypad__key keypad__key--ok" onClick={() => press(key)} disabled={!digits}>
+              <button key={key} type="button" className="keypad__key keypad__key--ok" onClick={() => press(key)} disabled={!ready}>
                 <span lang="hi">ठीक</span>
                 <span lang="en">OK</span>
               </button>

@@ -11,7 +11,7 @@
 import { pickValid, explainError } from '../lib/validators.js';
 import { yesNoIntent, matchCommand, matchChoice } from '../lib/commands.js';
 import { wordKeys } from '../lib/text.js';
-import { askableFields, getForm } from '../forms/index.js';
+import { askableFields, getForm, usesKeypad } from '../forms/index.js';
 
 export const MAX_ATTEMPTS = 3; // the same field failing this often hands over to staff and typing (§6)
 export const MAX_SILENCES = 2; // this many silences in a row stops the mic and opens the typed box (§6)
@@ -155,7 +155,7 @@ function withTurn(state, text, { listen = true, print = false } = {}) {
 }
 
 const questionOf = (field) => say(field.question_hi, field.question_en);
-const listensFor = (field) => field.type !== 'keypad'; // the account number is typed on the keypad, never spoken (T15)
+const listensFor = (field) => !usesKeypad(field); // account number, customer ID, PAN: typed on the keypad, never spoken (T15)
 const firstAlt = (alternatives) => String(alternatives?.[0] ?? '').trim();
 
 /**
@@ -297,7 +297,10 @@ function answerField(state, alternatives, via) {
     return result.ok ? toConfirm(state, result, via) : reask(state, P.unclear);
   }
   const result = pickValid(field, alternatives, validateOptions(state));
-  return result.ok ? toConfirm(state, result, via) : failAttempt(state, result.error);
+  if (!result.ok) return failAttempt(state, result.error);
+  // A yes/no question is its own confirmation: "क्या पता बदला है? नहीं" needs no "आपने कहा: नहीं। सही है?".
+  if (field.confirm === false) return acceptPending({ ...state, pending: { value: result.value, display: result.display, speech: result.speech, text: result.text, via } });
+  return toConfirm(state, result, via);
 }
 
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */

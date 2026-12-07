@@ -12,7 +12,7 @@ import AfterPrint from './components/AfterPrint.jsx';
 import { HindiVoiceBanner, VoiceDebug, VOICE_DEBUG } from './components/VoiceBanner.jsx';
 import { BrowserBanner, useBrowserCheck } from './components/BrowserBanner.jsx';
 import PrintedForm from './print/PrintedForm.jsx';
-import { FORMS } from './forms/index.js';
+import { FORMS, usesKeypad } from './forms/index.js';
 import { initialState, reduce, currentField, currentForm, nextTimeout, P } from './engine/flow.js';
 import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
@@ -91,7 +91,7 @@ export default function App() {
   const field = currentField(state);
   const form = currentForm(state);
   const submitKeypad = useCallback((digits) => dispatch({ type: 'ANSWER', alternatives: [digits], via: 'keypad' }), []);
-  const keypadOpen = field?.type === 'keypad' && state.step === 'ask';
+  const keypadOpen = usesKeypad(field) && state.step === 'ask';
   // In a demo, the account number is "typed" on the keypad once the question has been asked.
   useEffect(() => {
     if (!demo || !keypadOpen || status.mode !== 'idle' || !speech.demo.peek()?.keypad) return undefined;
@@ -104,9 +104,18 @@ export default function App() {
   const controls = (
     <>
       {state.micOff && state.micError && <MicProblem error={state.micError} lang={state.lang} />}
-      {keypadOpen && <Keypad key={`${field.id}-${state.attempts}-${state.turn?.id}`} lang={state.lang} onSubmit={submitKeypad} />}
+      {keypadOpen && (
+        <Keypad
+          key={`${field.id}-${state.attempts}-${state.turn?.id}`}
+          lang={state.lang}
+          mode={field.type === 'pan' ? 'pan' : 'digits'}
+          maxDigits={field.digits?.max ?? 18}
+          label={state.lang === 'en' ? field.label_en : field.label_hi}
+          onSubmit={submitKeypad}
+        />
+      )}
       <AnswerButtons state={state} status={status} dispatch={dispatch} />
-      {field?.type !== 'keypad' && (
+      {!usesKeypad(field) && (
         <TypedAnswer open={state.typedOpen} lang={state.lang} fieldType={field?.type} dispatch={dispatch} />
       )}
     </>

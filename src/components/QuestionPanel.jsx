@@ -1,4 +1,5 @@
 import Say from './Say.jsx';
+import { usesKeypad } from '../forms/index.js';
 import StatusLine from './StatusLine.jsx';
 
 // The right-hand panel while filling: progress, the question, why it is asked again, and in the confirm
@@ -34,7 +35,7 @@ export default function QuestionPanel({ state, status, field, index, total, chil
         <>
           {notice && <Say text={notice} lang={lang} className="notice" />}
           <Say text={{ hi: field.question_hi, en: field.question_en }} lang={lang} as="h1" className="question__text" />
-          {notice && state.heard && field.type !== 'keypad' && (
+          {notice && state.heard && !usesKeypad(field) && (
             <p className="question__heard">
               <span lang="hi">सुना:</span> <span lang="hi">{state.heard}</span>
             </p>

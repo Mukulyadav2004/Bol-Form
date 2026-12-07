@@ -9,7 +9,7 @@
 // Failure: { ok: false, error: { code, ...details } }. explainError() turns it into one short sentence.
 
 import { toBlockCapitals } from './translit.js';
-import { matchChoice, scoreOptions, yesNoIntent } from './commands.js';
+import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo } from './commands.js';
 import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
@@ -118,11 +118,69 @@ export function validatePin(text) {
 }
 
 /** Account numbers come from the on-screen keypad and are never read aloud (privacy, PROJECT_CONTEXT T15). */
-export function validateAccount(text) {
+/** Digits typed on the keypad. An account number has 9–18 digits; a field can set its own range (customer ID). */
+export function validateAccount(text, { min = 9, max = 18 } = {}) {
   const digits = String(text ?? '').replace(/\D/g, '');
   if (!digits) return fail('empty');
-  if (digits.length < 9 || digits.length > 18) return fail('account_length', { got: digits.length });
+  if (digits.length < min || digits.length > max) {
+    return min === 9 && max === 18 ? fail('account_length', { got: digits.length }) : fail('digits_length', { got: digits.length, min, max });
+  }
   return { ok: true, value: digits, display: digits.replace(/(\d{4})(?=\d)/g, '$1 '), speech: null };
+}
+
+/** A PAN, typed on the PAN keypad: 5 letters, 4 digits, 1 letter (ABCDE1234F). Shown, never read aloud. */
+export function validatePan(text) {
+  const pan = String(text ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!pan) return fail('empty');
+  if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return fail('pan_format');
+  return { ok: true, value: pan, display: `${pan.slice(0, 5)} ${pan.slice(5, 9)} ${pan.slice(9)}`, speech: null };
+}
+
+/** A yes/no question ("क्या पता बदला है?"): value 'yes' or 'no', by the same matcher as every read-back. */
+export function validateYesNo(text) {
+  const answer = classifyYesNo(text);
+  if (answer === 'yes') return { ok: true, value: 'yes', display: 'YES', speech: { hi: 'हाँ', en: 'yes' } };
+  if (answer === 'no') return { ok: true, value: 'no', display: 'NO', speech: { hi: 'नहीं', en: 'no' } };
+  return fail('yesno_unclear');
+}
+
+// An option button sends "option:<id>", so a tap always picks exactly that option.
+const OPTION = /^option:([A-Za-z0-9_-]+)$/;
+const chosen = (option) => ({
+  ok: true,
+  value: option.id,
+  display: option.label_en.toUpperCase(),
+  speech: { hi: option.label_hi, en: option.label_en },
+});
+
+const LESS = new Set(wordKeys('कम नीचे less below under within'));
+const MORE = new Set(wordKeys('ज़्यादा ज्यादा अधिक ऊपर more above over'));
+const NOTHING = new Set(wordKeys('zero nil nothing शून्य')); // and the phrase "कुछ नहीं", but never "नहीं" alone
+const SOMETHING_NOT = wordKeys('कुछ नहीं');
+
+/**
+ * An income band (Re-KYC "Gross annual income"): a tap, or a spoken amount placed in its band. "चालीस हज़ार" ->
+ * <50,000; "एक लाख से कम" -> 50,000-1 Lac (just under); "पंद्रह लाख से ज़्यादा" -> >15 Lac; "कुछ नहीं" -> the lowest.
+ * Bands: [{ id, label_en, label_hi, min, max }] in rupees, max null for the top band.
+ */
+export function validateBand(text, bands) {
+  const unclear = () => fail('band_unclear', { options: { hi: bands.map((b) => b.label_hi), en: bands.map((b) => b.label_en) } });
+  const tapped = OPTION.exec(String(text ?? '').trim());
+  if (tapped) {
+    const band = bands.find((b) => b.id === tapped[1]);
+    return band ? chosen(band) : unclear();
+  }
+  const keys = wordKeys(text);
+  let amount = parseAmount(text);
+  if (amount === null) {
+    const saysNothing = keys.some((k, i) => k === SOMETHING_NOT[0] && keys[i + 1] === SOMETHING_NOT[1]);
+    if (keys.some((k) => NOTHING.has(k)) || saysNothing) amount = 0;
+    else return unclear();
+  }
+  if (keys.some((k) => LESS.has(k))) amount -= 1;
+  else if (keys.some((k) => MORE.has(k))) amount += 1;
+  const band = bands.find((b) => amount >= b.min && (b.max === null || amount <= b.max));
+  return band ? { ...chosen(band), amount } : unclear();
 }
 
 export function validateAmount(text, { min = 1, max = 9999999 } = {}) {
@@ -160,6 +218,8 @@ const FREE_FILLERS = new Set(
  * Never for an unclear answer: a tie between options, a yes/no, or nothing but fillers.
  */
 export function validateChoice(text, choices, { freeOther = false } = {}) {
+  const tapped = OPTION.exec(String(text ?? '').trim());
+  if (tapped && choices.some((c) => c.id === tapped[1])) return chosen(choices.find((c) => c.id === tapped[1]));
   const choice = matchChoice(text, choices);
   const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
   if (choice) {
@@ -214,7 +274,13 @@ export function validate(field, text, options = {}) {
     case 'pin':
       return validatePin(text);
     case 'keypad':
-      return validateAccount(text);
+      return validateAccount(text, field.digits || {});
+    case 'pan':
+      return validatePan(text);
+    case 'yesno':
+      return validateYesNo(text);
+    case 'band':
+      return validateBand(text, field.bands);
     case 'amount':
       return validateAmount(text, { min: field.min ?? 1, max: field.max ?? 9999999 });
     case 'date':
@@ -307,6 +373,10 @@ const MESSAGES = {
     en: (e) => `A PIN code has six digits, I heard ${numberToWordsEN(e.got)}.`,
   },
   pin_start: { hi: () => 'पिन कोड शून्य से शुरू नहीं होता।', en: () => "A PIN code can't start with zero." },
+  digits_length: { hi: (e) => `यह नंबर ${numberToWordsHI(e.min)} से ${numberToWordsHI(e.max)} अंकों का होता है।`, en: (e) => `This number has ${e.min} to ${e.max} digits.` },
+  pan_format: { hi: () => 'पैन में पहले पाँच अक्षर, फिर चार अंक, फिर एक अक्षर होता है।', en: () => 'A PAN has five letters, four digits and one letter.' },
+  yesno_unclear: { hi: () => 'कृपया हाँ या नहीं बोलिए।', en: () => 'Please say yes or no.' },
+  band_unclear: { hi: () => 'साल भर की कमाई बताइए, जैसे पचास हज़ार, या नीचे बटन दबाइए।', en: () => 'Say the yearly income, like fifty thousand, or press a button below.' },
   account_length: { hi: () => 'खाता संख्या में नौ से अठारह अंक होते हैं।', en: () => 'An account number has nine to eighteen digits.' },
   amount_fraction: { hi: () => 'रकम पूरे रुपयों में बताइए।', en: () => 'Please say the amount in whole rupees.' },
   amount_min: { hi: (e) => `कम से कम ${amountToSpeech(e.min, 'hi')} होने चाहिए।`, en: (e) => `The minimum is ${amountToSpeech(e.min, 'en')}.` },
