@@ -43,6 +43,9 @@ export const EXCEPTIONS = {
   'गुड़गांव':'gurgaon', 'गुड़गाँव':'gurgaon', 'पंजाब':'punjab', 'गुजरात':'gujarat', 'बरेली':'bareilly',
   'लुधियाना':'ludhiana', 'चौक':'chowk', 'सेक्टर':'sector', 'फ्लैट':'flat', 'फ़्लैट':'flat', 'ब्लॉक':'block',
   'गांव':'gaon', 'गाँव':'gaon', 'तहसील':'tehsil',
+  // added 7 Dec (Re-KYC test): compound names keep the usual spelling, not RAMAPRASAD
+  'रामप्रसाद':'ramprasad', 'शिवप्रसाद':'shivprasad', 'हरिप्रसाद':'hariprasad', 'देवीप्रसाद':'deviprasad',
+  'गुरुप्रसाद':'guruprasad', 'रामकुमार':'ramkumar', 'रामचरण':'ramcharan', 'रामनारायण':'ramnarayan',
 };
 
 function tokenize(word) {

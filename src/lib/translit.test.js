@@ -68,3 +68,9 @@ describe('no Devanagari left behind', () => {
     expect(leftovers).toEqual([]);
   });
 });
+
+describe('compound names (Re-KYC test, 7 Dec)', () => {
+  it.each([['रामप्रसाद वर्मा', 'RAMPRASAD VERMA'], ['शिवप्रसाद', 'SHIVPRASAD'], ['रामकुमार', 'RAMKUMAR']])('%s -> %s', (hi, en) =>
+    expect(toBlockCapitals(hi)).toBe(en),
+  );
+});
