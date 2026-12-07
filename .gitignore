@@ -5,3 +5,6 @@ dist
 .env
 .env.*
 coverage
+
+# Photos of real bank forms (real bank logos): kept locally, never in the public repo
+docs/image*.png

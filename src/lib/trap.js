@@ -42,6 +42,7 @@ const fromOption = (o) => ({ value: o.id, display: o.label_en.toUpperCase(), spe
 export function perturb(field, result) {
   switch (field.type) {
     case 'choice': {
+      if (Array.isArray(result.value)) return null; // several ticks: no single plausible wrong one
       const i = field.choices.findIndex((c) => c.id === result.value);
       return i < 0 ? null : fromOption(field.choices[(i + 1) % field.choices.length]);
     }

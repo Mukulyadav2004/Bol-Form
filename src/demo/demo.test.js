@@ -77,7 +77,7 @@ it('rekyc: keypad for the customer ID and PAN, an amount in its band, and no add
   const v = Object.fromEntries(Object.entries(review.values).map(([id, e]) => [id, e.value]));
   expect(v).toMatchObject({
     customer_id: '123456789', name: 'RAMPRASAD VERMA', relative_name: 'SHIVPRASAD VERMA', relation: 'so', gender: 'male',
-    has_pan: 'yes', pan: 'ABCDE1234F', id_doc: 'aadhaar', occupation: 'retired', source_funds: 'salary_pension',
+    has_pan: 'yes', pan: 'ABCDE1234F', id_doc: 'aadhaar', occupation: 'retired', source_funds: ['salary_pension'],
     income: 'lt50k', residence: 'ancestral', changed: 'no', place: 'SITAPUR',
   });
   // No address question was ever asked.

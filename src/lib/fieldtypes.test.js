@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { validate, validateBand, validatePan, validateYesNo, validateAccount, explainError } from './validators.js';
 import { initialState, reduce } from '../engine/flow.js';
+import { FORMS } from '../forms/index.js';
+import { choiceOptions } from '../print/layout.js';
 
 const BANDS = [
   { id: 'lt50k', label_en: '<50,000', label_hi: 'पचास हज़ार से कम', min: 0, max: 49999 },
@@ -100,5 +102,28 @@ describe('address groups: the permanent and the mailing address stay apart', () 
     expect(Object.keys(perm.entries)).toEqual(['p_house', 'p_city']);
     const mail = validate(fields[2], 'मकान 7 शहर लखनऊ', { fields });
     expect(Object.keys(mail.entries)).toEqual(['m_house', 'm_city']);
+  });
+});
+
+describe('multiple choice: source of funds can tick several boxes', () => {
+  const field = (id) => FORMS.find((f) => f.id === 'rekyc').fields.find((f) => f.id === id);
+  it.each([
+    ['पेंशन और खेती', ['salary_pension', 'agriculture']],
+    ['पेंशन आती है, थोड़ी खेती भी', ['salary_pension', 'agriculture']],
+    ['पेंशन', ['salary_pension']],
+    ['ब्याज और किराया', ['investment']],
+    ['option:business', ['business']],
+  ])('%s -> %j', (said, ids) => expect(validate(field('source_funds'), said).value).toEqual(ids));
+
+  it('reads all of them back, and prints a tick in each box', () => {
+    const r = validate(field('source_funds'), 'पेंशन और खेती');
+    expect(r).toMatchObject({ display: 'SALARY/PENSION, AGRICULTURE', speech: { hi: 'तनख्वाह या पेंशन और खेती', en: 'Salary/Pension and Agriculture' } });
+    const options = choiceOptions(field('source_funds'), r);
+    expect(options.filter((o) => o.ticked).map((o) => o.label)).toEqual(['SALARY/PENSION', 'AGRICULTURE']);
+  });
+
+  it('occupation stays single choice: two of its options heard is a tie, asked again', () => {
+    expect(validate(field('occupation'), 'रिटायर हूँ और खेती करता हूँ').ok).toBe(false);
+    expect(validate(field('occupation'), 'रिटायर हूँ').value).toBe('retired');
   });
 });

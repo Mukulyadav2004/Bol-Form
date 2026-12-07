@@ -68,7 +68,7 @@ export function choiceOptions(field, entry) {
   const value = entry?.value ?? null;
   if (field.type === 'choice') {
     return field.choices.map((c) => {
-      const ticked = value === c.id;
+      const ticked = Array.isArray(value) ? value.includes(c.id) : value === c.id; // several for a multiple choice
       const said = ticked && c.id === 'other' && entry.display && entry.display !== 'OTHER' ? entry.display : null;
       return { label: printable(said || c.label_en), ticked };
     });

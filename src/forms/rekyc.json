@@ -170,6 +170,7 @@
     {
       "id": "source_funds",
       "type": "choice",
+      "multiple": true,
       "required": true,
       "free_other": true,
       "choices": [
@@ -181,7 +182,7 @@
       ],
       "label_en": "Source of funds",
       "label_hi": "पैसे का स्रोत",
-      "question_hi": "आपका पैसा कहाँ से आता है? जैसे पेंशन, खेती, या ब्याज।",
+      "question_hi": "आपका पैसा कहाँ से आता है? जैसे पेंशन, खेती, या ब्याज। एक से ज़्यादा भी बोल सकते हैं।",
       "question_en": "Where does your money come from? For example pension, farming or interest.",
       "help_hi": "पेंशन, खेती, बिज़नेस, या ब्याज बोलिए, या नीचे बटन दबाइए।",
       "help_en": "Say pension, farming, business or interest, or press a button below.",

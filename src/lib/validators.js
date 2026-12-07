@@ -217,10 +217,27 @@ const FREE_FILLERS = new Set(
  * relation ("भतीजा") is kept as said: value 'other', display in capitals ("BHATIJA"), printed instead of OTHER.
  * Never for an unclear answer: a tie between options, a yes/no, or nothing but fillers.
  */
-export function validateChoice(text, choices, { freeOther = false } = {}) {
+/** Several options at once (multiple-choice fields): value is the list of ids, read back joined with "और". */
+const chosenMany = (options) => ({
+  ok: true,
+  value: options.map((o) => o.id),
+  display: options.map((o) => o.label_en.toUpperCase()).join(', '),
+  speech: { hi: options.map((o) => o.label_hi).join(' और '), en: options.map((o) => o.label_en).join(' and ') },
+});
+
+export function validateChoice(text, choices, { freeOther = false, multiple = false } = {}) {
   const tapped = OPTION.exec(String(text ?? '').trim());
-  if (tapped && choices.some((c) => c.id === tapped[1])) return chosen(choices.find((c) => c.id === tapped[1]));
-  const choice = matchChoice(text, choices);
+  if (tapped && choices.some((c) => c.id === tapped[1])) {
+    const option = choices.find((c) => c.id === tapped[1]);
+    return multiple ? chosenMany([option]) : chosen(option);
+  }
+  if (multiple) {
+    // "पेंशन आती है, थोड़ी खेती भी": every option whose words are heard is ticked (ordinals alone don't count).
+    const scores = scoreOptions(text, choices);
+    const picked = choices.filter((_, i) => scores[i] >= 10);
+    if (picked.length) return chosenMany(picked);
+  }
+  const choice = multiple ? null : matchChoice(text, choices);
   const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
   if (choice) {
     return { ok: true, value: choice.id, display: choice.label_en.toUpperCase(), speech: { hi: choice.label_hi, en: choice.label_en } };
@@ -231,7 +248,8 @@ export function validateChoice(text, choices, { freeOther = false } = {}) {
   const spoken = kept.join(' ').replace(/[,।.?!]+$/u, '');
   const caps = toBlockCapitals(spoken).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (caps.replace(/ /g, '').length < 2 || kept.length > 3) return unclear();
-  return { ok: true, value: 'other', display: caps, speech: { hi: spoken, en: titleCase(caps) } };
+  const free = { ok: true, value: 'other', display: caps, speech: { hi: spoken, en: titleCase(caps) } };
+  return multiple ? { ...free, value: ['other'] } : free;
 }
 
 const YEAR_WORDS = new Set(wordKeys('साल सालों वर्ष बरस year years saal sal'));
@@ -286,7 +304,7 @@ export function validate(field, text, options = {}) {
     case 'date':
       return validateDate(text, { today, minAge: field.minAge ?? null, maxAge: field.maxAge ?? null });
     case 'choice':
-      return validateChoice(text, field.choices, { freeOther: field.free_other === true });
+      return validateChoice(text, field.choices, { freeOther: field.free_other === true, multiple: field.multiple === true });
     case 'months':
       return validateMonths(text, { allowed: field.allowed });
     case 'address_part':
