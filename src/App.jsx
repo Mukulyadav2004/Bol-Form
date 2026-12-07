@@ -18,6 +18,7 @@ import { useFlowRunner } from './engine/useFlowRunner.js';
 import { createSpeech, browserSpeechEnv } from './lib/speech.js';
 import { withDemo, DEMO_KEYPAD_MS } from './demo/demoSpeech.js';
 import { stopMicMeters } from './lib/micLevel.js';
+import { parseTrapParam } from './lib/trap.js';
 import { getDemo } from './demo/scripts.js';
 import DemoBanner from './components/DemoBanner.jsx';
 
@@ -64,7 +65,8 @@ export default function App() {
     demoSession.current = false;
     speech.demo.clear();
     speech.prime();
-    dispatch({ type: 'START', now: Date.now(), canListen });
+    // Read-back check for user sessions (?trap=fieldA,fieldB): real sessions only, never a demo.
+    dispatch({ type: 'START', now: Date.now(), canListen, trap: parseTrapParam(window.location.search) });
   };
 
   // Demo mode: the same START, with every answer coming from the script (the mic is never opened).
@@ -84,6 +86,17 @@ export default function App() {
     speech.demo.stop();
     dispatch({ type: 'NEW_FORM' });
   };
+  // Read-back check: log each answer to a deliberately wrong read-back (console, and window.__bolformTrapLog).
+  const trapLogged = useRef(0);
+  useEffect(() => {
+    if (state.trapLog.length < trapLogged.current) trapLogged.current = 0; // a new session
+    for (const entry of state.trapLog.slice(trapLogged.current)) {
+      console.info(`[read-back check] ${entry.field}: read back "${entry.shown}" (real: "${entry.truth}"), user said ${entry.said === 'yes' ? 'हाँ (missed it)' : entry.said === 'no' ? 'नहीं (caught it)' : 'a correction (caught it)'}`); // eslint-disable-line no-console
+    }
+    trapLogged.current = state.trapLog.length;
+    window.__bolformTrapLog = state.trapLog;
+  }, [state.trapLog]);
+
   // Back at the start screen (finished, timed out, declined): the demo is over.
   useEffect(() => {
     if (state.phase === 'idle') speech.demo.stop();

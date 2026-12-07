@@ -11,6 +11,7 @@
 import { pickValid, explainError } from '../lib/validators.js';
 import { yesNoIntent, matchCommand, matchChoice } from '../lib/commands.js';
 import { wordKeys } from '../lib/text.js';
+import { perturb } from '../lib/trap.js';
 import { askableFields, getForm, usesKeypad } from '../forms/index.js';
 
 export const MAX_ATTEMPTS = 3; // the same field failing this often hands over to staff and typing (§6)
@@ -123,6 +124,9 @@ export function initialState({ forms, seq = 0 } = {}) {
     values: {}, // fieldId -> { value, display, speech, text, via }; value null = skipped
     pending: null, // the answer being read back in the confirm step
     readBacks: 0, // read-backs said this session (see YES_NO_HINTS)
+    trap: [], // read-back check (?trap=…): field ids whose first read-back says a deliberately wrong value
+    trapped: {}, // field id -> true once its wrong read-back has been said
+    trapLog: [], // [{ field, shown, truth, said: 'yes' | 'no' | 'corrected' }]
     attempts: 0, // failed answers on the current field (invalid, or "no" to the read-back)
     silences: 0, // no-speech results in a row
     typedOpen: false, // the typed answer box is open
@@ -294,7 +298,8 @@ function answerField(state, alternatives, via) {
     if (answer === 'unclear') return reask(state, P.unclear);
     // No yes/no words at all: maybe the corrected value straight away ("नहीं" left out). Otherwise ask again.
     const result = pickValid(field, alternatives, validateOptions(state));
-    return result.ok ? toConfirm(state, result, via) : reask(state, P.unclear);
+    if (!result.ok) return reask(state, P.unclear);
+    return toConfirm(state.pending?.trap ? logTrap(state, 'corrected') : state, result, via);
   }
   const result = pickValid(field, alternatives, validateOptions(state));
   if (!result.ok) return failAttempt(state, result.error);
@@ -305,13 +310,32 @@ function answerField(state, alternatives, via) {
 
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
 function toConfirm(state, result, via) {
-  const pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
+  let pending = { value: result.value, display: result.display, speech: result.speech, text: result.text, via };
   if (result.entries) pending.entries = result.entries; // an address answer that fills several fields
+  // Read-back check (?trap=…): once per listed field, read back a deliberately wrong value. The real one is
+  // kept in pending.trap.truth, and it is the one that gets stored.
+  let { trapped } = state;
+  if (state.trap.includes(state.fieldId) && !trapped[state.fieldId] && !pending.entries) {
+    const wrong = perturb(currentField(state), pending);
+    if (wrong) {
+      pending = { ...pending, ...wrong, trap: { truth: pending } };
+      trapped = { ...trapped, [state.fieldId]: true };
+    }
+  }
   const hint = state.readBacks < YES_NO_HINTS || state.attempts > 0;
-  return withTurn({ ...state, step: 'confirm', pending, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
+  return withTurn({ ...state, step: 'confirm', pending, trapped, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
+}
+
+/** Note how the person answered a deliberately wrong read-back. */
+function logTrap(state, said) {
+  const { pending } = state;
+  const entry = { field: state.fieldId, shown: pending.display, truth: pending.trap.truth.display, said };
+  return { ...state, trapLog: [...state.trapLog, entry] };
 }
 
 function acceptPending(state) {
+  // "हाँ" to a deliberately wrong read-back: noted as missed, and the real value is what gets stored.
+  if (state.pending?.trap) state = { ...logTrap(state, 'yes'), pending: state.pending.trap.truth };
   const { pending } = state;
   // An address answer stores every part it filled; the questions for those parts are then skipped (goNext).
   const filled = pending.entries
@@ -324,6 +348,11 @@ function acceptPending(state) {
 
 /** "No" to the read-back counts as a failed attempt: it was misheard. */
 function rejectPending(state) {
+  // "नहीं" to a deliberately wrong read-back: noted as caught, then the real value is read back normally.
+  if (state.pending?.trap) {
+    const truth = state.pending.trap.truth;
+    return toConfirm(logTrap(state, 'no'), truth, truth.via);
+  }
   return retryField({ ...state, step: 'ask', pending: null }, P.again);
 }
 
@@ -488,6 +517,7 @@ export function reduce(state, action) {
         startedAt: action.now ?? Date.now(),
         micOff: action.canListen === false,
         typedOpen: action.canListen === false,
+        trap: Array.isArray(action.trap) ? action.trap : [], // read-back check, only when asked for (?trap=…)
       });
 
     case 'ANSWER': {

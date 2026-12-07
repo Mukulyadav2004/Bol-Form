@@ -992,3 +992,12 @@ body {
   width: 100%;
   min-width: 0;
 }
+
+/* Read-back check (?trap=…): a quiet line for the researcher on the review screen. */
+.trap-log {
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-left: 6px solid #6a3fb5;
+  background: #efe7fb;
+  font-size: 18px;
+}

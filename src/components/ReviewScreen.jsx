@@ -46,6 +46,13 @@ export default function ReviewScreen({ state, status, dispatch, children }) {
             </span>
           </div>
         )}
+        {state.trap.length > 0 && (
+          <p className="trap-log" lang="en">
+            Read-back check (?trap): {state.trapLog.length === 0
+              ? 'no wrong read-back answered yet.'
+              : state.trapLog.map((t) => `${t.field}: "${t.shown}" → ${t.said === 'yes' ? 'हाँ, missed' : 'caught'}`).join(' · ')}
+          </p>
+        )}
         <Say text={{ hi: 'बदलने के लिए किसी भी हिस्से पर दबाइए।', en: 'Tap any part of the form to change it.' }} lang={state.lang} className="review__hint" />
         <StatusLine status={status} lang={state.lang} />
         {children}

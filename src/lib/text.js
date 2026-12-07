@@ -55,3 +55,8 @@ export function keyTable(entries) {
   }
   return table;
 }
+
+/** "RAMESH KUMAR" -> "Ramesh Kumar", for reading a name back in English. */
+export function titleCase(caps) {
+  return String(caps ?? '').toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (_, sep, letter) => sep + letter.toUpperCase());
+}
