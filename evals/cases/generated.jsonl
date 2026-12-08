@@ -947,7 +947,7 @@
 {"id":"gen-1007","field":"changed","input":"ओके हाँ","expected":"yes","tags":["hinglish"],"source":"generated","split":"dev"}
 {"id":"gen-1008","field":"changed","input":"same है","expected":"no","tags":["hinglish"],"source":"generated","split":"dev"}
 {"id":"gen-1009","field":"changed","input":"हाँ... नहीं नहीं, कुछ नहीं बदला","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
-{"id":"gen-1010","field":"changed","input":"नहीं, अरे हाँ, मोबाइल बदला है","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
+{"id":"gen-1010","field":"changed","input":"नहीं, अरे हाँ, मोबाइल बदला है","expected":"mobile","tags":["correction"],"source":"generated","split":"dev"}
 {"id":"gen-1011","field":"changed","input":"हाँ, सॉरी, नहीं","expected":"no","tags":["correction"],"source":"generated","split":"dev"}
 {"id":"gen-1012","field":"changed","input":"नहीं, मतलब हाँ","expected":"yes","tags":["correction"],"source":"generated","split":"dev"}
 {"id":"gen-1013","field":"changed","input":"नहीं, नहीं","expected":"no","tags":["correction"],"source":"generated","split":"dev"}

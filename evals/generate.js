@@ -508,7 +508,7 @@ for (const [i, e] of [['26100', RE_ASK], ['2610011', RE_ASK], ['061001', RE_ASK]
 // position (the number-words cells of relation, gender, occupation, source of funds, residence and ID document
 // are gone); "only the mobile changed" answers expect 'mobile'; Devanagari versions of the English
 // source-of-funds answers. Re-running with --force renumbers the ids.
-const MOBILE_ONLY = new Set(['मोबाइल बदला है, पता वही', 'पता नहीं बदला पर मोबाइल नया है', 'पता वही, नंबर नया', 'मोबाइल बदला है', 'नंबर बदल गया', 'नया नंबर है', 'नहीं, पर नंबर नया है']);
+const MOBILE_ONLY = new Set(['मोबाइल बदला है, पता वही', 'नहीं, अरे हाँ, मोबाइल बदला है', 'पता नहीं बदला पर मोबाइल नया है', 'पता वही, नंबर नया', 'मोबाइल बदला है', 'नंबर बदल गया', 'नया नंबर है', 'नहीं, पर नंबर नया है']);
 for (const c of cases) if (c.field === 'changed' && MOBILE_ONLY.has(c.input)) c.expected = 'mobile';
 for (const [i, e] of [['पेंशन', ['salary_pension']], ['पेंशन एंड फार्मिंग', ['salary_pension', 'agriculture']], ['सैलरी', ['salary_pension']], ['इंटरेस्ट', ['investment']], ['बिज़नेस', ['business']], ['रेंट', ['investment']], ['एफडी इंटरेस्ट', ['investment']], ['पेंशन एंड रेंट', ['salary_pension', 'investment']], ['इन्वेस्टमेंट', ['investment']], ['पेंशन और रेंट', ['salary_pension', 'investment']]]) sof('hinglish', i, e);
 
