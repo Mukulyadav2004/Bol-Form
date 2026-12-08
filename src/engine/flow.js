@@ -9,7 +9,7 @@
 // Phases: idle → language → consent → choose_form → field (ask ⇄ confirm)* → review → printed → idle
 
 import { pickValid, explainError } from '../lib/validators.js';
-import { yesNoIntent, matchCommand, matchChoice } from '../lib/commands.js';
+import { yesNoIntent, readBackIntent, matchCommand, matchChoice } from '../lib/commands.js';
 import { wordKeys } from '../lib/text.js';
 import { perturb } from '../lib/trap.js';
 import { askableFields, getForm, usesKeypad } from '../forms/index.js';
@@ -162,6 +162,15 @@ const questionOf = (field) => say(field.question_hi, field.question_en);
 const listensFor = (field) => !usesKeypad(field); // account number, customer ID, PAN: typed on the keypad, never spoken (T15)
 const firstAlt = (alternatives) => String(alternatives?.[0] ?? '').trim();
 
+/** The same, for the answer to a read-back: only clear yes/no words count (readBackIntent). */
+export function readBackOf(alternatives) {
+  for (const alt of alternatives || []) {
+    const intent = readBackIntent(alt);
+    if (intent) return intent;
+  }
+  return null;
+}
+
 /**
  * 'yes' | 'no' | 'unclear' | null, from the first alternative (Chrome's order; never confidence) that has any
  * yes/no words. A contradiction there ("हाँ नहीं") is 'unclear': it is not overruled by a later alternative.
@@ -291,10 +300,10 @@ function answerField(state, alternatives, via) {
   // "नहीं है" / "no" to an optional question means skip it.
   if (state.step === 'ask' && !field.required && yesNoOf(alternatives) === 'no') return fieldCommand(state, { type: 'skip' });
   if (state.step === 'confirm') {
-    const answer = yesNoOf(alternatives);
+    const answer = readBackOf(alternatives);
     if (answer === 'yes') return acceptPending(state);
     if (answer === 'no') return rejectPending(state);
-    // "हाँ नहीं": ask again. Never take a contradictory yes/no as the new value (it would pass as a name).
+    // "हाँ नहीं", "शायद", "पता नहीं", a bare "जी" or "अच्छा": ask again. Never take them as the new value.
     if (answer === 'unclear') return reask(state, P.unclear);
     // No yes/no words at all: maybe the corrected value straight away ("नहीं" left out). Otherwise ask again.
     const result = pickValid(field, alternatives, validateOptions(state));

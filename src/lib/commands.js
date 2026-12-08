@@ -81,6 +81,35 @@ export function classifyYesNo(text) {
   return intent === 'unclear' ? null : intent;
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// The answer to a read-back ("आपने कहा: सीता देवी। सही है?"). Stricter than a yes/no question: what is kept
+// on the form rests on it, so only clear yes or no words count (owner rule, 8 Dec).
+//   - Hedging or not knowing is not an answer: "शायद सही है", "लगता है", "पता नहीं", "याद नहीं" -> unclear
+//   - Not having heard is not an answer: "क्या बोले?", "सुनाई नहीं दिया" -> unclear (the read-back is repeated)
+//   - A bare "जी" (or "जी जी") only acknowledges: it needs a yes word with it ("जी हाँ", "जी सही है")
+//   - Only acknowledgement sounds ("अच्छा", "हम्म", "उम्म") -> unclear, never a corrected value
+
+const HEDGES = set('शायद लगता लगती लगे होगा होगी shayad maybe probably perhaps guess');
+const DONT_KNOW = [['पता', 'नहीं'], ['नहीं', 'पता'], ['मालूम', 'नहीं'], ['नहीं', 'मालूम'], ['याद', 'नहीं'], ['नहीं', 'याद'], ['don\'t', 'know'], ['dont', 'know']]
+  .map((pair) => pair.map((w) => answerTokens(w)[0]));
+const NOT_HEARD = set('क्या सुनाई समझ समझा समझी फिर दोबारा what pardon again repeat');
+/** Sounds that only acknowledge or hesitate: never a yes, never a value. */
+export const ACKNOWLEDGEMENTS = set('जी अच्छा अच्छा achha acha accha हम्म हम हमम hmm hm hmmm उम्म उम umm um अं आं ओह oh अरे अहा हूँ हुं');
+
+const hasPair = (tokens, [a, b]) => tokens.some((t, i) => t === a && tokens[i + 1] === b);
+
+/** 'yes' | 'no' | 'unclear' | null (no yes/no words: maybe the corrected value itself). */
+export function readBackIntent(text) {
+  const tokens = answerTokens(text);
+  if (!tokens.length) return null;
+  if (tokens.some((t) => HEDGES.has(t)) || DONT_KNOW.some((pair) => hasPair(tokens, pair))) return 'unclear';
+  if (tokens.some((t) => NOT_HEARD.has(t))) return 'unclear';
+  const intent = yesNoIntent(text);
+  if (intent === 'yes' && !tokens.some((t) => t !== 'जी' && YES_WORDS.has(t))) return 'unclear';
+  if (intent === null && tokens.every((t) => ACKNOWLEDGEMENTS.has(t))) return 'unclear';
+  return intent;
+}
+
 // "Has your address or mobile changed?" can be answered "only the mobile": "मोबाइल बदला है, पता वही",
 // "पता नहीं बदला पर नंबर नया है", "नया नंबर है". Each clause is read for what it is about (mobile, address)
 // and what it says about it (changed, same); a clause with only "…भी" carries the last one over.

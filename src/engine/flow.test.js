@@ -140,6 +140,17 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(state.turn.listen).toBe(true);
   });
 
+  it('at a read-back only clear yes/no words count: hedges, a bare जी, अच्छा, हम्म, पता नहीं ask again', () => {
+    for (const vague of ['जी', 'जी जी', 'शायद सही है', 'लगता है सही है', 'अच्छा', 'हम्म', 'पता नहीं', 'पता नहीं बेटा', 'क्या बोले सुनाई नहीं दिया']) {
+      const state = play(...atName, 'रमेश कुमार', vague);
+      expect(state, vague).toMatchObject({ fieldId: 'name', step: 'confirm', pending: { value: 'RAMESH KUMAR' } });
+      expect(state.values.name, vague).toBeUndefined();
+    }
+    for (const clear of ['जी हाँ', 'हाँ जी', 'जी सही है', 'ठीक है', 'हाँ']) expect(play(...atName, 'रमेश कुमार', clear).values.name.value, clear).toBe('RAMESH KUMAR');
+    expect(play(...atName, 'रमेश कुमार', 'जी नहीं')).toMatchObject({ fieldId: 'name', step: 'ask' });
+    expect(play(...atName, 'रमेश कुमार', 'राकेश कुमार').pending.value).toBe('RAKESH KUMAR'); // the corrected value straight away
+  });
+
   it('saves on yes and asks for the account number on the keypad, without listening', () => {
     const state = play(...atName, 'रमेश कुमार', 'हाँ');
     expect(state.values.name.value).toBe('RAMESH KUMAR');

@@ -1,7 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { answerTokens, classifyYesNo, yesNoIntent, matchChoice, matchCommand } from './commands.js';
+import { answerTokens, classifyYesNo, yesNoIntent, readBackIntent, matchChoice, matchCommand } from './commands.js';
 import { LANGUAGES } from '../engine/flow.js';
 import { FORMS } from '../forms/index.js';
+
+describe('readBackIntent: only clear yes/no words count', () => {
+  const cases = [
+    ['जी', 'unclear'], ['जी जी', 'unclear'], ['शायद सही है', 'unclear'], ['shayad', 'unclear'], ['अच्छा', 'unclear'],
+    ['हम्म', 'unclear'], ['उम्म', 'unclear'], ['पता नहीं', 'unclear'], ['नहीं पता', 'unclear'], ['याद नहीं', 'unclear'],
+    ['क्या बोले सुनाई नहीं दिया फिर से बोलो', 'unclear'], ['हाँ नहीं', 'unclear'],
+    ['जी हाँ', 'yes'], ['हाँ जी', 'yes'], ['जी सही है', 'yes'], ['ठीक है', 'yes'], ['yes', 'yes'],
+    ['जी नहीं', 'no'], ['नहीं', 'no'], ['गलत है', 'no'], ['राकेश कुमार', null],
+  ];
+  for (const [text, want] of cases) it(`${text} -> ${want}`, () => expect(readBackIntent(text)).toBe(want));
+});
 
 describe('classifyYesNo', () => {
   // PROJECT_CONTEXT §7 lexicon
