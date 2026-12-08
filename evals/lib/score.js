@@ -95,7 +95,8 @@ export function scoreOne(fieldId, expected, outcome, { spellingFor = () => false
 
   if (isParts(expected)) {
     if (nothingKept(outcome)) return ok(outcome.kind, outcome.kind === 're-ask' ? 'asked again' : 'handed over');
-    const got = outcome.entries || {};
+    // A one-box question (p_pin…) gives a value, not parts: it is that box
+    const got = outcome.entries || (outcome.value !== undefined ? { [fieldId]: outcome.value } : {});
     const wrong = [];
     const missing = [];
     let near = false;

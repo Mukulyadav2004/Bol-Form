@@ -3,7 +3,7 @@
 import { RESULTS } from './score.js';
 import { NEON_FIELDS, NEON_IDS, NEON_ADDRESS_KEYS } from './neon.js';
 
-const pct = (k, n) => (n ? `${((100 * k) / n).toFixed(1)}%` : '–');
+const pct = (k, n) => (n ? `${Math.min(100, (100 * k) / n).toFixed(1)}%` : "–");
 const cell = (v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const show = (v) => (v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 

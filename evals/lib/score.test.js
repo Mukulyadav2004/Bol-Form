@@ -79,6 +79,7 @@ describe('eval scoring', () => {
     expect(scoreCase(c, { ...ok, entries: { ...ok.entries, p_city: 'VILLAGE BALEWA' } }, { spellingFor }).result).toBe('near');
     expect(scoreCase(c, { ...ok, entries: { ...ok.entries, p_state: 'BIHAR' } }, { spellingFor }).result).toBe('false-accept');
     expect(scoreCase(c, { kind: 'proposed', entries: { p_house: '414' } }, { spellingFor }).result).toBe('re-ask');
+    expect(scoreCase({ field: 'p_pin', expected: { p_pin: '250001' } }, { kind: 'proposed', value: '250001' }).result).toBe('correct');
   });
 
   it('must_not_save: finds spoken numbers (digits and number words) and where they were kept', () => {
