@@ -191,3 +191,13 @@ describe('explainError', () => {
     }
   });
 });
+
+describe('validateName after the shared cleanup', () => {
+  it('number words are not a name', () => {
+    for (const text of ['एक दो तीन', 'पंद्रह मार्च उन्नीस सौ अट्ठावन', 'दो हज़ार रुपये']) expect(validateName(text).error.code, text).toBe('name_digits');
+  });
+  it("someone else's name takes the relative's carrier phrase", () => {
+    expect(validateName('पिताजी का नाम है प्यारेलाल यादव', { someoneElse: true }).value).toBe('PYARELAL YADAV');
+    expect(validateName('रमेश कुमार, पिता का नाम मोहन लाल').value).toBe('RAMESH KUMAR');
+  });
+});

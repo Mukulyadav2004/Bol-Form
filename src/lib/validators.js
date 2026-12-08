@@ -14,8 +14,9 @@ import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
   parseAmount, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
-  numberToWordsHI, numberToWordsEN, numberWordsToDigits,
+  numberToWordsHI, numberToWordsEN, numberWordsToDigits, isNumberWord,
 } from './numbers.js';
+import { cleanFreeText } from './cleanup.js';
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 
@@ -32,44 +33,17 @@ function titleCase(caps) {
   return caps.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (_, sep, letter) => sep + letter.toUpperCase());
 }
 
-// ---------------------------------------------------------------------------------------------------------
-// Filler phrases around an answer: "मेरा नाम लक्ष्मी नारायण शर्मा है" -> "लक्ष्मी नारायण शर्मा".
-// Matching is on word keys; the remaining words keep their original spelling and punctuation.
-
-const phrases = (...list) => list.map((p) => wordKeys(p));
-const NAME_LEAD = phrases('मेरा नाम है', 'मेरा नाम', 'नाम है', 'नाम', 'my name is', 'name is', 'my name', 'i am', 'मैं', 'जी');
-const ADDRESS_LEAD = phrases('मेरा पता है', 'मेरा पता', 'पता है', 'पता', 'my address is', 'address is', 'जी');
-const COMMON_TAIL = phrases('है', 'जी', 'हूँ');
-
-function stripFillers(text, lead, tail = COMMON_TAIL) {
-  let raw = String(text ?? '').trim().split(/\s+/).filter(Boolean);
-  const keyOf = (token) => wordKey(token.replace(/[^\p{L}\p{M}\p{N}]/gu, ''));
-  const startsWith = (phrase) => phrase.length <= raw.length && phrase.every((k, i) => keyOf(raw[i]) === k);
-  const endsWith = (phrase) => phrase.length <= raw.length && phrase.every((k, i) => keyOf(raw[raw.length - phrase.length + i]) === k);
-  for (let changed = true; changed; ) {
-    changed = false;
-    const head = lead.find((p) => p.length < raw.length && startsWith(p));
-    if (head) {
-      raw = raw.slice(head.length);
-      changed = true;
-    }
-    const end = tail.find((p) => p.length < raw.length && endsWith(p));
-    if (end) {
-      raw = raw.slice(0, raw.length - end.length);
-      changed = true;
-    }
-  }
-  // Nothing but fillers left, e.g. Chrome stopped at the pause after "मेरा नाम" (day-1 test B2).
-  const fillerWords = new Set([...lead, ...tail].flat());
-  if (raw.every((token) => fillerWords.has(keyOf(token)))) return '';
-  return raw.join(' ');
-}
+// Fillers, lead-ins, self-repairs and trailing context are removed by cleanFreeText (src/lib/cleanup.js), the one
+// cleanup every free-text field uses: "हाँ जी, मेरा नाम तो लक्ष्मी नारायण शर्मा है" -> "लक्ष्मी नारायण शर्मा".
 
 // ---------------------------------------------------------------------------------------------------------
 // One validator per field type.
 
-export function validateName(text) {
-  const spoken = stripFillers(text, NAME_LEAD);
+/** A person's name. `someoneElse`: the father's, husband's or nominee's ("पिताजी का नाम …" leads in). */
+export function validateName(text, { someoneElse = false } = {}) {
+  // Numbers said as words are not a name: "एक दो तीन", "पंद्रह मार्च उन्नीस सौ अट्ठावन", "दो हज़ार रुपये"
+  if (String(text ?? '').split(/\s+/).filter((w) => isNumberWord(w.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))).length >= 2) return fail('name_digits');
+  const spoken = cleanFreeText(text, { kind: 'name', someoneElse });
   if (!spoken) return fail(String(text ?? '').trim() ? 'name_short' : 'empty');
   const caps = toBlockCapitals(spoken).replace(/[^A-Z0-9 .'-]/g, ' ').replace(/\s+/g, ' ').trim();
   if (/\d/.test(caps)) return fail('name_digits');
@@ -86,7 +60,7 @@ export function validateName(text) {
 }
 
 export function validateText(text, { address = false } = {}) {
-  const spoken = stripFillers(text, address ? ADDRESS_LEAD : []);
+  const spoken = cleanFreeText(text, { kind: address ? 'address' : 'text' });
   if (!spoken) return fail(String(text ?? '').trim() ? 'text_short' : 'empty');
   const caps = toBlockCapitals(numberWordsToDigits(spoken)); // "गली नंबर तीन" -> GALI NUMBER 3
   if (caps.replace(/[^A-Z0-9]/g, '').length < 2) return fail('text_short');
@@ -248,7 +222,7 @@ export function validateChoice(text, choices, { freeOther = false, multiple = fa
   }
   if (!freeOther || !choices.some((c) => c.id === 'other')) return unclear();
   if (Math.max(0, ...scoreOptions(text, choices)) > 0 || yesNoIntent(text) !== null) return unclear(); // a tie, "पता नहीं"
-  const kept = String(text ?? '').trim().split(/\s+/).filter((w) => w && !FREE_FILLERS.has(wordKey(w.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))));
+  const kept = cleanFreeText(text).split(/\s+/).filter((w) => w && !FREE_FILLERS.has(wordKey(w.replace(/[^\p{L}\p{M}\p{N}]/gu, ''))));
   const spoken = kept.join(' ').replace(/[,।.?!]+$/u, '');
   const caps = toBlockCapitals(spoken).replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
   if (caps.replace(/ /g, '').length < 2 || kept.length > 3) return unclear();
@@ -286,7 +260,7 @@ export function validate(field, text, options = {}) {
   if (!String(text ?? '').trim()) return fail('empty');
   switch (field.type) {
     case 'name':
-      return validateName(text);
+      return validateName(text, { someoneElse: field.someone_else === true });
     case 'text':
       return validateText(text);
     case 'address':

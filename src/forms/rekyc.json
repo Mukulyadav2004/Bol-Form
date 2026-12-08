@@ -39,6 +39,7 @@
     },
     {
       "id": "relative_name",
+      "someone_else": true,
       "type": "name",
       "required": true,
       "label_en": "Father/Spouse/Mother",

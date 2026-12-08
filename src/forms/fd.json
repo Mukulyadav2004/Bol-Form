@@ -193,6 +193,7 @@
     },
     {
       "id": "nominee",
+      "someone_else": true,
       "type": "name",
       "required": true,
       "label_en": "Nominee name",
