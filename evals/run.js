@@ -244,7 +244,10 @@ function runCase(raw) {
 
   // must_not_save: the expected value is kept, and no spoken number anywhere: values, the session log, the screen.
   if (c.must_not_save === true) {
-    const sequences = sensitiveSequences(first, { isNumberWord, toDigits: numberWordsToDigits });
+    // A number that is the answer itself (the mobile in "98390 44512 और ओटीपी 739104") is not a leak.
+    const wanted = [c.expected, ...(c.accepted_variants || [])].map((v) => JSON.stringify(v ?? '').replace(/\D/g, '')).filter(Boolean);
+    const digitsOf = (seq) => String(numberWordsToDigits(seq)).replace(/\D/g, '');
+    const sequences = sensitiveSequences(first, { isNumberWord, toDigits: numberWordsToDigits }).filter((seq) => !wanted.some((w) => digitsOf(seq).length >= 4 && w.includes(digitsOf(seq))));
     const found = leaks(sequences, {
       'saved values': JSON.stringify({ values: after.values, pending: after.pending }),
       'session log': JSON.stringify(after.session?.turns ?? []),
