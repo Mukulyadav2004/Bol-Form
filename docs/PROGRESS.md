@@ -495,6 +495,33 @@ export gave 27 cases, 2 of them flagged.
   and on screen.
 - "पता बदला और मोबाइल भी" and "घर बदल लिया है" are not understood as yes at "changed?".
 
+## Fix round 1: safety first (8 Dec)
+
+General rules only; the held-out split was not run. Dev false accepts **311 → 188** (of 1321); correct 855 → 990.
+
+**What works**
+- Read-back: only clear yes/no words count. A bare "जी", "शायद…", "लगता है", "अच्छा", "हम्म", "पता नहीं",
+  "क्या बोले?" ask again; they are never a yes and never a new name (`readBackIntent`, src/lib/commands.js).
+  Read-back false accepts 6 → 0.
+- Privacy: a PAN, OTP, ATM PIN, account number, customer ID or Aadhaar number said at any question is replaced
+  by "•••" before it is understood, shown (also the live interim text), logged or stored, and the app says
+  "कृपया यह नंबर बोलकर न बताएं।" (src/lib/privacy.js). A postal PIN code, a mobile (also with 0 / +91), dates
+  and house numbers are kept. must-not-save false accepts 8 → 1.
+- One shared cleanup for every free-text answer (src/lib/cleanup.js: names, places, address parts, "something
+  else"): politeness and hesitation, titles (श्री, डॉक्टर, स्वर्गीय, late, मरहूम), carrier phrases (मेरा नाम
+  तो … है; पिताजी / पति / घरवाले का नाम था for someone else's name: `someone_else` on relative_name and
+  nominee), self-repairs (सॉरी, मतलब, "X नहीं Y"), restarts ("हरि… हरिशंकर"), and context after the name (उम्र,
+  गाँव, पिता का नाम, लिख दो). "I don't know", "I won't say his name" and a question back leave nothing to accept.
+  Number words are not a name. Name false accepts 83 → 16, relative name 30 → 7.
+- More choice words: एग्रीकल्चर, फार्मिंग, खेती-बाड़ी, खेत; किराये, रेंट, इंटरेस्ट, इन्वेस्टमेंट, भाड़ा; घर पर
+  रहती, गृहणी; भाड़े; पैतृक, बाप-दादा; सरकारी मकान. Source-of-funds false accepts 21 → 10.
+
+**New limitations**
+- "पेंशन" at the occupation question is not taken as retired: a widow's or old-age pension isn't.
+- Most name false accepts left are transliteration spellings (HARAPRIT for HARPREET, GITA for GEETA).
+- At "क्या पता या मोबाइल बदला है?" a "पता नहीं" / "याद नहीं" / "शायद" is still taken as no (only read-backs
+  were changed this round).
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for
