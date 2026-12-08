@@ -1,5 +1,6 @@
 // Reading eval cases (evals/cases/*.jsonl) and the owner's CSV.
 import { readFileSync, readdirSync } from 'node:fs';
+import { assignSplit } from './split.js';
 
 export const CASES_DIR = new URL('../cases/', import.meta.url);
 
@@ -18,7 +19,15 @@ export function readCases(file) {
     });
 }
 
-export const readAllCases = () => readdirSync(CASES_DIR).filter((f) => f.endsWith('.jsonl')).sort().flatMap((f) => readCases(f));
+// Files added by others that must never be rewritten: their split is computed when they are read (same seed and
+// rule as evals/prepare.js, within the file).
+export const READ_ONLY = new Set(['neon.jsonl']);
+
+export const caseFiles = () => readdirSync(CASES_DIR).filter((f) => f.endsWith('.jsonl')).sort();
+
+export function readAllCases() {
+  return caseFiles().flatMap((f) => (READ_ONLY.has(f) ? assignSplit(readCases(f).map((c) => ({ ...c, split: undefined }))) : readCases(f)));
+}
 
 /** Rows of a CSV (quoted cells with commas, "" for a quote, newlines inside quotes). */
 export function parseCsv(text) {

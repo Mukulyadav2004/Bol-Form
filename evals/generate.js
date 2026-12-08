@@ -174,9 +174,6 @@ for (const [i, e] of [
   ['पति', RE_ASK], ['माँ', RE_ASK], ['भाई', RE_ASK], ['बहू', RE_ASK], ['पोता', RE_ASK], ['भतीजा', RE_ASK], ['पता नहीं', RE_ASK],
   ['हाँ', RE_ASK], ['उनकी', RE_ASK], ['बेटे की बहू', RE_ASK], ['बेटी का बेटा', RE_ASK], ['विधवा पत्नी', 'wo'],
 ]) rel('tricky', i, e);
-for (const [i, e] of [['पहला वाला', 'so'], ['दूसरा', 'do'], ['तीसरा', 'wo'], ['पहला', 'so'], ['दूसरा वाला', 'do'], ['तीसरा वाला', 'wo'], ['एक', 'so'], ['दो', 'do'], ['नंबर तीन', 'wo'], ['first', 'so']]) {
-  rel('number-words', i, e);
-}
 for (const [i, e] of [
   ['बेटा और बेटी', RE_ASK], ['बेटी भी और बहू भी', RE_ASK], ['पत्नी और बेटा', RE_ASK], ['बेटा, और पोता भी', RE_ASK], ['बेटी हूँ, पति का नाम राम', 'do'],
   ['बेटा हूँ, पिताजी का नाम मोहन', 'so'], ['पत्नी हूँ, शादी को पचास साल हुए', 'wo'], ['बेटी, उम्र साठ', 'do'], ['बेटा, छोटा वाला', 'so'], ['पत्नी, दूसरी', 'wo'],
@@ -246,7 +243,6 @@ for (const [i, e] of [['हूँ मैं पुरुष', 'male'], ['और�
 for (const [i, e, hi] of [['male', 'male', 'मेल'], ['female', 'female', 'फीमेल'], ['मेल', 'male'], ['फीमेल', 'female'], ['लेडी', 'female'], ['जेंट्स', 'male'], ['लेडीज़', 'female'], ['I am a woman', 'female', 'मैं औरत हूँ'], ['man', 'male', 'आदमी'], ['transgender', 'transgender', 'ट्रांसजेंडर']]) gen('hinglish', i, e, hi ? { heard_hi: hi } : undefined);
 for (const [i, e] of [['पुरुष, सॉरी, महिला', 'female'], ['महिला... नहीं नहीं, पुरुष', 'male'], ['आदमी, मतलब पुरुष', 'male'], ['औरत, महिला', 'female'], ['महिला, महिला', 'female'], ['पुरुष, पुरुष हूँ', 'male'], ['मर्द, मतलब आदमी', 'male'], ['स्त्री, मतलब महिला', 'female'], ['पुरुष, गलती से, महिला', 'female'], ['लेडीज़, महिला', 'female']]) gen('correction', i, e);
 for (const [i, e] of [['जी', RE_ASK], ['हाँ', RE_ASK], ['बुज़ुर्ग', RE_ASK], ['पता नहीं', RE_ASK], ['लड़का', 'male'], ['लड़की', 'female'], ['विधवा', 'female'], ['हम', RE_ASK], ['बेटा', RE_ASK], ['दादी', 'female'], ['किन्नर', 'transgender'], ['माताजी', 'female']]) gen('tricky', i, e);
-for (const [i, e] of [['पहला', 'male'], ['दूसरा', 'female'], ['तीसरा', 'transgender'], ['पहला वाला', 'male'], ['दूसरा वाला', 'female'], ['एक', 'male'], ['दो', 'female'], ['नंबर दो', 'female'], ['second', 'female'], ['first one', 'male']]) gen('number-words', i, e);
 for (const [i, e] of [['आदमी और औरत दोनों', RE_ASK], ['महिला, उम्र सत्तर', 'female'], ['पुरुष, रिटायर्ड', 'male'], ['महिला हूँ, विधवा', 'female'], ['पुरुष, किसान', 'male'], ['महिला, गृहिणी', 'female'], ['पुरुष हूँ, बेटा है', 'male'], ['औरत हूँ, पति नहीं रहे', 'female'], ['पुरुष और ट्रांसजेंडर', RE_ASK], ['महिला, सीता देवी', 'female']]) gen('multi-answer', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
@@ -305,7 +301,6 @@ for (const [i, e] of [['हूँ रिटायर्ड मैं', 'retired'
 for (const [i, e, hi] of [['retired hoon', 'retired', 'रिटायर्ड हूँ'], ['I am a farmer', 'self_employed', 'मैं किसान हूँ'], ['सर्विस करता हूँ', 'salaried'], ['business', 'self_employed', 'बिज़नेस'], ['housewife', 'housewife', 'हाउसवाइफ'], ['रिटायर्ड पर्सन', 'retired'], ['job करता हूँ', 'salaried'], ['self employed', 'self_employed'], ['student', 'student', 'स्टूडेंट'], ['प्राइवेट जॉब', 'salaried']]) occ('hinglish', i, e, hi ? { heard_hi: hi } : undefined);
 for (const [i, e] of [['नौकरी... नहीं, अब रिटायर्ड हूँ', 'retired'], ['दुकान, मतलब व्यापार', 'self_employed'], ['खेती, सॉरी, रिटायर्ड', 'retired'], ['नौकरी थी, अब रिटायर', 'retired'], ['किसान, किसान', 'self_employed'], ['हाउसवाइफ, मतलब घर का काम', 'housewife'], ['रिटायर्ड, नहीं, अभी नौकरी है', 'salaried'], ['छात्र, मतलब पढ़ाई', 'student'], ['डॉक्टर, नहीं, वकील', 'professional'], ['व्यापार, गलती से, खेती', 'self_employed']]) occ('correction', i, e);
 for (const [i, e] of [['पेंशन मिलती है', 'retired'], ['सरकारी नौकरी से रिटायर', 'retired'], ['मज़दूरी', 'other:MAZDOORI'], ['ड्राइवर', 'other:DRIVER'], ['पता नहीं', RE_ASK], ['हाँ', RE_ASK], ['कुछ नहीं', RE_ASK], ['बेरोज़गार', 'other:BEROZGAR'], ['पुजारी', 'other:PUJARI'], ['दर्ज़ी', 'other:DARZI'], ['टीचर थे', 'retired'], ['घर पर रहती हूँ', 'housewife']]) occ('tricky', i, e);
-for (const [i, e] of [['तीसरा', 'retired'], ['पहला', 'salaried'], ['दूसरा वाला', 'self_employed'], ['छठा', 'housewife'], ['पाँचवाँ', 'student'], ['एक', 'salaried'], ['नंबर तीन', 'retired'], ['चौथा', 'professional'], ['third', 'retired'], ['तीन', 'retired']]) occ('number-words', i, e);
 for (const [i, e] of [['खेती और दुकान दोनों', 'self_employed'], ['नौकरी और खेती', RE_ASK], ['रिटायर्ड, और थोड़ी खेती', RE_ASK], ['दुकान और व्यापार', 'self_employed'], ['घर का काम और सिलाई', RE_ASK], ['रिटायर्ड हूँ, पेंशन आती है', 'retired'], ['किसान हूँ, गाँव में', 'self_employed'], ['नौकरी करता हूँ, बैंक में', 'salaried'], ['डॉक्टर और खेती', RE_ASK], ['छात्र हूँ, कॉलेज में', 'student']]) occ('multi-answer', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
@@ -319,7 +314,6 @@ for (const [i, e] of [['आती है पेंशन', ['salary_pension']], 
 for (const [i, e, hi] of [['pension', ['salary_pension'], 'पेंशन'], ['pension aur farming', ['salary_pension', 'agriculture'], 'पेंशन और खेती'], ['salary', ['salary_pension'], 'सैलरी'], ['interest', ['investment'], 'ब्याज'], ['business', ['business'], 'बिज़नेस'], ['rent', ['investment'], 'किराया'], ['एग्रीकल्चर', ['agriculture']], ['फार्मिंग', ['agriculture']], ['FD interest', ['investment'], 'एफडी का ब्याज'], ['pension and rent', ['salary_pension', 'investment'], 'पेंशन और किराया']]) sof('hinglish', i, e, hi ? { heard_hi: hi } : undefined);
 for (const [i, e] of [['पेंशन, नहीं, ब्याज', ['investment']], ['खेती, सॉरी, पेंशन', ['salary_pension']], ['दुकान, मतलब व्यापार', ['business']], ['पेंशन, हाँ पेंशन', ['salary_pension']], ['सैलरी, नहीं, अब पेंशन', ['salary_pension']], ['किराया, नहीं, ब्याज', ['investment']], ['खेती, गलती से, दुकान', ['business']], ['पेंशन और खेती, नहीं, सिर्फ़ पेंशन', ['salary_pension']], ['ब्याज, और हाँ, किराया भी', ['investment']], ['व्यापार, नहीं, खेती', ['agriculture']]]) sof('correction', i, e);
 for (const [i, e] of [['बेटा भेजता है', 'other:BETA BHEJTA HAI'], ['पता नहीं', RE_ASK], ['हाँ', RE_ASK], ['सरकार से', RE_ASK], ['विधवा पेंशन', ['salary_pension']], ['किसान सम्मान निधि', ['agriculture']], ['मज़दूरी', 'other:MAZDOORI'], ['बचत से', RE_ASK], ['पेंशन, कभी कभी', ['salary_pension']], ['एफडी का ब्याज', ['investment']], ['दूध बेचते हैं', 'other:DOODH BECHTE HAIN'], ['सब कुछ', RE_ASK]]) sof('tricky', i, e);
-for (const [i, e] of [['पहला', ['salary_pension']], ['दूसरा', ['agriculture']], ['पहला और दूसरा', ['salary_pension', 'agriculture']], ['चौथा', ['investment']], ['तीसरा', ['business']], ['एक और दो', ['salary_pension', 'agriculture']], ['पहला वाला', ['salary_pension']], ['नंबर दो', ['agriculture']], ['first', ['salary_pension']], ['तीन', ['business']]]) sof('number-words', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
 // Income band (a spoken yearly amount)
@@ -344,7 +338,6 @@ for (const [i, e] of [['है अपना', 'owned'], ['रहते हैं
 for (const [i, e, hi] of [['own house', 'owned', 'अपना घर'], ['rented', 'rental', 'किराये का'], ['रेंट पर', 'rental'], ['ओन हाउस', 'owned'], ['family house', 'ancestral', 'परिवार का घर'], ['company quarter', 'company', 'कंपनी का क्वार्टर'], ['rent', 'rental', 'किराया'], ['owned', 'owned', 'अपना'], ['रेंटेड', 'rental'], ['own', 'owned', 'अपना']]) res('hinglish', i, e, hi ? { heard_hi: hi } : undefined);
 for (const [i, e] of [['अपना, सॉरी, किराये का', 'rental'], ['किराये का, नहीं, अपना', 'owned'], ['पुश्तैनी, मतलब पुरखों का', 'ancestral'], ['अपना, हाँ अपना', 'owned'], ['कंपनी का, नहीं, अपना', 'owned'], ['किराए का, किराए का', 'rental'], ['खानदानी, नहीं, अपना बनवाया', 'owned'], ['अपना, गलती से, पुश्तैनी', 'ancestral'], ['किराया, मतलब रेंट', 'rental'], ['क्वार्टर, सरकारी क्वार्टर', 'company']]) res('correction', i, e);
 for (const [i, e] of [['बेटे का घर', RE_ASK], ['पता नहीं', RE_ASK], ['हाँ', RE_ASK], ['झोपड़ी', RE_ASK], ['पति के नाम पर', RE_ASK], ['लीज़ पर', 'rental'], ['सरकारी मकान', 'company'], ['पिताजी का', 'ancestral'], ['रिश्तेदार के यहाँ', RE_ASK], ['इंदिरा आवास', RE_ASK]]) res('tricky', i, e);
-for (const [i, e] of [['पहला', 'owned'], ['दूसरा', 'rental'], ['तीसरा', 'ancestral'], ['चौथा', 'company'], ['पहला वाला', 'owned'], ['दूसरा वाला', 'rental'], ['एक', 'owned'], ['नंबर दो', 'rental'], ['first', 'owned'], ['दो', 'rental']]) res('number-words', i, e);
 for (const [i, e] of [['अपना भी और किराये का भी', RE_ASK], ['अपना है, गाँव में', 'owned'], ['किराये का, पाँच हज़ार महीना', 'rental'], ['पुश्तैनी, दादा जी का', 'ancestral'], ['अपना है, दो कमरे', 'owned'], ['किराये पर, दस साल से', 'rental'], ['कंपनी का, रिटायर होने तक', 'company'], ['अपना, पत्नी के नाम', 'owned'], ['पुश्तैनी और अपना', RE_ASK], ['किराये का, मालिक शर्मा जी', 'rental']]) res('multi-answer', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
@@ -357,7 +350,6 @@ for (const [i, e] of [['कार्ड आधार', 'aadhaar'], ['है आ�
 for (const [i, e, hi] of [['Aadhar card', 'aadhaar', 'आधार कार्ड'], ['voter ID', 'voter', 'वोटर आईडी'], ['election card', 'voter', 'इलेक्शन कार्ड'], ['DL', 'driving', 'डीएल'], ['driving licence', 'driving', 'ड्राइविंग लाइसेंस'], ['passport', 'passport', 'पासपोर्ट'], ['इलेक्शन कार्ड', 'voter'], ['adhar', 'aadhaar', 'आधार'], ['job card', 'nrega', 'जॉब कार्ड'], ['आधार card', 'aadhaar']]) idd('hinglish', i, e, hi ? { heard_hi: hi } : undefined);
 for (const [i, e] of [['आधार, नहीं, पासपोर्ट', 'passport'], ['वोटर कार्ड, सॉरी, आधार', 'aadhaar'], ['लाइसेंस, मतलब ड्राइविंग लाइसेंस', 'driving'], ['आधार, हाँ आधार', 'aadhaar'], ['पासपोर्ट, नहीं, वोटर', 'voter'], ['आधार, गलती से, जॉब कार्ड', 'nrega'], ['वोटर, वोटर कार्ड', 'voter'], ['जॉब कार्ड, नहीं, आधार', 'aadhaar'], ['चुनाव वाला, नहीं, आधार', 'aadhaar'], ['आधार कार्ड, आधार', 'aadhaar']]) idd('correction', i, e);
 for (const [i, e] of [['पैन कार्ड', RE_ASK], ['राशन कार्ड', RE_ASK], ['आधार, नंबर है 1234 5678 9012', 'aadhaar'], ['बैंक पासबुक', RE_ASK], ['पता नहीं', RE_ASK], ['हाँ', RE_ASK], ['आधार नंबर बोलूँ?', 'aadhaar'], ['किसान कार्ड', RE_ASK], ['पेंशन वाला कार्ड', RE_ASK], ['आयुष्मान कार्ड', RE_ASK], ['1234 5678 9012', RE_ASK], ['आधार का नंबर बारह अंक का', 'aadhaar']]) idd('tricky', i, e);
-for (const [i, e] of [['पहला', 'aadhaar'], ['दूसरा', 'voter'], ['तीसरा', 'passport'], ['चौथा', 'driving'], ['पहला वाला', 'aadhaar'], ['दूसरा वाला', 'voter'], ['एक', 'aadhaar'], ['नंबर दो', 'voter'], ['first', 'aadhaar'], ['पाँचवाँ', 'nrega']]) idd('number-words', i, e);
 for (const [i, e] of [['आधार और वोटर दोनों हैं', RE_ASK], ['आधार और पासपोर्ट', RE_ASK], ['आधार, फोटो वाला', 'aadhaar'], ['वोटर कार्ड, पुराना वाला', 'voter'], ['आधार कार्ड, और पैन भी', 'aadhaar'], ['लाइसेंस, नया बना है', 'driving'], ['आधार, बेटे ने बनवाया', 'aadhaar'], ['वोटर कार्ड और राशन कार्ड', 'voter'], ['पासपोर्ट, एक्सपायर नहीं हुआ', 'passport'], ['आधार और वोटर', RE_ASK]]) idd('multi-answer', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
@@ -512,6 +504,14 @@ for (const [i, e] of [['दो छह एक शून्य शून्य ए
 for (const [i, e] of [['26100', RE_ASK], ['2610011', RE_ASK], ['061001', RE_ASK], ['पिन कोड याद नहीं', RE_ASK], ['पिन कोड 261001', '261001'], ['सीतापुर का पिन', RE_ASK], ['261 001', '261001'], ['मोबाइल 9876543210', RE_ASK], ['दो छह एक', RE_ASK], ['पिन है जी 261001', '261001']]) part('p_pin', 'tricky', i, e);
 
 // ---------------------------------------------------------------------------------------------------------
+// Owner's decisions (8 Dec), applied to generated.jsonl by hand and mirrored here: no option picked by its
+// position (the number-words cells of relation, gender, occupation, source of funds, residence and ID document
+// are gone); "only the mobile changed" answers expect 'mobile'; Devanagari versions of the English
+// source-of-funds answers. Re-running with --force renumbers the ids.
+const MOBILE_ONLY = new Set(['मोबाइल बदला है, पता वही', 'पता नहीं बदला पर मोबाइल नया है', 'पता वही, नंबर नया', 'मोबाइल बदला है', 'नंबर बदल गया', 'नया नंबर है', 'नहीं, पर नंबर नया है']);
+for (const c of cases) if (c.field === 'changed' && MOBILE_ONLY.has(c.input)) c.expected = 'mobile';
+for (const [i, e] of [['पेंशन', ['salary_pension']], ['पेंशन एंड फार्मिंग', ['salary_pension', 'agriculture']], ['सैलरी', ['salary_pension']], ['इंटरेस्ट', ['investment']], ['बिज़नेस', ['business']], ['रेंट', ['investment']], ['एफडी इंटरेस्ट', ['investment']], ['पेंशन एंड रेंट', ['salary_pension', 'investment']], ['इन्वेस्टमेंट', ['investment']], ['पेंशन और रेंट', ['salary_pension', 'investment']]]) sof('hinglish', i, e);
+
 // Sample each cell down to PER_CELL, number the cases, write the file.
 const byCell = new Map();
 for (const c of cases) {

@@ -7,11 +7,9 @@
 // The split ranks each field's cases by a seeded hash of their id, so deleting a case moves at most one other
 // case across the line, and re-running never reshuffles.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { readCases, parseCsv, CASES_DIR } from './lib/cases.js';
-
-const SEED = 'bol-form-evals-2026-12-08';
-const DEV_SHARE = 0.7;
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readCases, parseCsv, CASES_DIR, caseFiles, READ_ONLY } from './lib/cases.js';
+import { assignSplit } from './lib/split.js';
 
 // 1. mine.csv -> mine.jsonl
 const csvPath = new URL('mine.csv', CASES_DIR);
@@ -45,24 +43,12 @@ function parseExpected(raw) {
   return raw;
 }
 
-// 2. the split
-function hash(text) {
-  let h = 2166136261;
-  for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
-  return h;
-}
-const files = readdirSync(CASES_DIR).filter((f) => f.endsWith('.jsonl'));
-const all = files.flatMap((file) => readCases(file).map((c) => ({ ...c, _file: file })));
-const byField = new Map();
-for (const c of all) byField.set(c.field, [...(byField.get(c.field) || []), c]);
-for (const list of byField.values()) {
-  list.sort((a, b) => hash(SEED + a.id) - hash(SEED + b.id) || a.id.localeCompare(b.id));
-  const dev = Math.round(list.length * DEV_SHARE);
-  list.forEach((c, i) => (c.split = i < dev ? 'dev' : 'heldout'));
-}
+// 2. the split (files in READ_ONLY, like neon.jsonl, are never rewritten: the runner splits them as it reads)
+const files = caseFiles().filter((f) => !READ_ONLY.has(f));
+const all = assignSplit(files.flatMap((file) => readCases(file).map((c) => ({ ...c, _file: file }))));
 for (const file of files) {
   const lines = all.filter((c) => c._file === file).map(({ _file, ...c }) => JSON.stringify(c));
   writeFileSync(new URL(file, CASES_DIR), lines.join('\n') + '\n');
 }
 const count = (split) => all.filter((c) => c.split === split).length;
-console.log(`split: ${count('dev')} dev, ${count('heldout')} held-out, over ${byField.size} fields (${files.join(', ')})`);
+console.log(`split: ${count('dev')} dev, ${count('heldout')} held-out (${files.join(', ')}; ${[...READ_ONLY].join(', ')} split when read)`);
