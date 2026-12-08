@@ -21,11 +21,21 @@ import { stopMicMeters } from './lib/micLevel.js';
 import { parseTrapParam } from './lib/trap.js';
 import { getDemo } from './demo/scripts.js';
 import DemoBanner from './components/DemoBanner.jsx';
+import { SessionTools, StoredSessions } from './components/SessionTools.jsx';
+import { withSessionLog, sessionExport } from './engine/sessionLog.js';
+import { parseSessionParam, saveSession } from './lib/session.js';
+
+// The flow reducer, plus the research session log (?session=S1; off unless asked for, never in a demo).
+const appReduce = withSessionLog(reduce);
+// The speaker id of a research session, from the URL; null (no logging) otherwise.
+const SESSION_SPEAKER = typeof window === 'undefined' ? null : parseSessionParam(window.location.search);
 
 export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
   const [speech] = useState(() => withDemo(createSpeech(browserSpeechEnv())));
-  const [state, dispatch] = useReducer(reduce, { forms: FORMS }, initialState);
+  const [state, rawDispatch] = useReducer(appReduce, { forms: FORMS }, initialState);
+  // Every action carries the time it happened (the session log's timestamps; the flow ignores it).
+  const dispatch = useCallback((action) => rawDispatch(action.at ? action : { ...action, at: Date.now() }), []);
   // A demo session never opens the print dialog by itself: its printed screen shows the form and a Print button.
   const demoSession = useRef(false);
   const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print() });
@@ -66,7 +76,8 @@ export default function App() {
     speech.demo.clear();
     speech.prime();
     // Read-back check for user sessions (?trap=fieldA,fieldB): real sessions only, never a demo.
-    dispatch({ type: 'START', now: Date.now(), canListen, trap: parseTrapParam(window.location.search) });
+    // Research session log (?session=S1): real sessions only, never a demo.
+    dispatch({ type: 'START', now: Date.now(), canListen, trap: parseTrapParam(window.location.search), session: SESSION_SPEAKER });
   };
 
   // Demo mode: the same START, with every answer coming from the script (the mic is never opened).
@@ -96,6 +107,17 @@ export default function App() {
     trapLogged.current = state.trapLog.length;
     window.__bolformTrapLog = state.trapLog;
   }, [state.trapLog]);
+
+  // Research session: keep a copy after every turn (the last 5 sessions), in case the tab closes.
+  useEffect(() => {
+    if (!state.session?.turns.length) return;
+    try {
+      saveSession(window.localStorage, sessionExport(state));
+    } catch {
+      /* storage turned off: the export button still works */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.session]);
 
   // Back at the start screen (finished, timed out, declined): the demo is over.
   useEffect(() => {
@@ -137,7 +159,12 @@ export default function App() {
   let screen;
   switch (state.phase) {
     case 'idle':
-      screen = <StartScreen onStart={start} onDemo={startDemo} speech={speech} />;
+      screen = (
+        <>
+          {SESSION_SPEAKER && <StoredSessions speaker={SESSION_SPEAKER} onDeleted={() => dispatch({ type: 'SESSION_DELETE' })} />}
+          <StartScreen onStart={start} onDemo={startDemo} speech={speech} />
+        </>
+      );
       break;
     case 'language':
     case 'consent':
@@ -159,11 +186,16 @@ export default function App() {
       screen = (
         <ReviewScreen state={state} status={status} dispatch={dispatch}>
           {controls}
+          <SessionTools state={state} dispatch={dispatch} />
         </ReviewScreen>
       );
       break;
     case 'printed':
-      screen = <AfterPrint state={state} status={status} dispatch={dispatch} demo={demoSession.current} />;
+      screen = (
+        <AfterPrint state={state} status={status} dispatch={dispatch} demo={demoSession.current}>
+          <SessionTools state={state} dispatch={dispatch} />
+        </AfterPrint>
+      );
       break;
     default:
       screen = null;
@@ -194,7 +226,11 @@ export default function App() {
         </main>
 
         <footer className="footer">
-          <span lang="en">Mock data only. Nothing you say is stored.</span>
+          <span lang="en">
+            {SESSION_SPEAKER
+              ? `Research session ${SESSION_SPEAKER}: answers are logged on this device until exported or deleted. Mock data only.`
+              : 'Mock data only. Nothing you say is stored.'}
+          </span>
           <a href="/lab.html">Speech lab</a>
         </footer>
         {VOICE_DEBUG && <VoiceDebug speech={speech} />}

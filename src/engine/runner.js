@@ -5,6 +5,8 @@
 // Half-duplex (T5) is enforced inside speech.js as well: listen() waits for speech to end plus 300 ms.
 // The runner itself has no React in it; useFlowRunner in App wires it to the reducer.
 
+import { listenSummary } from '../lib/session.js';
+
 /**
  * @param {object} deps
  * @param {ReturnType<import('../lib/speech.js').createSpeech>} deps.speech
@@ -34,6 +36,7 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
       await speech.speak(text, { lang });
       if (!live()) return;
     }
+    const questionEnd = speech.now ? speech.now() : null;
 
     if (!turn.listen) {
       onStatus({ mode: 'idle', interim: '' });
@@ -49,8 +52,11 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
     });
     if (!live() || heard.type === 'cancelled') return;
     onStatus({ mode: 'idle', interim: '' });
-    if (heard.type === 'result') dispatch({ type: 'ANSWER', alternatives: heard.alternatives, via: 'voice' });
-    else dispatch({ type: 'RECOG_ERROR', error: heard.error });
+    // For research sessions (?session): interim and final texts, errors and delays from the end of the question.
+    const report = questionEnd !== null && speech.voiceReport ? speech.voiceReport() : null;
+    const listen = report?.listenStartedAt != null ? { listen: listenSummary(report.timeline, report.listenStartedAt - questionEnd) } : {};
+    if (heard.type === 'result') dispatch({ type: 'ANSWER', alternatives: heard.alternatives, via: 'voice', ...listen });
+    else dispatch({ type: 'RECOG_ERROR', error: heard.error, ...listen });
   }
 
   function stop() {

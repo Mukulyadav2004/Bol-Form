@@ -26,7 +26,7 @@ const CLEARED = {
   en: 'Your details are cleared automatically in one minute.',
 };
 
-export default function AfterPrint({ state, status, dispatch, demo = false }) {
+export default function AfterPrint({ state, status, dispatch, demo = false, children = null }) {
   if (demo) {
     return (
       <div className="review">
@@ -77,6 +77,7 @@ export default function AfterPrint({ state, status, dispatch, demo = false }) {
         <NewFormButton dispatch={dispatch} />
       </div>
       <Say text={CLEARED} lang={state.lang} className="after-print__note" />
+      {children}
     </section>
   );
 }

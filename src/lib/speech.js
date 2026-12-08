@@ -451,6 +451,7 @@ export function createSpeech(env) {
     if (activeRecognition) activeRecognition.cancel(); // never two sessions at once
     const t0 = now();
     timeline = [];
+    setReport({ listenStartedAt: t0 }); // research sessions measure delays from the end of the question
     const log = (type, detail) => record(t0, type, detail);
 
     return new Promise((resolve) => {
@@ -673,5 +674,7 @@ export function createSpeech(env) {
     cancelAll,
     isListening: () => Boolean(activeRecognition),
     canListen: () => Boolean(Recognition),
+    /** The clock the timeline and listenStartedAt use (performance.now in the browser). */
+    now,
   };
 }
