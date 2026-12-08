@@ -231,6 +231,7 @@
     {
       "id": "changed",
       "type": "yesno",
+      "mobile_only": true,
       "confirm": false,
       "required": true,
       "label_en": "Address or mobile changed",
@@ -335,7 +336,7 @@
       "id": "mobile",
       "type": "mobile",
       "required": false,
-      "askIf": { "field": "changed", "equals": "yes" },
+      "askIf": { "field": "changed", "in": ["yes", "mobile"] },
       "label_en": "Mobile number",
       "label_hi": "मोबाइल नंबर",
       "question_hi": "आपका मोबाइल नंबर क्या है? न बदला हो तो बोलिए, छोड़ो।",
@@ -545,7 +546,7 @@
               "style": "ticks",
               "options": [
                 { "label": "There is no change in my mailing/permanent address/contact number", "tick": { "field": "changed", "equals": "no" } },
-                { "label": "I wish to change my mailing/permanent address/contact details as below", "tick": { "field": "changed", "equals": "yes" } }
+                { "label": "I wish to change my mailing/permanent address/contact details as below", "tick": { "field": "changed", "in": ["yes", "mobile"] } }
               ]
             }
           ],

@@ -81,6 +81,49 @@ export function classifyYesNo(text) {
   return intent === 'unclear' ? null : intent;
 }
 
+// "Has your address or mobile changed?" can be answered "only the mobile": "मोबाइल बदला है, पता वही",
+// "पता नहीं बदला पर नंबर नया है", "नया नंबर है". Each clause is read for what it is about (mobile, address)
+// and what it says about it (changed, same); a clause with only "…भी" carries the last one over.
+const MOBILE_WORDS = set('मोबाइल मोबाईल फ़ोन फोन नंबर नम्बर सिम mobile phone number sim contact कांटेक्ट');
+const ADDRESS_WORDS = set('पता पते घर मकान जगह address house ghar');
+const CHANGE_WORDS = set('बदला बदली बदले बदल बदलवाया नया नई नए changed change new चेंज शिफ्ट shift shifted');
+const SAME_WORDS = set('वही वहीं वोही पुराना पुरानी पुराने same old');
+const ALSO_WORDS = set('भी also too');
+const CLAUSE_BREAK = set('और पर लेकिन मगर किंतु and but');
+
+/** 'mobile' when only the mobile number changed (the address did not, or wasn't mentioned); otherwise null. */
+export function classifyChange(text) {
+  const clauses = [];
+  for (const part of String(text ?? '').split(/[,।.;!?]+/)) {
+    let clause = [];
+    for (const t of answerTokens(part)) {
+      if (CLAUSE_BREAK.has(t)) {
+        if (clause.length) clauses.push(clause);
+        clause = [];
+      } else clause.push(t);
+    }
+    if (clause.length) clauses.push(clause);
+  }
+  const state = { mobile: null, address: null };
+  let last = null;
+  for (const clause of clauses) {
+    // "घर नंबर", "मकान नंबर" is about the house, not the phone.
+    const mobile = clause.some((t, i) => MOBILE_WORDS.has(t) && !(['नंबर', 'नम्बर', 'number'].includes(t) && ADDRESS_WORDS.has(clause[i - 1])));
+    const address = clause.some((t) => ADDRESS_WORDS.has(t));
+    const negated = clause.some((t) => NEGATIONS.has(t));
+    const changes = clause.some((t) => CHANGE_WORDS.has(t));
+    let said = null;
+    if (clause.some((t) => SAME_WORDS.has(t)) || (negated && changes)) said = 'same';
+    else if (changes) said = 'changed';
+    else if (clause.some((t) => ALSO_WORDS.has(t))) said = last;
+    if (said) last = said;
+    if (!said) continue;
+    if (mobile) state.mobile = said;
+    if (address) state.address = said;
+  }
+  return state.mobile === 'changed' && state.address !== 'changed' ? 'mobile' : null;
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Choosing one option (the language, the form, gender, nominee relation…). Options come from the schema:
 //   { id, label_hi, label_en, keywords: [...] }   keywords: Hindi, Hinglish, English, Devanagari English

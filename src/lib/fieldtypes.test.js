@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validate, validateBand, validatePan, validateYesNo, validateAccount, explainError } from './validators.js';
 import { initialState, reduce } from '../engine/flow.js';
 import { FORMS } from '../forms/index.js';
-import { choiceOptions } from '../print/layout.js';
+import { choiceOptions, printPages } from '../print/layout.js';
 
 const BANDS = [
   { id: 'lt50k', label_en: '<50,000', label_hi: 'पचास हज़ार से कम', min: 0, max: 49999 },
@@ -125,5 +125,61 @@ describe('multiple choice: source of funds can tick several boxes', () => {
   it('occupation stays single choice: two of its options heard is a tie, asked again', () => {
     expect(validate(field('occupation'), 'रिटायर हूँ और खेती करता हूँ').ok).toBe(false);
     expect(validate(field('occupation'), 'रिटायर हूँ').value).toBe('retired');
+  });
+});
+
+describe('"पता या मोबाइल बदला?": only the mobile (owner decision, 8 Dec)', () => {
+  const changed = FORMS.find((f) => f.id === 'rekyc').fields.find((f) => f.id === 'changed');
+  it.each([
+    ['मोबाइल बदला है, पता वही', 'mobile'],
+    ['पता नहीं बदला पर मोबाइल नया है', 'mobile'],
+    ['पता वही, नंबर नया', 'mobile'],
+    ['नया नंबर है', 'mobile'],
+    ['नंबर बदल गया', 'mobile'],
+    ['नहीं, पर नंबर नया है', 'mobile'],
+    ['हाँ, पता बदला और मोबाइल भी', 'yes'],
+    ['हाँ, मोबाइल 9876543210 है', 'yes'],
+    ['मोबाइल नहीं बदला, पता भी वही', 'no'],
+    ['नहीं', 'no'],
+  ])('%s -> %s', (said, value) => {
+    expect(validate(changed, said)).toMatchObject({ ok: true, value });
+  });
+
+  it.each(['पता बदला और मोबाइल भी', 'घर बदल लिया है', 'मकान नंबर बदला है'])('the address changed too: never "mobile" (%s)', (said) => {
+    expect(validate(changed, said).value).not.toBe('mobile');
+  });
+
+  it('ticks "I wish to change", asks only the new mobile number, then skips the address', () => {
+    let state = reduce(initialState({ forms: FORMS }), { type: 'START', now: 0, canListen: true });
+    const say = (text) => (state = reduce(state, { type: 'ANSWER', alternatives: [text], via: 'voice' }));
+    for (const a of ['हिंदी', 'हाँ', 'री केवाईसी']) say(a);
+    const form = FORMS.find((f) => f.id === 'rekyc');
+    const before = form.fields.slice(0, form.fields.findIndex((f) => f.id === 'changed'));
+    const values = Object.fromEntries(before.map((f) => [f.id, { value: 'x', display: 'X' }]));
+    state = { ...state, fieldId: 'changed', step: 'ask', values };
+    say('मोबाइल बदला है, पता वही');
+    expect(state.values.changed).toMatchObject({ value: 'mobile', display: 'MOBILE ONLY' });
+    expect(state.fieldId).toBe('mobile');
+    say('9876543210');
+    say('हाँ');
+    expect(state.values.mobile.value).toBe('9876543210');
+    expect(state.fieldId).toBe('place'); // no address questions
+    const { pages } = printPages(form, { ...state.values, changed: state.values.changed }, 0);
+    const ticks = pages[0].rows.flat().filter((c) => c.style === 'choice').flatMap((c) => c.options);
+    expect(ticks.find((o) => o.label.startsWith('I WISH TO CHANGE') || o.label.startsWith('I wish to change'))).toMatchObject({ ticked: true });
+    expect(ticks.find((o) => /^there is no change/i.test(o.label))).toMatchObject({ ticked: false });
+  });
+});
+
+describe('the date of birth read-back always says the full year', () => {
+  const dob = FORMS.find((f) => f.id === 'rekyc').fields.find((f) => f.id === 'dob');
+  it.each([
+    ['अगस्त दस सैंतालीस', 'दस अगस्त उन्नीस सौ सैंतालीस', '10 August 1947'],
+    ['15-3-58', 'पंद्रह मार्च उन्नीस सौ अट्ठावन', '15 March 1958'],
+    ['10 अगस्त 47', 'दस अगस्त उन्नीस सौ सैंतालीस', '10 August 1947'],
+  ])('%s -> %s', (said, hi, en) => {
+    const result = validate(dob, said, { today: new Date('2026-12-08') });
+    expect(result.speech).toEqual({ hi, en });
+    expect(result.speech.hi).toMatch(/उन्नीस सौ/);
   });
 });

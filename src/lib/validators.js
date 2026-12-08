@@ -9,7 +9,7 @@
 // Failure: { ok: false, error: { code, ...details } }. explainError() turns it into one short sentence.
 
 import { toBlockCapitals } from './translit.js';
-import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo } from './commands.js';
+import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo, classifyChange } from './commands.js';
 import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
@@ -137,7 +137,11 @@ export function validatePan(text) {
 }
 
 /** A yes/no question ("क्या पता बदला है?"): value 'yes' or 'no', by the same matcher as every read-back. */
-export function validateYesNo(text) {
+export function validateYesNo(text, { mobileOnly = false } = {}) {
+  // "पता या मोबाइल बदला?": "only the mobile" ticks the change box but asks only for the new mobile number.
+  if (mobileOnly && classifyChange(text) === 'mobile') {
+    return { ok: true, value: 'mobile', display: 'MOBILE ONLY', speech: { hi: 'सिर्फ़ मोबाइल नंबर बदला है', en: 'only the mobile number changed' } };
+  }
   const answer = classifyYesNo(text);
   if (answer === 'yes') return { ok: true, value: 'yes', display: 'YES', speech: { hi: 'हाँ', en: 'yes' } };
   if (answer === 'no') return { ok: true, value: 'no', display: 'NO', speech: { hi: 'नहीं', en: 'no' } };
@@ -296,7 +300,7 @@ export function validate(field, text, options = {}) {
     case 'pan':
       return validatePan(text);
     case 'yesno':
-      return validateYesNo(text);
+      return validateYesNo(text, { mobileOnly: field.mobile_only === true });
     case 'band':
       return validateBand(text, field.bands);
     case 'amount':
