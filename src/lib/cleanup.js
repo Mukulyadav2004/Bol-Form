@@ -19,10 +19,13 @@
 
 import { wordKey, wordKeys } from './text.js';
 import { SCRUBBED } from './privacy.js';
+import { isNumberWord } from './numbers.js';
 
 const set = (words) => new Set(wordKeys(words));
 
-const POLITE = set('हाँ हां हा जी हांजी जीहाँ अच्छा अच्छा अरे वो वह देखो देखिए देखिये सुनो सुनिए सुनिये साहब साहिब सर मैडम बेटा बेटी भैया भइया दीदी तो अब हम्म हम उम्म उम अं ओके ok okay haan ji achha are dekho sahab beta हम्मम लिख लिखो लिखिए लिखिये लो दो दीजिए दीजिये लीजिए लीजिये');
+const POLITE = set('हाँ हां हा जी हांजी जीहाँ अच्छा अच्छा अरे वो वह देखो देखिए देखिये सुनो सुनिए सुनिये साहब साहिब सर मैडम बेटा बेटी भैया भइया दीदी तो अब हम्म हम उम्म उम अं ओके ok okay haan ji achha are dekho sahab beta हम्मम');
+// "लिख लो", "लिख दो": before a name only ("दो" at the start of an address is a house number).
+const WRITE = set('लिख लिखो लिखिए लिखिये लिखना लो दो दीजिए दीजिये लीजिए लीजिये');
 const TITLES = set('श्री श्रीमती श्रीमति श्रीमान मिस्टर मिसेज मिसेज़ मिस डॉक्टर डॉ डाक्टर स्वर्गीय स्वर्गीया स्वर्गवासी स्व late लेट मरहूम marhoom shri smt mr mrs dr');
 const POSSESSIVE = set('मेरा मेरी मेरे मेरो हमारा हमारी हमारे हमार हमर हमरे मोर मोरे म्हारो म्हारा म्हारे म्हारी उनका उनकी उनके उनकर उनको उनकी my mera meri hamara our का की के रो रा री को कर ka ki ke');
 const NAME_WORDS = set('नाम नाव नांव नेम name naam nam');
@@ -80,8 +83,8 @@ function dropRestarts(tokens) {
     const next = all[i + 1];
     return !(next && next[0].key.startsWith(s[0].key));
   });
-  // The same word twice in a row: "मोहन मोहन प्रसाद"
-  return kept.flat().filter((t, i, all) => i === 0 || t.key !== all[i - 1].key);
+  // The same word twice in a row: "मोहन मोहन प्रसाद" (not digits: "शून्य शून्य" in a PIN code is two zeros)
+  return kept.flat().filter((t, i, all) => i === 0 || t.key !== all[i - 1].key || isNumberWord(coreOf(t.raw)));
 }
 
 /** After the last self-repair marker, if anything is left there. */
@@ -104,7 +107,7 @@ function afterCarrier(tokens, someoneElse) {
     const relative = RELATIVES.has(prev) || (POSSESSIVE.has(prev) && RELATIVES.has(prev2));
     const carrier = prev === undefined || POLITE.has(prev) || SELF.has(prev) || FULL.has(prev) || (POSSESSIVE.has(prev) && !RELATIVES.has(prev2)) || relative;
     if (!carrier || (relative && !someoneElse)) continue;
-    const rest = dropLead(tokens.slice(i + 1), COPULA, POLITE, POSSESSIVE);
+    const rest = dropLead(tokens.slice(i + 1), COPULA, POLITE, WRITE, POSSESSIVE);
     if (rest.length && !TAIL.has(rest[0].key)) return rest;
   }
   return null;
@@ -129,7 +132,7 @@ export function cleanFreeText(text, { kind = 'text', someoneElse = false } = {})
     // A question back is not an answer: "आधार में रामू है और बैंक में रामेश्वर, कौन सा लिखूं?"
     if (tokens.some((t) => QUESTION.has(t.key))) return '';
     tokens = afterCarrier(tokens, someoneElse) ?? tokens;
-    const lead = [POLITE, TITLES, POSSESSIVE, NAME_WORDS, COPULA, SELF, FULL, NEGATION, ...(someoneElse ? [RELATIVES] : [])];
+    const lead = [POLITE, WRITE, TITLES, POSSESSIVE, NAME_WORDS, COPULA, SELF, FULL, NEGATION, ...(someoneElse ? [RELATIVES] : [])];
     tokens = dropLead(tokens, ...lead);
     const written = tokens.findIndex((t) => IN.has(t.key));
     if (written > 0 && written <= 3 && tokens.slice(0, written).every((t) => DOCUMENTS.has(t.key))) tokens = dropLead(tokens.slice(written + 1), ...lead);

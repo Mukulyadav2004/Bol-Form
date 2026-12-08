@@ -302,7 +302,9 @@ export function validate(field, text, options = {}) {
  * 'address_unclear' (nothing usable, only fillers).
  */
 export function validateAddressPart(field, text, { fields = [], answered = [] } = {}) {
-  const { slots, none } = extractAddress(text, { current: field.slot });
+  const cleaned = cleanFreeText(text, { kind: 'address' }); // "हाँ जी, पानी की टंकी के पास" -> "पानी की टंकी के पास"
+  if (!cleaned) return fail('address_unclear');
+  const { slots, none } = extractAddress(cleaned, { current: field.slot });
   const done = new Set(answered);
   // Only the parts of the same address: the permanent and the mailing address are separate groups.
   const group = field.group ?? null;
