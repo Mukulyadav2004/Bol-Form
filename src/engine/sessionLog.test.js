@@ -52,7 +52,7 @@ describe('research session log', () => {
     const state = play({}, ...opening, keypad, 'हाँ');
     const [typed, confirmed] = state.session.turns.slice(-2);
     expect(typed).toMatchObject({ fieldId: 'customer_id', via: 'keypad', heard: ['•••••••89'], understood: { value: '•••••••89', display: '•••••••89' }, outcome: 'read-back' });
-    expect(confirmed).toMatchObject({ fieldId: 'customer_id', outcome: 'saved', saved: { customer_id: { value: '•••••••89' } } });
+    expect(confirmed).toMatchObject({ fieldId: 'customer_id', heard: ['हाँ'], outcome: 'saved', saved: { customer_id: { value: '•••••••89' } } });
     expect(JSON.stringify(sessionExport(state))).not.toMatch(/1234|6789/);
   });
 

@@ -140,7 +140,8 @@ function runCase(c) {
 // ---------------------------------------------------------------------------------------------------------
 
 const SOURCE = arg('source', null); // e.g. --source real-bug
-const cases = readAllCases().filter((c) => (SPLIT === 'all' || c.split === SPLIT) && (!SOURCE || c.source === SOURCE));
+const unlabelled = readAllCases().filter((c) => c.needs_label).length; // real-user cases waiting for a hand label
+const cases = readAllCases().filter((c) => !c.needs_label && (SPLIT === 'all' || c.split === SPLIT) && (!SOURCE || c.source === SOURCE));
 const results = cases.map((c) => {
   const { outcome, spellingFor } = runCase(c);
   const { result, detail } = scoreCase(c, outcome, { spellingFor });
@@ -164,4 +165,5 @@ const count = (r) => results.filter((x) => x.result === r).length;
 console.log(
   `${results.length} cases (${SPLIT}): ${count('correct')} correct, ${count('near')} near, ${count('safe-failure')} safe failures, ${count('false-accept')} FALSE ACCEPTS`,
 );
+if (unlabelled) console.log(`${unlabelled} real-user cases skipped: they need a hand label (needs_label)`);
 console.log(`-> evals/report.md, evals/results/${stem}.json`);

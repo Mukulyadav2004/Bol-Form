@@ -25,7 +25,7 @@ export function listenSummary(timeline = [], offsetMs = 0) {
   const texts = (kind) =>
     timeline
       .filter((e) => e.type === 'result' && e.detail.startsWith(kind))
-      .map((e) => ({ ms: e.ms + offsetMs, text: e.detail.slice(kind.length + 1).replace(/^"|"$/g, '') }));
+      .map((e) => ({ ms: Math.round(e.ms + offsetMs), text: e.detail.slice(kind.length + 1).replace(/^"|"$/g, '') }));
   const first = (types) => timeline.find((e) => types.includes(e.type));
   const speech = first(['speechstart']) || first(['result']);
   const finals = texts('final');

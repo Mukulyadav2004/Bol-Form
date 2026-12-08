@@ -47,6 +47,8 @@ name corrected by the read-back, a rambling address split into parts. The demo e
 - Hindi speech needs a Hindi voice (Lekha on a Mac, or Chrome's "Google हिन्दी"); without one the questions are shown,
   not spoken.
 - `?debug=1` shows which voice speaks and a timeline of each listen.
+- `?session=S1` (user research only): logs every turn on this device (no audio); **Export session** on the review
+  and done screens, **Delete all session data** to remove it. See [docs/RESEARCH_SESSIONS.md](docs/RESEARCH_SESSIONS.md).
 - `?trap=name,income` (user research only): the first read-back of those fields says a deliberately wrong value once,
   to see whether people notice; answers are logged to the console. The real value is always what gets printed.
 

@@ -440,6 +440,35 @@ end (PAN keypad, address skipped, ends on the form with Print, no mic, no JS err
 - The employer-type boxes of the real form (Private Limited, Government…) are not asked; occupation covers it.
 - A relation other than son, daughter or wife (S/o, D/o, W/o) isn't on the form and is asked again.
 
+## Research session mode (8 Dec)
+
+**What works**
+- `?session=S1` logs every turn of a real session in memory and keeps a copy of the last 5 sessions in localStorage.
+  It is off by default, never on in demo mode, and records no audio. Each turn holds the time, field, question,
+  every alternative, interim and final texts, delays from the end of the question, what was understood and saved,
+  the outcome (saved, read-back, correction, re-ask, handoff, skipped…), how the answer came in (voice, typed,
+  keypad, button), attempts, the trap read-back and whether it was caught, and recognition errors. Keypad entries
+  are masked.
+- **💾 Export session** on the review and done screens downloads `S1_<date>_<time>.json`. In session mode the start
+  screen lists the stored sessions to export. **Delete all session data** removes them.
+- `node evals/import-session.js <export.json>` turns a session into eval cases (source `real-user`), using the
+  speaker's mock card in `evals/cards/re-kyc-cards.json`. Turns where the kept value differs from the card are
+  flagged `needs_label`, and the runner skips them until they are labelled. How to run one:
+  [RESEARCH_SESSIONS.md](RESEARCH_SESSIONS.md).
+
+**How it was checked:** 809 unit tests (the log from real reducer runs, masking, trap caught and missed, handoff,
+storage that throws, a session through the importer). In headless Chrome on the dev server with
+`?session=S1&trap=name`, a scripted Re-KYC reached review: 30 turns logged, the keypad masked, the trap shown and
+caught, and the Export and Delete buttons on screen. Export downloaded `S1_2026-12-08_1107.json` (masked, no
+customer ID in it). Delete emptied storage. A demo started with `?session=S1` logged nothing. Importing that
+export gave 27 cases, 2 of them flagged.
+
+**New limitations**
+- If the browser is killed or crashes, the last few localStorage writes can be lost (seen when headless Chrome was
+  killed). Export before closing the tab.
+- A deliberate change from the card can't be told apart from a missed misrecognition, so both are flagged for a
+  hand label.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

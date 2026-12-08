@@ -83,7 +83,9 @@ export function describeStep(prev, action, next, startedAt = prev.startedAt) {
     trap = { ...(trap || {}), answered: entry.field, said: entry.said, caught: entry.said !== 'yes' };
   }
 
-  const heard = Array.isArray(action.alternatives) ? action.alternatives.map((a) => (secret ? mask(a) : String(a))) : null;
+  // Only what was typed on the keypad is masked; "हाँ" to the customer ID's read-back is kept as said.
+  const typedSecret = secret && action.via === 'keypad';
+  const heard = Array.isArray(action.alternatives) ? action.alternatives.map((a) => (typedSecret ? mask(a) : String(a))) : null;
   const say = prev.turn?.say;
   return {
     at,
@@ -95,7 +97,7 @@ export function describeStep(prev, action, next, startedAt = prev.startedAt) {
     question: say ? say[prev.lang] ?? say.hi ?? null : null,
     via: action.via ?? (['YES', 'NO', 'COMMAND', 'CHOOSE_FORM', 'SET_LANG', 'EDIT', 'PRINT'].includes(action.type) ? 'button' : action.type === 'ANSWER' ? 'voice' : null),
     heard,
-    listen: secret ? null : action.listen ?? null,
+    listen: typedSecret ? null : action.listen ?? null,
     error: action.error?.code ?? null,
     understood,
     saved: savedIds.length ? saved : null,
