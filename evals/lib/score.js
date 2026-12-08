@@ -30,15 +30,22 @@ export function soundAlike(text) {
 /** A landmark in either style: "HANUMAN MANDIR KE PAAS" -> "NEAR HANUMAN MANDIR" (also KE SAMNE, KE PEECHHE). */
 export function landmarkForm(text) {
   const s = String(text).toUpperCase().replace(/\s+/g, ' ').trim();
+  if (s.startsWith('IN FRONT OF ')) return `OPPOSITE ${s.slice(12)}`;
   const m = /^(.+?) KE (PAAS|PAS|NAZDEEK|NAJDEEK|SAMNE|SAAMNE|SAMANE|PICHHE|PEECHHE|PICHE|PEECHE|PEECHE)$/.exec(s);
   if (!m) return s;
   const kind = /^(PAAS|PAS|NAZDEEK|NAJDEEK)$/.test(m[2]) ? 'NEAR' : /^S/.test(m[2]) ? 'OPPOSITE' : 'BEHIND';
   return `${kind} ${m[1]}`;
 }
 
+/**
+ * The city / town / village box holds the name only; "VILLAGE" is added when the address line is printed. So
+ * "VILLAGE BALEVA", "VILL BALEVA" and "BALEVA" are the same box value.
+ */
+export const placeForm = (text) => String(text).toUpperCase().replace(/\s+/g, ' ').trim().replace(/^(VILLAGE|VILL|GRAM|GAON|GAANV) /, '');
+
 /** 'exact' | 'near' | null: a name or place against the expected spelling. */
-export function matchSpelling(got, expected, { landmark = false } = {}) {
-  const norm = (v) => (landmark ? landmarkForm(v) : String(v ?? '').trim().toUpperCase());
+export function matchSpelling(got, expected, { landmark = false, place = false } = {}) {
+  const norm = (v) => (landmark ? landmarkForm(v) : place ? placeForm(v) : String(v ?? '').trim().toUpperCase());
   const g = norm(got);
   const e = norm(expected);
   if (g === e) return 'exact';
@@ -52,7 +59,8 @@ const sameSet = (a, b) => a.length === b.length && [...a].sort().join('|') === [
 
 /**
  * One value against an expected one: 'correct' | 'near' | 'wrong'. `spelling` is false (exact match), true
- * (a name or place: sound-alike rules), or 'landmark' (also either landmark style).
+ * (a name or place: sound-alike rules), 'landmark' (also either landmark style) or 'place' (the city box:
+ * with or without "VILLAGE").
  */
 export function compareValue(got, expected, { spelling = false } = {}) {
   if (Array.isArray(expected)) return Array.isArray(got) && sameSet(got, expected) ? 'correct' : 'wrong';
@@ -65,7 +73,7 @@ export function compareValue(got, expected, { spelling = false } = {}) {
     return m === 'near' ? 'near' : m ? 'correct' : 'wrong';
   }
   if (!spelling) return String(got) === String(expected) ? 'correct' : 'wrong';
-  const m = matchSpelling(got, expected, { landmark: spelling === 'landmark' });
+  const m = matchSpelling(got, expected, { landmark: spelling === 'landmark', place: spelling === 'place' });
   return m === 'near' ? 'near' : m ? 'correct' : 'wrong';
 }
 

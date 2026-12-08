@@ -23,6 +23,9 @@ describe('eval scoring', () => {
     expect(landmarkForm('HANUMAN MANDIR KE PAAS')).toBe('NEAR HANUMAN MANDIR');
     expect(landmarkForm('POST OFFICE KE SAMNE')).toBe('OPPOSITE POST OFFICE');
     expect(matchSpelling('HANUMAN MANDIR KE PAAS', 'NEAR HANUMAN MANDIR', { landmark: true })).toBe('exact');
+    expect(landmarkForm('IN FRONT OF PANCHAYAT BHAWAN')).toBe('OPPOSITE PANCHAYAT BHAWAN');
+    expect(matchSpelling('BALEVA', 'VILLAGE BALEVA', { place: true })).toBe('exact');
+    expect(matchSpelling('RAMPUR', 'VILL RAMPUR', { place: true })).toBe('exact');
   });
 
   it('a value: correct, near, false accept, re-ask, handoff', () => {

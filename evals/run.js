@@ -87,6 +87,7 @@ const spellingSlots = new Set(['gali', 'landmark', 'village', 'district']);
 function spellingOf(field) {
   if (!field) return false;
   if (field.type === 'address_part' && field.slot === 'landmark') return 'landmark';
+  if (field.type === 'address_part' && field.slot === 'village') return 'place';
   return ['name', 'text'].includes(field.type) || (field.type === 'address_part' && spellingSlots.has(field.slot));
 }
 
