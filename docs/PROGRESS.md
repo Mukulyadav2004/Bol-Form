@@ -470,6 +470,31 @@ export gave 27 cases, 2 of them flagged.
 - A deliberate change from the card can't be told apart from a missed misrecognition, so both are flagged for a
   hand label.
 
+## Mobile-only change and the neon evals (8 Dec)
+
+**What works**
+- Re-KYC: if only the mobile changed ("मोबाइल बदला है, पता वही"), "I wish to change" is ticked and only the new
+  mobile is asked (no address). `classifyChange` in `src/lib/commands.js`; tested with the print tick.
+- DOB read-back always speaks the full 4-digit year (test added; the speech already did).
+- The eval runner reads the owner's `evals/cases/neon.jsonl` without editing it: names are mapped to the app's,
+  `context` is applied as earlier answers or the current value, and the 70/30 split is computed per field with a
+  fixed seed. It scores handoff, explicit null, `must_not_save` (no 4+ digit run or spoken digit words in values,
+  session log or screen), variants of every kind, and a bare "जी" at a read-back as re-ask. `asr-error` and
+  planned-feature cases are reported apart.
+- First dev run, commit `06bfd9d`: 1321 scored, **855 correct, 4 near, 151 re-ask, 0 handoff, 311 false
+  accepts (23.5%)**; 40 planned-feature and 5 asr-error apart. See [evals/report.md](../evals/report.md).
+  Failures are not fixed yet (owner's instruction).
+
+**New limitations (from the eval, not fixed yet)**
+- Fillers and lead-ins are kept in names: "HAN JI SHANTI DEVI", "PITAJI KA NAM HAI …" (name 82 of 138, relative
+  name 30 of 34 false accepts).
+- The address in one sentence: the city is merged into the gali, or a PIN into the village (65 of 96).
+- Corrections inside one answer ("X नहीं, Y") are asked again for choices and dates, and add up or pick badly
+  for income and source of funds. A mobile with a correction is left blank.
+- A bare "जी" or "शायद सही है" at a read-back is taken as yes. A PAN or OTP said at a read-back stays in the log
+  and on screen.
+- "पता बदला और मोबाइल भी" and "घर बदल लिया है" are not understood as yes at "changed?".
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for
