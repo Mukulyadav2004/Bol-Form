@@ -86,3 +86,20 @@ describe('research session helpers', () => {
     expect(loadSessions(null)).toEqual([]);
   });
 });
+
+describe('the crash-safe copy: merging localStorage and IndexedDB', async () => {
+  const { mergeSessions } = await import('./sessionDb.js');
+  it('one per id, the copy with more turns, newest 5', () => {
+    const ls = [{ id: 'a', startedAt: '1', turns: [1, 2] }, { id: 'b', startedAt: '2', turns: [1] }];
+    const db = [{ id: 'a', startedAt: '1', turns: [1, 2, 3] }, { id: 'c', startedAt: '3', turns: [] }];
+    expect(mergeSessions(ls, db).map((s) => [s.id, s.turns.length])).toEqual([['a', 3], ['b', 1], ['c', 0]]);
+    const many = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, startedAt: String(i), turns: [] }));
+    expect(mergeSessions(many, []).map((s) => s.id)).toEqual(['s2', 's3', 's4', 's5', 's6']);
+  });
+  it('never throws without IndexedDB (node)', async () => {
+    const { putSessionDb, loadSessionsDb, clearSessionsDb } = await import('./sessionDb.js');
+    expect(await putSessionDb({ id: 'x' })).toBe(false);
+    expect(await loadSessionsDb()).toEqual([]);
+    expect(await clearSessionsDb()).toBe(false);
+  });
+});

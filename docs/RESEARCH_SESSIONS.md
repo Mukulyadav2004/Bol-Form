@@ -22,8 +22,9 @@ heard, what the app understood, and what happened next. Speakers answer from a m
 ## After the session
 
 1. On the review screen (or the done screen after printing), press **💾 Export session**. It downloads
-   `S4_<date>_<time>.json`. If the tab was closed, reopen `/?session=S4`: the last 5 sessions are listed at the top
-   of the start screen, each with an Export button.
+   `S4_<date>_<time>.json`. If the tab was closed or the browser crashed, reopen `/?session=S4`: the last 5
+   sessions are listed at the top of the start screen, each with an Export button (from the IndexedDB copy when
+   it has more turns).
 2. Import it as eval cases:
    ```bash
    node evals/import-session.js ~/Downloads/S4_2026-12-08_1405.json
@@ -71,6 +72,9 @@ masked (`•••••••00`, length kept). The log holds only what was sai
 
 - The times come from Chrome's events. `questionEndToSpeechStartMs` uses `speechstart`, or the first result if Chrome
   doesn't send `speechstart`.
-- If the browser crashes, its last few localStorage writes can be lost. Export before closing the tab.
+- Each turn is written the moment it is logged, to localStorage and to IndexedDB. Chrome writes localStorage
+  to disk in throttled batches: when headless Chrome was killed, localStorage kept 21 of 30 turns, while the
+  IndexedDB copy (strict durability) kept all 30, and the start screen offers the fuller copy. Still, export
+  before closing the tab.
 - A card answer the speaker changed on purpose can't be told apart from a misrecognition they missed. Both are
   flagged for a hand label.

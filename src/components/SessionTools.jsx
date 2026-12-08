@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sessionExport } from '../engine/sessionLog.js';
 import { deleteSessions, exportFileName, loadSessions } from '../lib/session.js';
+import { clearSessionsDb, loadSessionsDb, mergeSessions } from '../lib/sessionDb.js';
 
 // Research sessions (?session=S1): export the turn log as a JSON file, and delete every trace of it.
 // Only shown in a research session; never in demo mode.
@@ -31,6 +32,7 @@ function DeleteButton({ onDeleted }) {
   const remove = () => {
     if (!window.confirm('Delete all research session data on this device? This cannot be undone.')) return;
     deleteSessions(storage());
+    clearSessionsDb();
     onDeleted?.();
   };
   return (
@@ -69,6 +71,14 @@ export function SessionTools({ state, dispatch }) {
 /** On the start screen in session mode: the sessions kept on this device (the last 5), to export or delete. */
 export function StoredSessions({ speaker, onDeleted }) {
   const [list, setList] = useState(() => loadSessions(storage()));
+  // The IndexedDB copy may have turns that localStorage hadn't written to disk before a crash.
+  useEffect(() => {
+    let live = true;
+    loadSessionsDb().then((db) => live && setList((ls) => mergeSessions(ls, db)));
+    return () => {
+      live = false;
+    };
+  }, []);
   return (
     <section className="session-tools session-tools--start" aria-label="Research session">
       <p className="session-tools__note" lang="en">

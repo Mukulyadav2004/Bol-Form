@@ -24,9 +24,26 @@ import DemoBanner from './components/DemoBanner.jsx';
 import { SessionTools, StoredSessions } from './components/SessionTools.jsx';
 import { withSessionLog, sessionExport } from './engine/sessionLog.js';
 import { parseSessionParam, saveSession } from './lib/session.js';
+import { putSessionDb } from './lib/sessionDb.js';
 
 // The flow reducer, plus the research session log (?session=S1; off unless asked for, never in a demo).
-const appReduce = withSessionLog(reduce);
+const sessionReduce = withSessionLog(reduce);
+/** Store the session the moment a turn is logged (not after the render), so a crash loses nothing logged. */
+function persistSession(state) {
+  const data = sessionExport(state);
+  try {
+    saveSession(window.localStorage, data);
+  } catch {
+    /* storage turned off or full: the export button still works */
+  }
+  putSessionDb(data); // the crash-safe copy (Chrome may not have written localStorage to disk yet)
+}
+// Writing the same session again only replaces it (same id), so React calling a reducer twice is harmless.
+function appReduce(state, action) {
+  const next = sessionReduce(state, action);
+  if (next.session && next.session !== state.session && next.session.turns.length) persistSession(next);
+  return next;
+}
 // The speaker id of a research session, from the URL; null (no logging) otherwise.
 const SESSION_SPEAKER = typeof window === 'undefined' ? null : parseSessionParam(window.location.search);
 
@@ -108,16 +125,19 @@ export default function App() {
     window.__bolformTrapLog = state.trapLog;
   }, [state.trapLog]);
 
-  // Research session: keep a copy after every turn (the last 5 sessions), in case the tab closes.
+  // Research session: each turn is stored as it is logged (appReduce); store once more when the page is hidden
+  // or closed, the last moment the browser gives.
+  const latest = useRef(state);
+  latest.current = state;
   useEffect(() => {
-    if (!state.session?.turns.length) return;
-    try {
-      saveSession(window.localStorage, sessionExport(state));
-    } catch {
-      /* storage turned off: the export button still works */
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.session]);
+    const flush = () => latest.current.session?.turns.length && persistSession(latest.current);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', flush);
+    };
+  }, []);
 
   // Back at the start screen (finished, timed out, declined): the demo is over.
   useEffect(() => {

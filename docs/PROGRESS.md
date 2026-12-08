@@ -464,8 +464,9 @@ customer ID in it). Delete emptied storage. A demo started with `?session=S1` lo
 export gave 27 cases, 2 of them flagged.
 
 **New limitations**
-- If the browser is killed or crashes, the last few localStorage writes can be lost (seen when headless Chrome was
-  killed). Export before closing the tab.
+- ~~If the browser is killed, the last few localStorage writes can be lost.~~ Fixed 8 Dec: every turn is written
+  as it is logged, to localStorage and to IndexedDB (strict durability). Killed headless Chrome: localStorage
+  kept 21 of 30 turns, IndexedDB all 30, and the start screen offers the fuller copy.
 - A deliberate change from the card can't be told apart from a missed misrecognition, so both are flagged for a
   hand label.
 
