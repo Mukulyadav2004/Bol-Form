@@ -20,6 +20,14 @@ const opening = ['हिंदी', 'हाँ', 'री केवाईसी']
 const keypad = { type: 'ANSWER', alternatives: ['123456789'], via: 'keypad' };
 
 describe('research session log', () => {
+  it('never logs a sensitive number said out loud: heard and the interim texts show "•••"', () => {
+    const listen = { interim: [{ ms: 900, text: 'सीता देवी और आधार 1234 5678' }], final: [{ ms: 2100, text: 'सीता देवी और आधार 1234 5678 9012' }] };
+    const state = play({}, ...opening, keypad, 'हाँ', { type: 'ANSWER', alternatives: ['सीता देवी और आधार 1234 5678 9012'], via: 'voice', listen });
+    const turn = state.session.turns.at(-1);
+    expect(turn.heard).toEqual(['सीता देवी और आधार •••']);
+    expect(JSON.stringify(state.session)).not.toMatch(/5678/);
+  });
+
   it('is off by default and when START has no speaker (demo mode never sends one)', () => {
     expect(play({ session: null }, ...opening).session).toBeNull();
     expect(play({ session: '' }, ...opening, keypad).session).toBeNull();

@@ -151,6 +151,17 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(play(...atName, 'रमेश कुमार', 'राकेश कुमार').pending.value).toBe('RAKESH KUMAR'); // the corrected value straight away
   });
 
+  it('a sensitive number said out loud: scrubbed from the screen and the value, and the person is asked not to say it', () => {
+    const state = play(...atName, 'रमेश कुमार है जी और मेरा खाता नंबर है 10293847561');
+    expect(state.heard).toBe('रमेश कुमार है जी और मेरा खाता नंबर है •••');
+    expect(state.turn.say.hi.startsWith('कृपया यह नंबर बोलकर न बताएं।')).toBe(true);
+    expect(JSON.stringify(state)).not.toMatch(/10293847561/);
+    const readBack = play(...atName, 'रमेश कुमार', 'हाँ सही है और मेरा पैन नंबर CKPPM4412K है');
+    expect(readBack.values.name.value).toBe('RAMESH KUMAR');
+    expect(readBack.turn.say.hi.startsWith('कृपया यह नंबर बोलकर न बताएं।')).toBe(true);
+    expect(JSON.stringify(readBack)).not.toMatch(/4412/);
+  });
+
   it('saves on yes and asks for the account number on the keypad, without listening', () => {
     const state = play(...atName, 'रमेश कुमार', 'हाँ');
     expect(state.values.name.value).toBe('RAMESH KUMAR');

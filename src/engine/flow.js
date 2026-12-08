@@ -10,6 +10,7 @@
 
 import { pickValid, explainError } from '../lib/validators.js';
 import { yesNoIntent, readBackIntent, matchCommand, matchChoice } from '../lib/commands.js';
+import { scrubSensitive, withoutScrubbed } from '../lib/privacy.js';
 import { wordKeys } from '../lib/text.js';
 import { perturb } from '../lib/trap.js';
 import { askableFields, getForm, usesKeypad } from '../forms/index.js';
@@ -65,6 +66,8 @@ export const P = {
   // A yes/no or a choice that was unclear (nothing matched, a tie, "हाँ नहीं"): ask again, pointing at the buttons.
   unclear: say('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं।', "Sorry, I didn't catch that. You can also press a button below."),
   notUnderstood: say('माफ़ कीजिए, समझ नहीं आया।', "Sorry, I didn't understand."),
+  // A PAN, OTP, ATM PIN, account number, customer ID or Aadhaar number was said: it is not kept (src/lib/privacy.js).
+  noNumbers: say('कृपया यह नंबर बोलकर न बताएं।', 'Please do not say this number out loud.'),
   // The read-back. `hint` adds "हाँ या नहीं बोलिए" (see YES_NO_HINTS).
   confirm: (pending, { hint = true } = {}) => {
     const tail = hint ? { hi: ' हाँ या नहीं बोलिए।', en: ' Say yes or no.' } : { hi: '', en: '' };
@@ -515,6 +518,24 @@ export function nextTimeout(state) {
   return { ms: WARN_AFTER_MS, action: { type: 'INACTIVE' } };
 }
 
+
+/** An answer (already free of sensitive numbers), by phase. */
+function answer(heard, alternatives, via = 'voice') {
+  if (matchCommand(alternatives[0])?.type === 'pause' && heard.phase !== 'idle') return pause(heard);
+  if (['language', 'consent', 'choose_form'].includes(heard.phase)) return answerOpening(heard, alternatives);
+  if (heard.phase === 'field') return answerField(heard, alternatives, via || 'voice');
+  if (heard.phase === 'review') return answerReview(heard, alternatives);
+  if (heard.phase === 'printed') return answerPrinted(heard, alternatives);
+  return heard;
+}
+
+/** Ask the person not to say such numbers, in front of whatever comes next (or the same question again). */
+function warnNumbers(before, next) {
+  if (next.phase === 'idle') return next;
+  if (next.turn === before.turn || !next.turn?.say) return reask({ ...next, heard: next.heard }, P.noNumbers);
+  return { ...next, notice: join(P.noNumbers, next.notice), turn: { ...next.turn, say: join(P.noNumbers, next.turn.say) } };
+}
+
 export function reduce(state, action) {
   if (state.paused && !WHILE_PAUSED.has(action.type)) return state;
   // Anything the person does answers the inactivity warning.
@@ -530,15 +551,14 @@ export function reduce(state, action) {
       });
 
     case 'ANSWER': {
-      const alternatives = (action.alternatives || []).map((a) => String(a ?? '').trim()).filter(Boolean);
-      if (!alternatives.length) return state;
-      const heard = { ...state, heard: alternatives[0], silences: 0 };
-      if (matchCommand(alternatives[0])?.type === 'pause' && state.phase !== 'idle') return pause(heard);
-      if (['language', 'consent', 'choose_form'].includes(state.phase)) return answerOpening(heard, alternatives);
-      if (state.phase === 'field') return answerField(heard, alternatives, action.via || 'voice');
-      if (state.phase === 'review') return answerReview(heard, alternatives);
-      if (state.phase === 'printed') return answerPrinted(heard, alternatives);
-      return state;
+      const said = (action.alternatives || []).map((a) => String(a ?? '').trim()).filter(Boolean);
+      if (!said.length) return state;
+      // A sensitive number said out loud is never read, shown, logged or kept: it becomes "•••" on screen and is
+      // left out of what is understood, and the person is asked not to say it (keypad entries are the way in).
+      const scrubbed = action.via === 'keypad' ? said.map((text) => ({ text, found: false })) : said.map(scrubSensitive);
+      const alternatives = scrubbed.map((s) => withoutScrubbed(s.text)).filter(Boolean);
+      const next = answer({ ...state, heard: scrubbed[0].text, silences: 0 }, alternatives.length ? alternatives : [''], action.via);
+      return scrubbed.some((s) => s.found) ? warnNumbers(state, next) : next;
     }
 
     case 'NEW_FORM':

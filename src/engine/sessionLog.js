@@ -13,6 +13,7 @@
 import { MAX_ATTEMPTS } from './flow.js';
 import { getForm, usesKeypad } from '../forms/index.js';
 import { mask, SESSION_FORMAT } from '../lib/session.js';
+import { scrubDeep } from '../lib/privacy.js';
 
 // Actions that are not the person's doing, or say nothing new (timers, opening the typed box, the mic button).
 const NOT_LOGGED = new Set(['START', 'INACTIVE', 'STILL_HERE', 'OPEN_TYPED', 'LISTEN', 'RESUME', 'SESSION_DELETE']);
@@ -85,7 +86,8 @@ export function describeStep(prev, action, next, startedAt = prev.startedAt) {
 
   // Only what was typed on the keypad is masked; "हाँ" to the customer ID's read-back is kept as said.
   const typedSecret = secret && action.via === 'keypad';
-  const heard = Array.isArray(action.alternatives) ? action.alternatives.map((a) => (typedSecret ? mask(a) : String(a))) : null;
+  // A PAN, OTP, account number… said out loud is logged as "•••" (src/lib/privacy.js), like the screen shows it.
+  const heard = Array.isArray(action.alternatives) ? action.alternatives.map((a) => (typedSecret ? mask(a) : scrubDeep(String(a)))) : null;
   const say = prev.turn?.say;
   return {
     at,
@@ -97,7 +99,7 @@ export function describeStep(prev, action, next, startedAt = prev.startedAt) {
     question: say ? say[prev.lang] ?? say.hi ?? null : null,
     via: action.via ?? (['YES', 'NO', 'COMMAND', 'CHOOSE_FORM', 'SET_LANG', 'EDIT', 'PRINT'].includes(action.type) ? 'button' : action.type === 'ANSWER' ? 'voice' : null),
     heard,
-    listen: typedSecret ? null : action.listen ?? null,
+    listen: typedSecret ? null : scrubDeep(action.listen ?? null),
     error: action.error?.code ?? null,
     understood,
     saved: savedIds.length ? saved : null,

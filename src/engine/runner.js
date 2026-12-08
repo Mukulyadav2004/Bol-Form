@@ -6,6 +6,7 @@
 // The runner itself has no React in it; useFlowRunner in App wires it to the reducer.
 
 import { listenSummary } from '../lib/session.js';
+import { scrubSensitive } from '../lib/privacy.js';
 
 /**
  * @param {object} deps
@@ -48,7 +49,7 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
     const heard = await speech.listen({
       lang: turn.recogLang,
       onAudioStart: () => live() && onStatus({ mode: 'listening', interim: '' }),
-      onInterim: (interim) => live() && onStatus({ mode: 'listening', interim }),
+      onInterim: (interim) => live() && onStatus({ mode: 'listening', interim: scrubSensitive(interim).text }), // never show a PAN, OTP…
     });
     if (!live() || heard.type === 'cancelled') return;
     onStatus({ mode: 'idle', interim: '' });
