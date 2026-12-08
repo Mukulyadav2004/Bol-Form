@@ -151,11 +151,11 @@
       "free_other": true,
       "choices": [
         { "id": "salaried", "label_hi": "नौकरी", "label_en": "Salaried", "keywords": ["सैलरी", "वेतन", "salary", "salaried", "job", "naukri"] },
-        { "id": "self_employed", "label_hi": "अपना काम", "label_en": "Self-Employed", "keywords": ["बिज़नेस", "बिजनेस", "business", "दुकान", "व्यापार", "धंधा", "खेती", "किसान", "किसानी", "खेतीबाड़ी", "farmer", "farming", "self employed"] },
-        { "id": "retired", "label_hi": "रिटायर", "label_en": "Retired", "keywords": ["रिटायर्ड", "retired", "retire", "सेवानिवृत्त", "पेंशनर", "pensioner"] },
+        { "id": "self_employed", "label_hi": "अपना काम", "label_en": "Self-Employed", "keywords": ["बिज़नेस", "बिजनेस", "business", "दुकान", "व्यापार", "धंधा", "खेती", "किसान", "किसानी", "खेतीबाड़ी", "farmer", "farming", "self employed", "खेती-बाड़ी", "खुद का काम"] },
+        { "id": "retired", "label_hi": "रिटायर", "label_en": "Retired", "keywords": ["रिटायर्ड", "retired", "retire", "सेवानिवृत्त", "पेंशनर", "pensioner", "रिटायर", "पेंशन"] },
         { "id": "professional", "label_hi": "डॉक्टर या वकील", "label_en": "Self-Employed Professional", "keywords": ["डॉक्टर", "वकील", "doctor", "lawyer", "सीए", "ca", "इंजीनियर", "engineer"] },
         { "id": "student", "label_hi": "छात्र", "label_en": "Student", "keywords": ["छात्रा", "student", "पढ़ाई", "पढ़ता", "पढ़ती"] },
-        { "id": "housewife", "label_hi": "गृहिणी", "label_en": "Housewife", "keywords": ["हाउसवाइफ", "housewife", "homemaker", "घर का काम", "घरेलू", "गृहस्थी"] },
+        { "id": "housewife", "label_hi": "गृहिणी", "label_en": "Housewife", "keywords": ["हाउसवाइफ", "housewife", "homemaker", "घर का काम", "घरेलू", "गृहस्थी", "गृहणी", "हाउस वाइफ", "हाउसवाइफ़", "घर पर रहती", "घर पे रहती", "घर में रहती", "घर संभालती", "घर सँभालती", "घर संभालना"] },
         { "id": "politician", "label_hi": "नेता", "label_en": "Politician", "keywords": ["politician", "राजनीति"] },
         { "id": "other", "label_hi": "अन्य", "label_en": "Others", "keywords": ["other", "others", "कोई और"] }
       ],
@@ -175,10 +175,10 @@
       "required": true,
       "free_other": true,
       "choices": [
-        { "id": "salary_pension", "label_hi": "तनख्वाह या पेंशन", "label_en": "Salary/Pension", "keywords": ["पेंशन", "pension", "तनख्वाह", "तनख़्वाह", "सैलरी", "salary", "वेतन"] },
-        { "id": "agriculture", "label_hi": "खेती", "label_en": "Agriculture", "keywords": ["किसानी", "फसल", "खेतीबाड़ी", "agriculture", "farming", "किसान"] },
-        { "id": "business", "label_hi": "बिज़नेस", "label_en": "Business Income", "keywords": ["बिजनेस", "दुकान", "व्यापार", "business", "धंधा"] },
-        { "id": "investment", "label_hi": "ब्याज या किराया", "label_en": "Investment Income", "keywords": ["ब्याज", "interest", "एफडी", "fd", "किराया", "rent", "investment"] },
+        { "id": "salary_pension", "label_hi": "तनख्वाह या पेंशन", "label_en": "Salary/Pension", "keywords": ["पेंशन", "pension", "तनख्वाह", "तनख़्वाह", "सैलरी", "salary", "वेतन", "पैंशन", "पेन्शन", "पिंसन", "नौकरी", "naukri"] },
+        { "id": "agriculture", "label_hi": "खेती", "label_en": "Agriculture", "keywords": ["किसानी", "फसल", "खेतीबाड़ी", "agriculture", "farming", "किसान", "एग्रीकल्चर", "फार्मिंग", "फ़ार्मिंग", "खेती-बाड़ी", "खेती बाड़ी", "खेत", "kheti"] },
+        { "id": "business", "label_hi": "बिज़नेस", "label_en": "Business Income", "keywords": ["बिजनेस", "दुकान", "व्यापार", "business", "धंधा", "बिज़नेस", "कारोबार", "व्यवसाय", "सिलाई"] },
+        { "id": "investment", "label_hi": "ब्याज या किराया", "label_en": "Investment Income", "keywords": ["ब्याज", "interest", "एफडी", "fd", "किराया", "rent", "investment", "किराये", "किराए", "रेंट", "इंटरेस्ट", "इन्टरेस्ट", "इंट्रेस्ट", "इन्वेस्टमेंट", "इनवेस्टमेंट", "निवेश", "भाड़ा", "भाड़े", "एफ़डी"] },
         { "id": "other", "label_hi": "अन्य", "label_en": "Others", "keywords": ["other", "others", "कोई और"] }
       ],
       "label_en": "Source of funds",
@@ -216,10 +216,10 @@
       "type": "choice",
       "required": true,
       "choices": [
-        { "id": "owned", "label_hi": "अपना", "label_en": "Owned", "keywords": ["अपना घर", "खुद का", "ख़ुद का", "own", "owned"] },
-        { "id": "rental", "label_hi": "किराए का", "label_en": "Rental/Leased", "keywords": ["किराया", "किराये", "किराए", "rent", "rented", "लीज़", "lease"] },
-        { "id": "ancestral", "label_hi": "पुश्तैनी", "label_en": "Ancestral/Family", "keywords": ["खानदानी", "परिवार का", "पुरखों", "ancestral", "family", "पिताजी का"] },
-        { "id": "company", "label_hi": "कंपनी का", "label_en": "Company Provided", "keywords": ["कंपनी", "क्वार्टर", "सरकारी क्वार्टर", "company", "quarter"] }
+        { "id": "owned", "label_hi": "अपना", "label_en": "Owned", "keywords": ["अपना घर", "खुद का", "ख़ुद का", "own", "owned", "अपना मकान", "खुद", "अपन", "अपनै", "हमारा अपना"] },
+        { "id": "rental", "label_hi": "किराए का", "label_en": "Rental/Leased", "keywords": ["किराया", "किराये", "किराए", "rent", "rented", "लीज़", "lease", "भाड़ा", "भाड़े", "भाड़े का", "भाड़े पर"] },
+        { "id": "ancestral", "label_hi": "पुश्तैनी", "label_en": "Ancestral/Family", "keywords": ["खानदानी", "परिवार का", "पुरखों", "ancestral", "family", "पिताजी का", "पैतृक", "बाप दादा", "बाप-दादा", "दादा का", "पूर्वजों"] },
+        { "id": "company", "label_hi": "कंपनी का", "label_en": "Company Provided", "keywords": ["कंपनी", "क्वार्टर", "सरकारी क्वार्टर", "company", "quarter", "सरकारी मकान", "सरकारी घर", "सरकारी आवास", "क्वाटर"] }
       ],
       "label_en": "Residence type",
       "label_hi": "मकान का प्रकार",

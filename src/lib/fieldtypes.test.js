@@ -183,3 +183,20 @@ describe('the date of birth read-back always says the full year', () => {
     expect(result.speech.hi).toMatch(/उन्नीस सौ/);
   });
 });
+
+describe('Re-KYC choice words: the ways people name each option', () => {
+  const rekyc = FORMS.find((f) => f.id === 'rekyc');
+  const field = (id) => rekyc.fields.find((f) => f.id === id);
+  const cases = {
+    source_funds: [
+      ['एग्रीकल्चर', ['agriculture']], ['फार्मिंग', ['agriculture']], ['खेती-बाड़ी', ['agriculture']], ['किसानी', ['agriculture']],
+      ['किराये से', ['investment']], ['किराया आता है', ['investment']], ['रेंट', ['investment']], ['इंटरेस्ट', ['investment']],
+      ['इन्वेस्टमेंट', ['investment']], ['पेंशन एंड फार्मिंग', ['salary_pension', 'agriculture']], ['पेंशन आवत आय और खेत भी आय', ['salary_pension', 'agriculture']],
+    ],
+    occupation: [['पेंशन मिलती है', 'retired'], ['घर पर रहती हूँ', 'housewife'], ['गृहिणी हूँ', 'housewife'], ['रिटायर हो गया', 'retired']],
+    residence: [['भाड़े पर रहते हैं', 'rental'], ['पैतृक संपत्ति है', 'ancestral'], ['बाप-दादा का घर है', 'ancestral'], ['सरकारी मकान', 'company'], ['खुद रो घर है सा', 'owned']],
+  };
+  for (const [id, list] of Object.entries(cases)) {
+    for (const [text, want] of list) it(`${id}: ${text}`, () => expect(validate(field(id), text).value).toEqual(want));
+  }
+});
