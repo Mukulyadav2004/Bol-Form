@@ -152,7 +152,7 @@
       "choices": [
         { "id": "salaried", "label_hi": "नौकरी", "label_en": "Salaried", "keywords": ["सैलरी", "वेतन", "salary", "salaried", "job", "naukri"] },
         { "id": "self_employed", "label_hi": "अपना काम", "label_en": "Self-Employed", "keywords": ["बिज़नेस", "बिजनेस", "business", "दुकान", "व्यापार", "धंधा", "खेती", "किसान", "किसानी", "खेतीबाड़ी", "farmer", "farming", "self employed", "खेती-बाड़ी", "खुद का काम"] },
-        { "id": "retired", "label_hi": "रिटायर", "label_en": "Retired", "keywords": ["रिटायर्ड", "retired", "retire", "सेवानिवृत्त", "पेंशनर", "pensioner", "रिटायर", "पेंशन"] },
+        { "id": "retired", "label_hi": "रिटायर", "label_en": "Retired", "keywords": ["रिटायर्ड", "retired", "retire", "सेवानिवृत्त", "पेंशनर", "pensioner", "रिटायर"] },
         { "id": "professional", "label_hi": "डॉक्टर या वकील", "label_en": "Self-Employed Professional", "keywords": ["डॉक्टर", "वकील", "doctor", "lawyer", "सीए", "ca", "इंजीनियर", "engineer"] },
         { "id": "student", "label_hi": "छात्र", "label_en": "Student", "keywords": ["छात्रा", "student", "पढ़ाई", "पढ़ता", "पढ़ती"] },
         { "id": "housewife", "label_hi": "गृहिणी", "label_en": "Housewife", "keywords": ["हाउसवाइफ", "housewife", "homemaker", "घर का काम", "घरेलू", "गृहस्थी", "गृहणी", "हाउस वाइफ", "हाउसवाइफ़", "घर पर रहती", "घर पे रहती", "घर में रहती", "घर संभालती", "घर सँभालती", "घर संभालना"] },
