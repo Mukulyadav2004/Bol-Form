@@ -43,6 +43,7 @@ const NEGATION = set('नहीं नही नहि नाहीं नाह
 const REFUSE_NEGATION = set('नहीं नही नहि नाहीं नाही कोनी कोनि नइ नाँय नांय नाय ना न थोड़ी थोड़े थोड़ी कैसे kaise nahi nahin');
 const CANNOT = set('सकता सकती सकते सकूँ सकूं');
 const REFUSE_VERBS = set('लेते लेती लेता लूँ लूं लेब लेत ले बोलब बोलूँगी बोलूंगा बोलेंगे कहब कहूँगी कहेंगे निकालते निकालती लेंगे लेगी');
+const QUESTION = set('कौन कौनसा कौनसी कौनसे क्या किसका किसकी कैसे which what kaun kya');
 // Self-repair markers, for every kind.
 const REPAIR = set('सॉरी सारी sorry मतलब matlab यानी यानि');
 const ADDRESS_LEAD = set('मेरा पता पते है my address is');
@@ -125,6 +126,8 @@ export function cleanFreeText(text, { kind = 'text', someoneElse = false } = {})
     if (known >= 0) tokens = tokens.slice(known + 1);
     if (tokens.some((t, i) => REFUSE_NEGATION.has(t.key) && (REFUSE_VERBS.has(tokens[i + 1]?.key) || CANNOT.has(tokens[i + 1]?.key)))) return '';
     tokens = afterRepair(tokens, new Set([...REPAIR, ...NEGATION]));
+    // A question back is not an answer: "आधार में रामू है और बैंक में रामेश्वर, कौन सा लिखूं?"
+    if (tokens.some((t) => QUESTION.has(t.key))) return '';
     tokens = afterCarrier(tokens, someoneElse) ?? tokens;
     const lead = [POLITE, TITLES, POSSESSIVE, NAME_WORDS, COPULA, SELF, FULL, NEGATION, ...(someoneElse ? [RELATIVES] : [])];
     tokens = dropLead(tokens, ...lead);
