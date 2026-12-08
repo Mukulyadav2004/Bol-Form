@@ -46,6 +46,8 @@ const NEGATION = set('नहीं नही नहि नाहीं नाह
 const REFUSE_NEGATION = set('नहीं नही नहि नाहीं नाही कोनी कोनि नइ नाँय नांय नाय ना न थोड़ी थोड़े थोड़ी कैसे kaise nahi nahin');
 const CANNOT = set('सकता सकती सकते सकूँ सकूं');
 const REFUSE_VERBS = set('लेते लेती लेता लूँ लूं लेब लेत ले बोलब बोलूँगी बोलूंगा बोलेंगे कहब कहूँगी कहेंगे निकालते निकालती लेंगे लेगी');
+// Trailing words after a place or landmark: "थाने के पीछे ही", "पंचायत भवन के पास पड़ता है", "लखनऊ है जी".
+const TRAILING = set('जी ही पड़ता पड़ती पड़ते पड़ेगा पड़ेगी पड़ेंगे');
 const QUESTION = set('कौन कौनसा कौनसी कौनसे क्या किसका किसकी कैसे which what kaun kya');
 // Self-repair markers, for every kind.
 const REPAIR = set('सॉरी सारी sorry मतलब matlab यानी यानि');
@@ -146,7 +148,7 @@ export function cleanFreeText(text, { kind = 'text', someoneElse = false } = {})
   } else {
     tokens = afterRepair(tokens, REPAIR);
     tokens = dropLead(tokens, POLITE, ...(kind === 'address' ? [ADDRESS_LEAD] : []));
-    while (tokens.length > 1 && (COPULA.has(tokens.at(-1).key) || tokens.at(-1).key === wordKey('जी'))) tokens = tokens.slice(0, -1);
+    while (tokens.length > 1 && (COPULA.has(tokens.at(-1).key) || TRAILING.has(tokens.at(-1).key))) tokens = tokens.slice(0, -1);
   }
   tokens = dropRestarts(tokens);
   return tokens

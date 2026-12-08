@@ -66,7 +66,8 @@ describe('cleanFreeText: one cleanup for every free-text answer', () => {
     expect(cleanFreeText('पिन कोड दो छह एक शून्य शून्य एक', { kind: 'address' })).toBe('पिन कोड दो छह एक शून्य शून्य एक');
     expect(cleanFreeText('दो नंबर गली', { kind: 'address' })).toBe('दो नंबर गली');
     expect(cleanFreeText('जोधपुर सा', { kind: 'address' })).toBe('जोधपुर');
-    expect(cleanFreeText('अरे थाने के पीछे ही', { kind: 'address' })).toBe('थाने के पीछे ही');
+    expect(cleanFreeText('अरे थाने के पीछे ही', { kind: 'address' })).toBe('थाने के पीछे');
+    expect(cleanFreeText('जी पंचायत भवन के पास पड़ता है', { kind: 'address' })).toBe('पंचायत भवन के पास');
     expect(cleanFreeText('मेरा पता है मकान नंबर 12, गली नंबर 3', { kind: 'address' })).toBe('मकान नंबर 12, गली नंबर 3');
   });
 });
