@@ -44,6 +44,7 @@ describe('eval scoring', () => {
     expect(scoreCase(reask, { kind: 're-ask' }).result).toBe('correct');
     expect(scoreCase(reask, { kind: 'saved', value: 'no' }).result).toBe('false-accept');
     expect(scoreCase(reask, { kind: 'skipped' }).result).toBe('false-accept');
+    expect(scoreCase({ field: 'readback', expected: { behaviour: 're-ask' } }, { kind: 'saved', value: 'no', asksAgain: true }).result).toBe('correct');
     const handoff = { field: 'dob', expected: { behaviour: 'handoff' } };
     expect(scoreCase(handoff, { kind: 'handoff' }).result).toBe('correct');
     expect(scoreCase(handoff, { kind: 're-ask' }).result).toBe('re-ask');

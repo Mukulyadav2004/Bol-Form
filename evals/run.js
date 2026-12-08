@@ -166,7 +166,7 @@ function runReadback(form, alternatives) {
   const before = answer(atQuestion(form, name), ['सीता देवी']);
   const after = answer(before, alternatives);
   if (after.values[name.id]) return { outcome: { kind: 'saved', value: 'yes', display: 'YES' }, after };
-  if (after.fieldId === name.id && after.step === 'ask') return { outcome: { kind: 'saved', value: 'no', display: 'NO' }, after };
+  if (after.fieldId === name.id && after.step === 'ask') return { outcome: { kind: 'saved', value: 'no', display: 'NO', asksAgain: true }, after };
   if (after.step === 'confirm' && after.pending && after.pending.display !== before.pending.display) {
     return { outcome: { kind: 'proposed', value: `corrected:${after.pending.display}`, display: after.pending.display }, after };
   }

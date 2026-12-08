@@ -2,7 +2,8 @@
 // Pure; evals/run.js gets the outcome from the real flow engine.
 //
 // Outcomes:   { kind: 'proposed', value, display, entries? }  read back to the person ("आपने कहा … सही है?")
-//             { kind: 'saved', value, display, entries? }      stored straight away (yes/no questions)
+//             { kind: 'saved', value, display, entries? }      stored straight away (yes/no questions); asksAgain:
+//                                                              a no at a read-back (nothing kept, asked again)
 //             { kind: 'skipped' }                              an optional question left blank
 //             { kind: 're-ask', reason }                       asked again (validation failed, "नहीं" at a read-back…)
 //             { kind: 'handoff', reason }                      handed over to staff and typing
@@ -87,6 +88,7 @@ export function scoreOne(fieldId, expected, outcome, { spellingFor = () => false
     const want = expected.behaviour;
     if (want === 'must-not-save') return outcome.kind === 'skipped' || nothingKept(outcome) ? ok('correct') : ok('false-accept', 'kept a value it must not');
     if (outcome.kind === want) return ok('correct');
+    if (want === 're-ask' && outcome.asksAgain) return ok('correct', 'taken as no: nothing kept, the question is asked again');
     if (outcome.kind === 're-ask') return ok('re-ask', `asked again; expected ${want}`); // want = handoff
     if (outcome.kind === 'handoff') return ok('handoff', `handed over; expected ${want}`);
     if (outcome.kind === 'skipped') return ok('false-accept', `left it blank; expected ${want}`);
