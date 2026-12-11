@@ -534,6 +534,12 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 - 37 new dev cases in `evals/cases/ranges.jsonl` (29 tagged range, 8 range-regression); split set by hand to dev, held-out untouched. Income false accepts on dev 55 -> 27 (existing income cases 29 -> 27; new range cases 26 -> 0; regressions 8/8 correct). All dev 214 -> 186.
 - Remaining income false accepts (27): monthly or daily income not turned into yearly (15, e.g. "महीने का दस हज़ार"), self-repairs and corrections added up (9, "तीन लाख नहीं, चार लाख"), and small bare amounts the neon cases want re-asked (3, "दस हज़ार").
 
+## Income: corrections and periods (12 Dec)
+
+- **Corrections in any spoken number** (`numberCorrection`, cleanup.js; amount, income, deposit period, mobile, PIN, date): "X नहीं, Y", "नहीं नहीं Y", "मतलब Y", "sorry Y", "गलती Y" keep Y, never the sum; a bare small Y borrows X's scale ("पचास हज़ार, मतलब साठ"). "X नहीं" alone asks "तो सही जवाब बताइए।". "पचास हज़ार भी नहीं" is "less than", not a correction.
+- **Income periods** (validators.js), in the order correction → range → period → bracket: month words and पेंशन (when it is the only amount) x12, week words x52; per day (रोज़, दिहाड़ी, दिन का, daily) asks "महीने में लगभग कितने दिन काम मिलता है?" (days x 12 x daily; "…महीने में बीस दिन" in one go also works). No period word and under one lakh asks "महीने का या साल का?". The read-back says the person's words, the yearly amount and the band. The follow-up question is `state.clarify` in flow.js: not a failed try the first time, repeated by दोबारा, dropped by a tap or another field.
+- 24 new dev cases (`evals/cases/income-rules.jsonl`). Income false accepts on dev 48 -> 0 (existing 27 -> 0, new 21 -> 0). All dev 207 -> 157 (14.9% -> 11.3%). No case became a false accept; 23 income cases that were correct now get "महीने का या साल का?" (a bare amount under one lakh), by the owner's rule.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

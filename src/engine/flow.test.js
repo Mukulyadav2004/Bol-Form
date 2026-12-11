@@ -633,6 +633,42 @@ describe('start again ("नया फ़ॉर्म") in the middle of a form',
   });
 });
 
+describe('income follow-up questions (Re-KYC)', () => {
+  const atIncome = [START, 'हिंदी', 'हाँ', 'री-केवाईसी', { type: 'EDIT', fieldId: 'income' }];
+
+  it('asks "महीने का या साल का?" for a bare amount under one lakh, then reads back the yearly amount', () => {
+    const asked = play(...atIncome, 'दस हज़ार');
+    expect(asked).toMatchObject({ fieldId: 'income', step: 'ask', attempts: 0, clarify: { kind: 'period', fieldId: 'income' } });
+    expect(asked.turn.say.hi).toBe('महीने का या साल का?');
+    const confirm = play(...atIncome, 'दस हज़ार', 'महीने का');
+    expect(confirm).toMatchObject({ step: 'confirm', clarify: null, pending: { value: '1_3l' } });
+    expect(confirm.turn.say.hi).toContain('दस हज़ार, महीने का, यानी साल का एक लाख बीस हज़ार, एक से तीन लाख');
+  });
+
+  it('per day: asks the days, then multiplies', () => {
+    expect(play(...atIncome, 'दिहाड़ी चार सौ').turn.say.hi).toBe('महीने में लगभग कितने दिन काम मिलता है?');
+    expect(play(...atIncome, 'दिहाड़ी चार सौ', 'बीस दिन')).toMatchObject({ step: 'confirm', pending: { value: '50k_1l' } });
+  });
+
+  it('"दोबारा" repeats the follow-up question; an unclear answer to it counts as a failed try', () => {
+    const asked = play(...atIncome, 'दस हज़ार');
+    expect(reduce(asked, { type: 'COMMAND', command: { type: 'repeat' } }).turn.say.hi).toBe('महीने का या साल का?');
+    const again = play(...atIncome, 'दस हज़ार', 'पता नहीं');
+    expect(again).toMatchObject({ attempts: 1, clarify: { kind: 'period' } });
+    expect(again.turn.say.hi).toBe('महीने का या साल का?');
+  });
+
+  it('a button tap or another field drops the follow-up', () => {
+    expect(play(...atIncome, 'दस हज़ार', { type: 'ANSWER', alternatives: ['option:lt50k'], via: 'button' })).toMatchObject({ step: 'confirm', pending: { value: 'lt50k' } });
+    expect(play(...atIncome, 'दस हज़ार', { type: 'EDIT', fieldId: 'occupation' })).toMatchObject({ fieldId: 'occupation', clarify: null });
+  });
+
+  it('a correction at the read-back can ask the period too', () => {
+    const asked = play(...atIncome, 'दो लाख', 'बीस हज़ार'); // a new value at the read-back, without नहीं
+    expect(asked).toMatchObject({ step: 'ask', clarify: { kind: 'period', min: 20000 } });
+  });
+});
+
 describe('the FD address in parts', () => {
   const toHouse = [START, 'हिंदी', 'हाँ', 'एफडी', 'सुनीता देवी', 'हाँ', '15 मार्च 1958', 'हाँ', 'महिला', 'हाँ', '9876543210', 'हाँ'];
   const SAID = 'गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है';

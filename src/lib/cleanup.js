@@ -19,7 +19,7 @@
 
 import { wordKey, wordKeys } from './text.js';
 import { SCRUBBED } from './privacy.js';
-import { isNumberWord } from './numbers.js';
+import { isNumberWord, parseAmount, lastScaleWord } from './numbers.js';
 
 const set = (words) => new Set(wordKeys(words));
 
@@ -156,4 +156,39 @@ export function cleanFreeText(text, { kind = 'text', someoneElse = false } = {})
     .join(' ')
     .replace(/[,।॥;.…?!-]+$/u, '')
     .trim();
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Corrections in a spoken number, for every number field: "तीन लाख नहीं, चार लाख", "नहीं नहीं, चार लाख",
+// "पचास हज़ार, मतलब साठ", "दो लाख, सॉरी, तीन लाख" keep what comes after the last correction. The two values are
+// never added up. "तीन लाख नहीं" alone says what it is not, so the question is asked again. "पचास हज़ार भी नहीं"
+// ("not even") is not a correction: it is less than fifty thousand.
+
+const CORRECTION = set('सॉरी सारी sorry मतलब matlab यानी यानि गलती ग़लती galti mistake no नहीं नही नहि नाहीं नाही nahi nahin');
+const NOT_EVEN = set('भी bhi');
+const RESTATE = set('हाँ हां haan');
+
+/**
+ * { text, negatedOnly }: `text` is the part to read the number from. `restate` also treats हाँ as a fresh start
+ * ("एक लाख, हाँ एक लाख" is one lakh), for amounts; digit strings don't use it.
+ */
+export function numberCorrection(text, { restate = false } = {}) {
+  const tokens = tokenize(text);
+  const join = (list) => list.map((t) => t.raw).join(' ');
+  const numeric = (list) => list.length > 0 && parseAmount(join(list)) !== null;
+  const markers = restate ? new Set([...CORRECTION, ...RESTATE]) : CORRECTION;
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    if (!markers.has(tokens[i].key)) continue;
+    const before = tokens.slice(0, i);
+    const rest = tokens.slice(i + 1);
+    if (numeric(rest)) {
+      let kept = join(rest).replace(/[,।॥;.…?!-]+$/u, '');
+      // "पचास हज़ार, मतलब साठ": the scale carries over to a bare small number.
+      const scale = lastScaleWord(join(before));
+      if (scale && !lastScaleWord(kept) && parseAmount(kept) < 1000) kept = `${kept} ${scale}`;
+      return { text: kept, negatedOnly: false };
+    }
+    if (NEGATION.has(tokens[i].key) && numeric(before) && !NOT_EVEN.has(tokens[i - 1]?.key)) return { text, negatedOnly: true };
+  }
+  return { text, negatedOnly: false };
 }

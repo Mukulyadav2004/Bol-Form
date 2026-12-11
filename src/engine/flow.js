@@ -147,6 +147,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     micError: null, // why the mic is off: { code, kind, message, fix } from speech.js, shown until the mic works
     paused: false, // "रुको": nothing is said or heard until the continue button
     warned: false, // the inactivity warning is showing
+    clarify: null, // a follow-up question about the current answer ("महीने का या साल का?"): { fieldId, say, ... }
     leaving: false, // "नया फ़ॉर्म" asked mid-form: waiting for yes (clear it, back to the start screen) or no (carry on)
     heard: null, // the last thing heard or typed, for the screen
     notice: null, // why the question is being asked again ({ hi, en }), for the screen
@@ -222,7 +223,7 @@ function chooseForm(state, formId) {
 
 /** Ask a field's question from scratch. */
 function enterField(state, fieldId, prefix = null) {
-  const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, attempts: 0, silences: 0, typedOpen: state.micOff, notice: null };
+  const next = { ...state, phase: 'field', fieldId, step: 'ask', pending: null, clarify: null, attempts: 0, silences: 0, typedOpen: state.micOff, notice: null };
   const field = currentField(next);
   return withTurn(next, join(prefix, questionOf(field)), { listen: listensFor(field) });
 }
@@ -248,6 +249,7 @@ export function reask(state, prefix = null) {
     case 'field': {
       const field = currentField(state);
       if (state.step === 'confirm') return withTurn(state, join(prefix, P.confirm(state.pending, { hint: true })));
+      if (state.clarify?.fieldId === field.id) return withTurn(state, join(prefix, state.clarify.say));
       return withTurn(state, join(prefix, questionOf(field)), { listen: listensFor(field) });
     }
     case 'review':
@@ -298,6 +300,7 @@ function decline(state) {
 // What validation needs besides the answer: today (age checks) and, for addresses, which other parts the
 // answer may fill (the form's fields) and which are already confirmed (never overwritten).
 const validateOptions = (state) => ({
+  clarify: state.clarify?.fieldId === state.fieldId ? state.clarify : null,
   today: new Date(state.startedAt),
   fields: askableFields(currentForm(state)),
   answered: Object.keys(state.values),
@@ -324,15 +327,27 @@ function answerField(state, alternatives, via) {
     // "हाँ नहीं", "शायद", "पता नहीं", a bare "जी" or "अच्छा": ask again. Never take them as the new value.
     if (answer === 'unclear') return reask(state, P.unclear);
     // No yes/no words at all: maybe the corrected value straight away ("नहीं" left out). Otherwise ask again.
-    const result = pickValid(field, alternatives, validateOptions(state));
-    if (!result.ok) return reask(state, P.unclear);
+    const result = pickValid(field, alternatives, { ...validateOptions(state), clarify: null });
+    if (!result.ok) return result.error.clarify ? askClarify({ ...state, step: 'ask', pending: null }, result.error) : reask(state, P.unclear);
     return toConfirm(state.pending?.trap ? logTrap(state, 'corrected') : state, result, via);
   }
   const result = pickValid(field, alternatives, validateOptions(state));
-  if (!result.ok) return failAttempt(state, result.error);
+  if (!result.ok) return result.error.clarify ? askClarify(state, result.error) : failAttempt(state, result.error);
   // A yes/no question is its own confirmation: "क्या पता बदला है? नहीं" needs no "आपने कहा: नहीं। सही है?".
   if (field.confirm === false) return acceptPending({ ...state, pending: { value: result.value, display: result.display, speech: result.speech, text: result.text, via } });
   return toConfirm(state, result, via);
+}
+
+/**
+ * A follow-up question about the answer just given ("महीने का या साल का?", "महीने में कितने दिन काम मिलता
+ * है?"): not a failure the first time. The next answer is read together with what was kept (validators.js).
+ * The same question again counts as a failed try, so it still hands over after the third.
+ */
+function askClarify(state, error) {
+  const question = say(explainError(error, 'hi'), explainError(error, 'en'));
+  const again = state.clarify?.fieldId === state.fieldId && state.clarify.kind === error.clarify.kind;
+  const next = { ...state, clarify: { ...error.clarify, fieldId: state.fieldId, say: question } };
+  return again ? retryField(next, null) : withTurn({ ...next, notice: null }, question);
 }
 
 /** Read the answer back (PROJECT_CONTEXT §6 CONFIRM). Account numbers are only shown, never read aloud. */
@@ -350,7 +365,7 @@ function toConfirm(state, result, via) {
     }
   }
   const hint = state.readBacks < YES_NO_HINTS || state.attempts > 0;
-  return withTurn({ ...state, step: 'confirm', pending, trapped, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
+  return withTurn({ ...state, step: 'confirm', pending, trapped, clarify: null, notice: null, readBacks: state.readBacks + 1 }, P.confirm(pending, { hint }));
 }
 
 /** Note how the person answered a deliberately wrong read-back. */

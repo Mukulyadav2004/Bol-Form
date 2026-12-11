@@ -27,7 +27,7 @@ describe('validateYesNo', () => {
 describe('validateBand: a range of income ("डेढ़ से दो लाख")', () => {
   const INCOME = rekyc.fields.find((f) => f.id === 'income').bands; // all eight bands of the real form
   it.each([
-    ['डेढ़ से दो लाख', '1_3l'], ['दो-तीन लाख', '1_3l'], ['तीन से चार लाख', '3_5l'], ['साठ या सत्तर हज़ार', '50k_1l'],
+    ['डेढ़ से दो लाख', '1_3l'], ['दो-तीन लाख', '1_3l'], ['तीन से चार लाख', '3_5l'], ['साठ या सत्तर हज़ार सालाना', '50k_1l'], ['1 से 3 लाख', '1_3l'], ['1 से 2 लाख', '1_3l'],
     ['one to two lakh', '1_3l'], ['do se teen lakh', '1_3l'], ['लगभग डेढ़ से दो लाख', '1_3l'], ['चार-पाँच लाख', '3_5l'],
   ])('%s -> %s (one band)', (said, id) => expect(validateBand(said, INCOME)).toMatchObject({ ok: true, value: id }));
 
@@ -40,6 +40,7 @@ describe('validateBand: a range of income ("डेढ़ से दो लाख
 
   it('a band\'s own label said aloud is that band, read back once', () => {
     expect(validateBand('एक से तीन लाख', INCOME)).toMatchObject({ value: '1_3l', speech: { hi: 'एक से तीन लाख' } });
+    expect(validateBand('1 से 3 लाख', INCOME)).toMatchObject({ value: '1_3l', speech: { hi: 'एक से तीन लाख' } });
     expect(validateBand('पचास हज़ार से एक लाख', INCOME)).toMatchObject({ value: '50k_1l' });
   });
 
@@ -53,16 +54,67 @@ describe('validateBand: a range of income ("डेढ़ से दो लाख
 
   it('true compounds and sums are unchanged', () => {
     expect(validateBand('दो लाख पचास हज़ार', INCOME)).toMatchObject({ value: '1_3l', speech: { hi: 'एक से तीन लाख' } });
-    expect(validateBand('पेंशन से साठ हज़ार, खेती से बीस हज़ार', INCOME)).toMatchObject({ value: '50k_1l' });
+    expect(validateBand('पेंशन से साठ हज़ार, खेती से बीस हज़ार साल का', INCOME)).toMatchObject({ value: '50k_1l' });
+    expect(validateBand('पेंशन से एक लाख, खेती से एक लाख', INCOME)).toMatchObject({ value: '1_3l' });
     expect(validateBand('एक लाख से कम', INCOME)).toMatchObject({ value: '50k_1l' });
+  });
+});
+
+describe('validateBand: corrections, periods and the follow-up questions', () => {
+  const INCOME = rekyc.fields.find((f) => f.id === 'income').bands;
+  const ask = (said, clarify) => validateBand(said, INCOME, clarify ? { clarify } : undefined);
+
+  it.each([
+    ['तीन लाख नहीं, चार लाख', '3_5l'], ['नहीं नहीं, चार लाख', '3_5l'], ['दो लाख, सॉरी, तीन लाख', '1_3l'],
+    ['पचास हज़ार सालाना, मतलब साठ', '50k_1l'], ['दो नहीं, तीन से चार लाख', '3_5l'], ['एक लाख, हाँ एक लाख', '50k_1l'],
+  ])('a correction keeps the corrected value: %s -> %s', (said, id) => expect(ask(said)).toMatchObject({ ok: true, value: id }));
+
+  it('"X नहीं" alone asks again, never adds anything up', () => {
+    expect(ask('तीन लाख नहीं')).toMatchObject({ ok: false, error: { code: 'negated_only' } });
+    expect(explainError({ code: 'negated_only' })).toBe('तो सही जवाब बताइए।');
+  });
+
+  it.each([
+    ['महीने का दस हज़ार', '1_3l', 'महीने का दस हज़ार, यानी साल का एक लाख बीस हज़ार, एक से तीन लाख'],
+    ['पेंशन बारह हज़ार', '1_3l', 'पेंशन बारह हज़ार, यानी साल का एक लाख चवालीस हज़ार, एक से तीन लाख'],
+    ['monthly 20000', '1_3l', 'monthly 20000, यानी साल का दो लाख चालीस हज़ार, एक से तीन लाख'],
+    ['हफ्ते के दो हज़ार', '1_3l', 'हफ्ते के दो हज़ार, यानी साल का एक लाख चार हज़ार, एक से तीन लाख'],
+    ['रोज़ के तीन सौ, महीने में बीस दिन', '50k_1l', 'रोज़ के तीन सौ, महीने में बीस दिन, यानी साल का बहत्तर हज़ार, पचास हज़ार से एक लाख'],
+    ['महीने का सात-आठ हज़ार', '50k_1l', 'महीने का सात-आठ हज़ार, यानी साल का चौरासी हज़ार से छियानवे हज़ार, पचास हज़ार से एक लाख'],
+  ])('a period makes it yearly: %s', (said, id, hi) => expect(ask(said)).toMatchObject({ ok: true, value: id, speech: { hi } }));
+
+  it('pension with other sources says nothing about the period', () => {
+    expect(ask('पेंशन साठ हज़ार और ब्याज बीस हज़ार')).toMatchObject({ ok: false, error: { code: 'band_period' } });
+    expect(ask('पेंशन एक लाख, ब्याज बीस हज़ार')).toMatchObject({ ok: true, value: '1_3l' });
+  });
+
+  it('no period and under one lakh: "महीने का या साल का?", and the answer completes it', () => {
+    const first = ask('दस हज़ार');
+    expect(first).toMatchObject({ ok: false, error: { code: 'band_period', clarify: { kind: 'period', min: 10000 } } });
+    expect(explainError(first.error)).toBe('महीने का या साल का?');
+    expect(ask('महीने का', first.error.clarify)).toMatchObject({ value: '1_3l', speech: { hi: 'दस हज़ार, महीने का, यानी साल का एक लाख बीस हज़ार, एक से तीन लाख' } });
+    expect(ask('साल का', first.error.clarify)).toMatchObject({ value: 'lt50k', speech: { hi: 'दस हज़ार, साल का, यानी साल का दस हज़ार, पचास हज़ार से कम' } });
+    expect(ask('पता नहीं', first.error.clarify)).toMatchObject({ ok: false, error: { code: 'band_period' } });
+    expect(ask('दो लाख', first.error.clarify)).toMatchObject({ ok: true, value: '1_3l' }); // a new amount starts over
+    expect(ask('एक लाख')).toMatchObject({ ok: true, value: '50k_1l' }); // one lakh and up: yearly
+    expect(ask('कुछ नहीं')).toMatchObject({ ok: true, value: 'lt50k' });
+  });
+
+  it('per day: asks the days a month, then days x 12 x the daily amount', () => {
+    const first = ask('दिहाड़ी चार सौ');
+    expect(first).toMatchObject({ ok: false, error: { code: 'band_days', clarify: { kind: 'days', min: 400 } } });
+    expect(explainError(first.error)).toBe('महीने में लगभग कितने दिन काम मिलता है?');
+    expect(ask('बीस दिन', first.error.clarify)).toMatchObject({ value: '50k_1l', amount: 96000 });
+    expect(ask('रोज़ मिलता है', first.error.clarify)).toMatchObject({ value: '1_3l', amount: 144000 });
+    expect(ask('पता नहीं', first.error.clarify)).toMatchObject({ ok: false, error: { code: 'band_days' } });
   });
 });
 
 describe('validateBand: a spoken amount goes in its income band', () => {
   it.each([
-    ['चालीस हज़ार', 'lt50k'],
-    ['पचास हज़ार', '50k_1l'],
-    ['पचास हज़ार से कम', 'lt50k'],
+    ['चालीस हज़ार सालाना', 'lt50k'],
+    ['पचास हज़ार साल का', '50k_1l'],
+    ['साल में पचास हज़ार से कम', 'lt50k'],
     ['एक लाख', '50k_1l'],
     ['एक लाख से ज़्यादा', '1_3l'],
     ['डेढ़ लाख', '1_3l'],
@@ -73,7 +125,7 @@ describe('validateBand: a spoken amount goes in its income band', () => {
   ])('%s -> %s', (said, id) => expect(validateBand(said, BANDS)).toMatchObject({ ok: true, value: id }));
 
   it('reads the band back by its Hindi name and prints its English label', () => {
-    expect(validateBand('चालीस हज़ार', BANDS)).toMatchObject({ display: '<50,000', speech: { hi: 'पचास हज़ार से कम', en: '<50,000' } });
+    expect(validateBand('दो लाख', BANDS)).toMatchObject({ display: '1-3 LAC', speech: { hi: 'एक से तीन लाख', en: '1-3 Lac' } });
   });
 
   it('asks again when there is no amount', () => {

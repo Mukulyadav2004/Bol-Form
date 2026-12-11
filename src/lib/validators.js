@@ -11,12 +11,12 @@
 import { toBlockCapitals } from './translit.js';
 import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo, classifyChange } from './commands.js';
 import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
-import { wordKey, wordKeys } from './text.js';
+import { wordKey, wordKeys, words } from './text.js';
 import {
-  parseAmount, parseAmountRange, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
+  parseAmount, parseAmountRange, amountRuns, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
   numberToWordsHI, numberToWordsEN, numberWordsToDigits, isNumberWord,
 } from './numbers.js';
-import { cleanFreeText } from './cleanup.js';
+import { cleanFreeText, numberCorrection } from './cleanup.js';
 
 const DEVANAGARI = /[ऀ-ॿ]/;
 
@@ -136,54 +136,156 @@ const MORE = new Set(wordKeys('ज़्यादा ज्यादा अध�
 const NOTHING = new Set(wordKeys('zero nil nothing शून्य')); // and the phrase "कुछ नहीं", but never "नहीं" alone
 const SOMETHING_NOT = wordKeys('कुछ नहीं');
 
+// Income is asked per year. A period word turns what was said into a yearly amount: per month x12, per week
+// x52; per day asks how many days a month there is work (days x 12 x the daily amount). पेंशन counts as monthly
+// when it is the only amount said ("पेंशन बारह हज़ार"); with other sources ("पेंशन साठ हज़ार और ब्याज बीस हज़ार")
+// it says nothing about the period.
+const MONTHLY = new Set(wordKeys('महीने महीना महीनों माहवार मासिक माह महिना महिने mahina mahine month months monthly'));
+const PENSION = new Set(wordKeys('पेंशन पेन्शन pension'));
+const WEEKLY = new Set(wordKeys('हफ्ते हफ़्ते हफ्ता हफ़्ता हफ्तों सप्ताह week weekly'));
+const DAILY = new Set(wordKeys('रोज़ रोज रोजाना रोज़ाना दिहाड़ी दिहाडी दिन din daily day'));
+const YEARLY = new Set(wordKeys('साल सालाना वार्षिक बरस वर्ष year yearly annual annually saal'));
+const DAY_COUNT = new Set(wordKeys('दिन din day days'));
+const PER_YEAR = { month: 12, week: 52, year: 1 };
+const NOT_EVEN = wordKeys('भी नहीं'); // "पचास हज़ार भी नहीं": less than fifty thousand
+const BELOW_YEARLY = 100000; // a bare amount under one lakh may be monthly: ask which
+
+function periodOf(text) {
+  const keys = wordKeys(text);
+  const has = (words) => keys.some((k) => words.has(k));
+  if (has(DAILY)) return 'day';
+  if (has(WEEKLY)) return 'week';
+  if (has(MONTHLY)) return 'month';
+  if (has(YEARLY)) return 'year';
+  if (has(PENSION) && amountRuns(text) === 1) return 'month';
+  return null;
+}
+
+/** "रोज़ के तीन सौ, महीने में बीस दिन": the days a month (1-31, before दिन, with a month word) and the rest. */
+function daysSaid(text) {
+  const list = words(text);
+  if (!list.some((w) => MONTHLY.has(wordKey(w)))) return null;
+  for (let i = 0; i + 1 < list.length; i++) {
+    const n = parseAmount(list[i]);
+    if (DAY_COUNT.has(wordKey(list[i + 1])) && Number.isInteger(n) && n >= 1 && n <= 31) {
+      return { days: n, rest: [...list.slice(0, i), ...list.slice(i + 2)].join(' ') };
+    }
+  }
+  return null;
+}
+
+const spokenOf = (text) => String(text ?? '').trim().replace(/[,।॥;.…?!-]+$/u, '');
+
 /**
- * An income band (Re-KYC "Gross annual income"): a tap, or a spoken amount placed in its band. "चालीस हज़ार" ->
- * <50,000; "एक लाख से कम" -> 50,000-1 Lac (just under); "पंद्रह लाख से ज़्यादा" -> >15 Lac; "कुछ नहीं" -> the lowest.
- * Bands: [{ id, label_en, label_hi, min, max }] in rupees, max null for the top band.
+ * An income band (Re-KYC "Gross annual income"): a tap, or a spoken amount placed in its band. In order:
+ *   1. a correction keeps the corrected value ("तीन लाख नहीं, चार लाख"); "तीन लाख नहीं" alone asks again
+ *   2. a range ("डेढ़ से दो लाख") is a range, not a sum
+ *   3. a period makes it yearly ("महीने का दस हज़ार" -> 1,20,000); per day asks the days a month; no period and
+ *      under one lakh asks "महीने का या साल का?"
+ *   4. the band: "चालीस हज़ार सालाना" -> <50,000; "एक लाख से कम" -> 50,000-1 Lac; "कुछ नहीं" -> the lowest.
+ * `clarify` is the question asked last time ({ kind: 'period' | 'days', min, max, spoken, adjust }), from the
+ * error of the previous answer; the answer to it completes that amount. Bands: [{ id, label_en, label_hi, min,
+ * max }] in rupees, max null for the top band.
  */
-export function validateBand(text, bands) {
-  const unclear = () => fail('band_unclear', { options: { hi: bands.map((b) => b.label_hi), en: bands.map((b) => b.label_en) } });
+export function validateBand(text, bands, { clarify = null } = {}) {
   const tapped = OPTION.exec(String(text ?? '').trim());
   if (tapped) {
     const band = bands.find((b) => b.id === tapped[1]);
-    return band ? chosen(band) : unclear();
+    return band ? chosen(band) : bandUnclear(bands);
   }
-  const range = parseAmountRange(text);
-  if (range?.range) return bandOfRange(range, bands);
-  const keys = wordKeys(text);
-  let amount = parseAmount(text);
-  if (amount === null) {
+  return clarify ? answerClarify(text, bands, clarify) : bandOfAnswer(text, bands);
+}
+
+const bandUnclear = (bands) => fail('band_unclear', { options: { hi: bands.map((b) => b.label_hi), en: bands.map((b) => b.label_en) } });
+
+function bandOfAnswer(text, bands) {
+  const corrected = numberCorrection(text, { restate: true });
+  if (corrected.negatedOnly) return fail('negated_only');
+  const said = corrected.text;
+  const period = periodOf(text); // from the whole answer: "साल भर में… अस्सी नहीं नब्बे हज़ार"
+  const counted = period === 'day' ? daysSaid(said) : null;
+  const range = parseAmountRange(counted ? counted.rest : said);
+  const keys = wordKeys(said);
+  if (range === null) {
     const saysNothing = keys.some((k, i) => k === SOMETHING_NOT[0] && keys[i + 1] === SOMETHING_NOT[1]);
-    if (keys.some((k) => NOTHING.has(k)) || saysNothing) amount = 0;
-    else return unclear();
+    if (keys.some((k) => NOTHING.has(k)) || saysNothing) return bracketOf({ min: 0, max: 0, factor: 1, adjust: 0 }, bands);
+    return bandUnclear(bands);
   }
-  if (keys.some((k) => LESS.has(k))) amount -= 1;
-  else if (keys.some((k) => MORE.has(k))) amount += 1;
-  const band = bands.find((b) => amount >= b.min && (b.max === null || amount <= b.max));
-  return band ? { ...chosen(band), amount } : unclear();
+  const notEven = keys.some((k, i) => k === NOT_EVEN[0] && keys[i + 1] === NOT_EVEN[1]);
+  const adjust = range.range ? 0 : keys.some((k) => LESS.has(k)) || notEven ? -1 : keys.some((k) => MORE.has(k)) ? 1 : 0;
+  const amount = { min: range.min, max: range.max, adjust, rangeSpoken: range.spoken, spoken: spokenOf(said) };
+  if (period === 'day' && !counted) return fail('band_days', { clarify: { kind: 'days', ...amount } });
+  if (period === null && range.max > 0 && range.max < BELOW_YEARLY) return fail('band_period', { clarify: { kind: 'period', ...amount } });
+  const factor = period === 'day' ? counted.days * 12 : PER_YEAR[period] ?? 1;
+  return bracketOf({ ...amount, factor }, bands);
+}
+
+/** The answer to "महीने का या साल का?" or "महीने में कितने दिन काम मिलता है?". A new amount starts over. */
+function answerClarify(text, bands, clarify) {
+  const n = parseAmount(text);
+  const own = `${clarify.spoken}, ${spokenOf(text)}`;
+  if (clarify.kind === 'period') {
+    if (n !== null && n >= 1000) return bandOfAnswer(text, bands);
+    const period = periodOf(text);
+    if (period === 'day') return fail('band_days', { clarify: { ...clarify, kind: 'days' } });
+    if (!period) return fail('band_period', { clarify });
+    return bracketOf({ ...clarify, spoken: own, factor: PER_YEAR[period], readOwn: true }, bands);
+  }
+  if (n !== null && n > 31) return bandOfAnswer(text, bands);
+  const everyDay = wordKeys(text).some((k) => DAILY.has(k) && !DAY_COUNT.has(k)); // "रोज़ मिलता है"
+  const days = Number.isInteger(n) && n >= 1 ? n : everyDay ? 30 : null;
+  if (!days) return fail('band_days', { clarify });
+  return bracketOf({ ...clarify, spoken: own, factor: days * 12, readOwn: true }, bands);
 }
 
 // A band's own lower bound as its label says it: 1-3 Lac starts at 100001 on the form, but "एक से तीन लाख"
 // (100000..300000) is that band.
 const labelMin = (band) => (band.min % 10 === 1 ? band.min - 1 : band.min);
+const yearlyHi = (n) => numberToWordsHI(n);
 
 /**
- * A range of income ("डेढ़ से दो लाख"): inside one band, that band, read back with the person's own words
- * ("डेढ़ से दो लाख, यानी एक से तीन लाख"). Across bands: ask which one is closer, naming only those bands.
+ * The band of a yearly amount or range. A range inside one band is that band, read back with the person's own
+ * words ("डेढ़ से दो लाख, यानी एक से तीन लाख"); across bands it asks which one is closer, naming only those. When a
+ * period was converted, the read-back also says the yearly amount ("महीने का दस हज़ार, यानी साल का एक लाख बीस
+ * हज़ार, एक से तीन लाख").
  */
-function bandOfRange(range, bands) {
-  const inside = bands.find((b) => labelMin(b) <= range.min && (b.max === null || range.max <= b.max));
-  if (inside) {
-    // The band's own label said aloud ("एक से तीन लाख") is just that band.
-    if (wordKeys(range.spoken).join(' ') === wordKeys(inside.label_hi).join(' ')) return chosen(inside);
+function bracketOf({ min, max, factor, adjust = 0, spoken, rangeSpoken, readOwn = false }, bands) {
+  const low = Math.round(min * factor);
+  const high = Math.round(max * factor);
+  const converted = factor !== 1 || readOwn; // a period was said or asked: read back the yearly amount too
+  if (low === high) {
+    const amount = low + adjust;
+    const band = bands.find((b) => amount >= b.min && (b.max === null || amount <= b.max));
+    if (!band) return bandUnclear(bands);
+    if (!converted) return { ...chosen(band), amount };
     return {
-      ...chosen(inside),
-      amount: { min: range.min, max: range.max },
-      speech: { hi: `${range.spoken}, यानी ${inside.label_hi}`, en: `${range.spoken}, that is ${inside.label_en}` },
+      ...chosen(band),
+      amount,
+      speech: { hi: `${spoken}, यानी साल का ${yearlyHi(low)}, ${band.label_hi}`, en: `${spoken}, that is ${numberToWordsEN(low)} a year, ${band.label_en}` },
     };
   }
-  const touched = bands.filter((b) => labelMin(b) < range.max && (b.max === null || range.min < b.max));
-  return fail('band_span', { options: { hi: touched.map((b) => b.label_hi), en: touched.map((b) => b.label_en) } });
+  const inside = bands.find((b) => labelMin(b) <= low && (b.max === null || high <= b.max));
+  if (!inside) {
+    const touched = bands.filter((b) => labelMin(b) < high && (b.max === null || low < b.max));
+    return fail('band_span', { options: { hi: touched.map((b) => b.label_hi), en: touched.map((b) => b.label_en) } });
+  }
+  if (!converted) {
+    // The band's own range said aloud ("एक से तीन लाख", "1 से 3 लाख") is just that band.
+    if (low === labelMin(inside) && high === inside.max) return chosen(inside);
+    return {
+      ...chosen(inside),
+      amount: { min: low, max: high },
+      speech: { hi: `${rangeSpoken}, यानी ${inside.label_hi}`, en: `${rangeSpoken}, that is ${inside.label_en}` },
+    };
+  }
+  return {
+    ...chosen(inside),
+    amount: { min: low, max: high },
+    speech: {
+      hi: `${spoken}, यानी साल का ${yearlyHi(low)} से ${yearlyHi(high)}, ${inside.label_hi}`,
+      en: `${spoken}, that is ${numberToWordsEN(low)} to ${numberToWordsEN(high)} a year, ${inside.label_en}`,
+    },
+  };
 }
 
 export function validateAmount(text, { min = 1, max = 9999999 } = {}) {
@@ -282,9 +384,17 @@ export function validateMonths(text, { allowed = [12, 24, 36, 60] } = {}) {
 // ---------------------------------------------------------------------------------------------------------
 // Dispatch by field type (src/forms/*.json), and picking among recognition alternatives.
 
+const CORRECTED_TYPES = new Set(['amount', 'months', 'mobile', 'pin', 'date']);
+
 export function validate(field, text, options = {}) {
   const { today = new Date() } = options;
   if (!String(text ?? '').trim()) return fail('empty');
+  // A correction in a spoken number keeps the corrected value; "X नहीं" alone asks again (bands do this themselves).
+  if (CORRECTED_TYPES.has(field.type)) {
+    const corrected = numberCorrection(text, { restate: field.type === 'amount' });
+    if (corrected.negatedOnly) return fail('negated_only');
+    text = corrected.text;
+  }
   switch (field.type) {
     case 'name':
       return validateName(text, { someoneElse: field.someone_else === true });
@@ -303,7 +413,7 @@ export function validate(field, text, options = {}) {
     case 'yesno':
       return validateYesNo(text, { mobileOnly: field.mobile_only === true });
     case 'band':
-      return validateBand(text, field.bands);
+      return validateBand(text, field.bands, { clarify: options.clarify ?? null });
     case 'amount':
       return validateAmount(text, { min: field.min ?? 1, max: field.max ?? 9999999 });
     case 'date':
@@ -405,6 +515,9 @@ const MESSAGES = {
   yesno_unclear: { hi: () => 'कृपया हाँ या नहीं बोलिए।', en: () => 'Please say yes or no.' },
   band_unclear: { hi: () => 'साल भर की कमाई बताइए, जैसे पचास हज़ार, या नीचे बटन दबाइए।', en: () => 'Say the yearly income, like fifty thousand, or press a button below.' },
   account_length: { hi: () => 'खाता संख्या में नौ से अठारह अंक होते हैं।', en: () => 'An account number has nine to eighteen digits.' },
+  band_period: { hi: () => 'महीने का या साल का?', en: () => 'Per month or per year?' },
+  band_days: { hi: () => 'महीने में लगभग कितने दिन काम मिलता है?', en: () => 'About how many days a month do you get work?' },
+  negated_only: { hi: () => 'तो सही जवाब बताइए।', en: () => 'Then please tell me the right one.' },
   band_span: { hi: (e) => `इनमें से किसके ज़्यादा पास है: ${join(e.options.hi, 'hi')}?`, en: (e) => `Which is closer: ${join(e.options.en, 'en')}?` },
   amount_range: { hi: () => 'एक ही रकम बताइए, जैसे पाँच हज़ार।', en: () => 'Please say one amount, like five thousand.' },
   amount_fraction: { hi: () => 'रकम पूरे रुपयों में बताइए।', en: () => 'Please say the amount in whole rupees.' },

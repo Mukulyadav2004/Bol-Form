@@ -225,6 +225,27 @@ export function parseAmountRange(text) {
   return { min: low, max: high, range: low !== high, spoken };
 }
 
+/** The last scale word as said ("लाख", "thousand"), or null: a correction borrows it ("पचास हज़ार, मतलब साठ"). */
+export function lastScaleWord(text) {
+  return words(text).filter((w) => SCALES.has(wordKey(w))).at(-1) ?? null;
+}
+
+/**
+ * How many separate amounts were said: runs of number words with other words between them. "दो लाख पचास
+ * हज़ार" is one; "पेंशन साठ हज़ार और ब्याज बीस हज़ार" is two (parseAmount adds them up).
+ */
+export function amountRuns(text) {
+  let runs = 0;
+  let inRun = false;
+  for (const word of words(text)) {
+    const key = wordKey(word);
+    const numeric = numericValue(word) !== undefined || MODIFIERS.has(key) || SCALES.has(key);
+    if (numeric && !inRun) runs++;
+    inRun = numeric;
+  }
+  return runs;
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // Digit strings (mobile, PIN): digits are joined, not added. "अट्ठानवे छिहत्तर" -> "9876",
 // "नौ आठ डबल सात" -> "9877", "98765 43210" -> "9876543210".

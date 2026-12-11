@@ -1,0 +1,24 @@
+{"id": "inc-01", "field": "income", "input": "महीने का पंद्रह हज़ार", "expected": "1_3l", "tags": ["period", "month"], "source": "income-rules", "split": "dev"}
+{"id": "inc-02", "field": "income", "input": "पेंशन आठ हज़ार आती है", "expected": "50k_1l", "tags": ["period", "pension"], "source": "income-rules", "split": "dev"}
+{"id": "inc-03", "field": "income", "input": "पेंशन पच्चीस हज़ार महीना", "expected": "1_3l", "tags": ["period", "pension", "month"], "source": "income-rules", "split": "dev"}
+{"id": "inc-04", "field": "income", "input": "monthly pension 40000", "expected": "3_5l", "tags": ["period", "pension", "english"], "source": "income-rules", "split": "dev"}
+{"id": "inc-05", "field": "income", "input": "हर महीने बारह हज़ार", "expected": "1_3l", "tags": ["period", "month"], "source": "income-rules", "split": "dev"}
+{"id": "inc-06", "field": "income", "input": "per month 50 thousand", "expected": "5_7_5l", "tags": ["period", "month", "english"], "source": "income-rules", "split": "dev"}
+{"id": "inc-07", "field": "income", "input": "हफ्ते के तीन हज़ार", "expected": "1_3l", "tags": ["period", "week"], "source": "income-rules", "split": "dev"}
+{"id": "inc-08", "field": "income", "input": "pension 10 hazaar", "expected": "1_3l", "tags": ["period", "pension", "hinglish"], "source": "income-rules", "split": "dev"}
+{"id": "inc-09", "field": "income", "input": "महीने का दस-बारह हज़ार", "expected": "1_3l", "tags": ["period", "month", "range"], "source": "income-rules", "split": "dev"}
+{"id": "inc-10", "field": "income", "input": "दिहाड़ी तीन सौ रुपये", "expected": {"behaviour": "re-ask"}, "tags": ["period", "dihadi"], "source": "income-rules", "split": "dev"}
+{"id": "inc-11", "field": "income", "input": "रोज़ के पाँच सौ मिलते हैं", "expected": {"behaviour": "re-ask"}, "tags": ["period", "dihadi"], "source": "income-rules", "split": "dev"}
+{"id": "inc-12", "field": "income", "input": "daily 400", "expected": {"behaviour": "re-ask"}, "tags": ["period", "dihadi", "english"], "source": "income-rules", "split": "dev"}
+{"id": "inc-13", "field": "income", "input": "दिहाड़ी चार सौ, महीने में पच्चीस दिन", "expected": "1_3l", "tags": ["period", "dihadi"], "source": "income-rules", "split": "dev"}
+{"id": "inc-14", "field": "income", "input": "पचास हज़ार", "expected": {"behaviour": "re-ask"}, "tags": ["period", "no-period"], "source": "income-rules", "split": "dev"}
+{"id": "inc-15", "field": "income", "input": "seventy thousand", "expected": {"behaviour": "re-ask"}, "tags": ["period", "no-period", "english"], "source": "income-rules", "split": "dev"}
+{"id": "inc-16", "field": "income", "input": "साल का सत्तर हज़ार", "expected": "50k_1l", "tags": ["period", "year"], "source": "income-rules", "split": "dev"}
+{"id": "inc-17", "field": "income", "input": "सालाना चालीस हज़ार", "expected": "lt50k", "tags": ["period", "year"], "source": "income-rules", "split": "dev"}
+{"id": "inc-18", "field": "income", "input": "तीन लाख नहीं, साढ़े तीन लाख", "expected": "3_5l", "tags": ["correction"], "source": "income-rules", "split": "dev"}
+{"id": "inc-19", "field": "income", "input": "दो नहीं, तीन से चार लाख", "expected": "3_5l", "tags": ["correction", "range"], "source": "income-rules", "split": "dev"}
+{"id": "inc-20", "field": "income", "input": "चार लाख नहीं नहीं, पाँच लाख", "expected": "3_5l", "tags": ["correction"], "source": "income-rules", "split": "dev"}
+{"id": "inc-21", "field": "income", "input": "2 lakh, sorry, 6 lakh", "expected": "5_7_5l", "tags": ["correction", "hinglish"], "source": "income-rules", "split": "dev"}
+{"id": "inc-22", "field": "income", "input": "डेढ़ लाख, मतलब दो लाख", "expected": "1_3l", "tags": ["correction"], "source": "income-rules", "split": "dev"}
+{"id": "inc-23", "field": "income", "input": "चार लाख नहीं", "expected": {"behaviour": "re-ask"}, "tags": ["correction", "negated-only"], "source": "income-rules", "split": "dev"}
+{"id": "inc-24", "field": "income", "input": "महीने का आठ नहीं, दस हज़ार", "expected": "1_3l", "tags": ["correction", "period", "month"], "source": "income-rules", "split": "dev"}
