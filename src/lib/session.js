@@ -35,6 +35,9 @@ export function listenSummary(timeline = [], offsetMs = 0) {
     final: finals,
     errors: timeline.filter((e) => e.type === 'error' && e.detail !== 'aborted').map((e) => e.detail),
     restarts: timeline.filter((e) => e.type === 'restart').length,
+    // When the mic was asked to start, and when Chrome really captured (negative: before the question ended)
+    questionEndToMicStartMs: first(['listen']) ? Math.round(first(['listen']).ms + offsetMs) : null,
+    questionEndToMicOpenMs: first(['audiostart']) ? Math.round(first(['audiostart']).ms + offsetMs) : null,
     questionEndToSpeechStartMs: speech ? Math.round(speech.ms + offsetMs) : null,
     questionEndToFinalMs: finals.length ? Math.round(finals.at(-1).ms) : end ? Math.round(end.ms + offsetMs) : null,
   };

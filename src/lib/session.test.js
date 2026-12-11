@@ -45,6 +45,8 @@ describe('research session helpers', () => {
       final: [{ ms: 2400, text: 'सीता देवी' }],
       errors: [],
       restarts: 0,
+      questionEndToMicStartMs: 300,
+      questionEndToMicOpenMs: 340,
       questionEndToSpeechStartMs: 1200,
       questionEndToFinalMs: 2400,
     });

@@ -547,6 +547,10 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 - **Universal commands**, before any field extraction (whole answer only): दोहराओ / दोहराइए / फिर से बोलो / एक बार फिर → repeat; पीछे / पिछला सवाल → back; मदद / मदद चाहिए / help / किसी को बुलाओ → staff handoff (the field's help, the staff sentence, mic off, typed box). "समझ नहीं आया" keeps explaining the field. The eval now has a `command` outcome; 23 dev cases in `evals/cases/commands.jsonl` (15 commands, 8 with the words inside real answers): 22 correct.
 - Dev false accepts: 157/1388 (11.3%) before and after on the same cases; with the new cases 158/1411 (11.2%). New limitation found: "मंदिर के ठीक पीछे" keeps ठीक in the landmark (BEHIND MANDIR THIK).
 
+## Mic timing merged (12 Dec)
+
+- From branch exp/mic-timing (owner decision, 12 Dec): no gap between the end of the question and the mic start (`GAP_MS` 0, was 300); `?timing=1` shows mic start / mic open / speech start per question; `?earlymic=1` (opt-in, against rule 2) starts the mic during the last sentence and drops what it hears before the question ends. Push-to-talk wins over earlymic. See docs/MIC_TIMING.md.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

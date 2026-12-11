@@ -41,6 +41,20 @@ describe('runner with a scripted speech object', () => {
     await vi.waitFor(() => expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['रमेश कुमार'], via: 'voice' }));
   });
 
+  it('push-to-talk wins over ?earlymic: no early listen, the button opens the mic', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['हाँ'] }]);
+    speech.speak.mockImplementation(async (text, { onLastSentence }) => {
+      onLastSentence?.();
+      return 'end';
+    });
+    const runner = createRunner({ speech, dispatch: vi.fn(), pushToTalk: () => true, earlyMic: true });
+    await runner.run(turn());
+    expect(speech.listen).not.toHaveBeenCalled();
+    runner.press();
+    expect(speech.listen).toHaveBeenCalledTimes(1);
+    expect(speech.listen.mock.calls[0][0].early).toBeUndefined();
+  });
+
   it('push-to-talk: a press with no question waiting, or after a newer turn, does nothing', async () => {
     const speech = scriptedSpeech();
     const runner = createRunner({ speech, dispatch: vi.fn(), pushToTalk: () => true });
@@ -57,6 +71,30 @@ describe('runner with a scripted speech object', () => {
     await createRunner({ speech, dispatch }).run(turn(), 'en');
     expect(speech.log).toEqual([['cancel'], ['speak', 'Hello.', 'en'], ['listen', 'hi-IN']]);
     expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['हाँ', 'हां जी'], via: 'voice' });
+  });
+
+  it('?earlymic: listens (early) from the last sentence of the question, and listens only once', async () => {
+    const log = [];
+    const speech = {
+      speak: vi.fn(async (text, { onLastSentence }) => {
+        log.push('speak');
+        onLastSentence?.();
+        log.push('spoken');
+        return 'end';
+      }),
+      listen: vi.fn(async (options) => {
+        log.push(options.early ? 'listen early' : 'listen');
+        return { type: 'result', alternatives: ['हाँ'] };
+      }),
+      cancelAll: vi.fn(),
+    };
+    const dispatch = vi.fn();
+    await createRunner({ speech, dispatch, earlyMic: true }).run(turn());
+    expect(log).toEqual(['speak', 'listen early', 'spoken']);
+    expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['हाँ'], via: 'voice' });
+    log.length = 0;
+    await createRunner({ speech, dispatch }).run(turn()); // off by default: after the question, as on main
+    expect(log).toEqual(['speak', 'spoken', 'listen']);
   });
 
   it('dispatches recognition errors for the reducer to explain', async () => {

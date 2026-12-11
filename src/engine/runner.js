@@ -20,9 +20,9 @@ export const PUSH_TO_TALK_MAX_MS = 60_000; // held this long, the answer ends an
  *   'hold': push-to-talk is on and the question is over: the mic opens only while the button is held
  * @param {() => boolean} [deps.pushToTalk] read at the end of each question
  */
-export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {}, pushToTalk = () => false }) {
+export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {}, pushToTalk = () => false, earlyMic = false, onTiming = null }) {
   let current = 0;
-  let held = null; // push-to-talk: the turn waiting for the button ({ id, lang, questionEnd })
+  let held = null; // push-to-talk: the turn waiting for the button ({ id, options, questionEnd, text })
 
   async function run(turn, lang = 'hi') {
     const id = ++current;
@@ -37,10 +37,18 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
       if (!live()) return;
     }
 
+    const ptt = pushToTalk(); // read once per turn
+    const listenOptions = { lang: turn.recogLang };
+    // ?earlymic (opt-in, against rule 2): the mic starts while the last sentence of the question is being said, so
+    // it is already capturing when the question ends; what it hears before then is dropped (speech.js). Never with
+    // push-to-talk, where the button opens the mic.
+    let early = null;
+    const startEarly = earlyMic && turn.listen && !ptt ? () => (early = speech.listen({ ...liveOptions(id, listenOptions), early: true })) : undefined;
+
     const text = turn.say?.[lang] ?? turn.say?.hi;
     if (text) {
       onStatus({ mode: 'speaking', interim: '' });
-      await speech.speak(text, { lang });
+      await speech.speak(text, { lang, onLastSentence: startEarly });
       if (!live()) return;
     }
     const questionEnd = speech.now ? speech.now() : null;
@@ -50,28 +58,42 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
       return;
     }
 
-    if (pushToTalk()) {
-      held = { id, lang: turn.recogLang, questionEnd };
+    if (ptt) {
+      held = { id, options: listenOptions, questionEnd, text };
       onStatus({ mode: 'hold', interim: '' });
       return;
     }
-    await listenAndDispatch(id, { lang: turn.recogLang }, questionEnd);
+    await listenAndDispatch(id, listenOptions, questionEnd, { early, text });
   }
 
-  async function listenAndDispatch(id, options, questionEnd) {
+  /** The status callbacks for a listen: "अब बोलिए" only once the mic really captures (onaudiostart). */
+  function liveOptions(id, options) {
     const live = () => id === current;
-    // "अब बोलिए" only once the mic really captures: words said before that are lost, so don't invite them.
-    onStatus({ mode: 'preparing', interim: '' });
-    const heard = await speech.listen({
+    return {
       ...options,
-      onAudioStart: () => live() && onStatus({ mode: 'listening', interim: '' }),
+      onAudioStart: () => {
+        mic.on = true;
+        if (live()) onStatus({ mode: 'listening', interim: '' });
+      },
       onInterim: (interim) => live() && onStatus({ mode: 'listening', interim: scrubSensitive(interim).text }), // never show a PAN, OTP…
-    });
+    };
+  }
+  const mic = { on: false };
+
+  async function listenAndDispatch(id, options, questionEnd, { early = null, text = '' } = {}) {
+    const live = () => id === current;
+    // Words said before the mic really captures are lost, so don't invite them: 'preparing' until then (an early
+    // mic may already be capturing).
+    if (!early) mic.on = false;
+    if (!mic.on) onStatus({ mode: 'preparing', interim: '' });
+    const heard = await (early ?? speech.listen(liveOptions(id, options)));
+    mic.on = false;
     if (!live() || heard.type === 'cancelled') return;
     onStatus({ mode: 'idle', interim: '' });
     // For research sessions (?session): interim and final texts, errors and delays from the end of the question.
     const report = questionEnd !== null && speech.voiceReport ? speech.voiceReport() : null;
     const listen = report?.listenStartedAt != null ? { listen: listenSummary(report.timeline, report.listenStartedAt - questionEnd) } : {};
+    if (onTiming && listen.listen) onTiming({ question: text || '', early: Boolean(early), ...listen.listen });
     if (heard.type === 'result') dispatch({ type: 'ANSWER', alternatives: heard.alternatives, via: 'voice', ...listen });
     else dispatch({ type: 'RECOG_ERROR', error: heard.error, ...listen });
   }
@@ -82,9 +104,9 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
    */
   function press() {
     if (!held || held.id !== current) return;
-    const { id, lang, questionEnd } = held;
+    const { id, options, questionEnd, text } = held;
     held = null;
-    listenAndDispatch(id, { lang, continuous: true, maxMs: PUSH_TO_TALK_MAX_MS }, questionEnd);
+    listenAndDispatch(id, { ...options, continuous: true, maxMs: PUSH_TO_TALK_MAX_MS }, questionEnd, { text });
   }
 
   /** Push-to-talk: the button is let go. What was said so far is the answer. */

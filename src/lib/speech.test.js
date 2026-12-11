@@ -648,8 +648,21 @@ describe('quiet and short answers', () => {
 });
 
 describe('half-duplex (T5): never listen while speaking', () => {
-  it('listen() waits for speech to end plus GAP_MS', async () => {
+  const TEST_GAP = 300; // the gap as it was on main (GAP_MS is 0 on exp/mic-timing)
+  it('listen() opens the mic as soon as speech ends (no gap by default)', async () => {
     const { synth, speech } = setup();
+    speech.speak('सही है?');
+    speech.listen();
+    await flush();
+    expect(FakeRecognition.instances).toHaveLength(0); // still speaking
+    synth.finishCurrent();
+    await flush();
+    expect(FakeRecognition.instances).toHaveLength(1);
+  });
+
+  it('listen() waits for speech to end plus a gap (env.gapMs)', async () => {
+    const GAP_MS = TEST_GAP;
+    const { synth, speech } = setup({ gapMs: GAP_MS });
     speech.speak('सही है?');
     const heard = speech.listen();
     await flush();
@@ -667,6 +680,30 @@ describe('half-duplex (T5): never listen while speaking', () => {
     await expect(heard).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
   });
 
+  it('?earlymic (experiment): the mic starts during the last sentence; what it hears before the end is dropped', async () => {
+    const { synth, speech } = setup();
+    const onAudioStart = vi.fn();
+    let heard = null;
+    speech.speak('ठीक है। आपका नाम क्या है?', { onLastSentence: () => (heard = speech.listen({ early: true, onAudioStart })) });
+    await flush();
+    expect(heard).toBeNull(); // the first sentence: no mic yet
+    synth.finishCurrent();
+    await flush();
+    expect(heard).not.toBeNull(); // the last sentence is being said: the mic starts
+    const rec = FakeRecognition.last();
+    expect(rec.started).toBe(true);
+    rec.fire('audiostart');
+    expect(onAudioStart).not.toHaveBeenCalled(); // no "अब बोलिए" while the question is still being said
+    rec.hear(['आपका नाम क्या है']); // its own voice
+    synth.finishCurrent();
+    await flush();
+    expect(onAudioStart).toHaveBeenCalledTimes(1);
+    rec.hear(['रमेश कुमार']);
+    rec.end();
+    await expect(heard).resolves.toEqual({ type: 'result', alternatives: ['रमेश कुमार'] });
+    expect(speech.voiceReport().timeline.map((e) => e.type)).toContain('questionend');
+  });
+
   it('speak() closes an open mic before talking', async () => {
     const { synth, speech } = setup();
     const heard = speech.listen();
@@ -682,7 +719,8 @@ describe('half-duplex (T5): never listen while speaking', () => {
   });
 
   it('new speech during the gap cancels the waiting listen()', async () => {
-    const { synth, speech } = setup();
+    const GAP_MS = TEST_GAP;
+    const { synth, speech } = setup({ gapMs: GAP_MS });
     speech.speak('पहला सवाल।');
     const heard = speech.listen();
     await flush();

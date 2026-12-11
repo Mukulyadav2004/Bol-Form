@@ -27,6 +27,7 @@ import { parseSessionParam, saveSession } from './lib/session.js';
 import { putSessionDb } from './lib/sessionDb.js';
 import Inspector from './components/Inspector.jsx';
 import { inspectAction } from './engine/inspect.js';
+import TimingPanel from './components/TimingPanel.jsx';
 
 // The flow reducer, plus the research session log (?session=S1; off unless asked for, never in a demo).
 const sessionReduce = withSessionLog(reduce);
@@ -49,9 +50,13 @@ function appReduce(state, action) {
 // The speaker id of a research session, from the URL; null (no logging) otherwise.
 const SESSION_SPEAKER = typeof window === 'undefined' ? null : parseSessionParam(window.location.search);
 /** A URL flag such as ?inspect=1. */
-const urlFlag = (name) => typeof window !== 'undefined' && ['1', 'true', ''].includes(new URLSearchParams(window.location.search).get(name) ?? 'x');
+const urlFlag = (name) => typeof window !== 'undefined' && ['1', 'true', 'on', ''].includes(new URLSearchParams(window.location.search).get(name) ?? 'x');
 const INSPECT_URL = urlFlag('inspect');
 const PTT_URL = urlFlag('ptt'); // push-to-talk on from the start (the toggle in the top bar does the same)
+// Mic timing: ?timing=1 shows mic start / mic open / speech start per question; ?earlymic=1 (opt-in, against rule 2)
+// starts the mic during the last sentence of the question.
+const SHOW_TIMING = urlFlag('timing');
+const EARLY_MIC = urlFlag('earlymic');
 
 export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
@@ -88,7 +93,17 @@ export default function App() {
   const demoSession = useRef(false);
   // Push-to-talk (off by default): the mic opens only while the big button is held. Never in a demo.
   const [pushToTalk, setPushToTalk] = useState(PTT_URL);
-  const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print(), pushToTalk: pushToTalk && !demoSession.current });
+  const [timings, setTimings] = useState([]);
+  const onTiming = useCallback((t) => {
+    if (SHOW_TIMING) console.info('[mic timing]', t); // eslint-disable-line no-console
+    setTimings((list) => [t, ...list].slice(0, 8));
+  }, []);
+  const status = useFlowRunner(state, dispatch, speech, {
+    print: () => !demoSession.current && window.print(),
+    pushToTalk: pushToTalk && !demoSession.current,
+    earlyMic: EARLY_MIC,
+    onTiming,
+  });
   const browser = useBrowserCheck();
 
   // Voices load asynchronously (T7); start now so the first prompt doesn't wait for them.
@@ -263,6 +278,7 @@ export default function App() {
 
   return (
     <>
+      {SHOW_TIMING && <TimingPanel rows={timings} />}
       <div className="app">
         <header className="topbar">
           <span className="topbar__bank">Demo Bank</span>

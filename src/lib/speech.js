@@ -31,7 +31,9 @@ export const DEFAULT_RATE = 0.9;
 export const LISTEN_MS = 12000; // the whole listening window, silent restarts included
 export const END_SILENCE_MS = 1800; // continuous mode: the answer is over this long after the last words
 export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
-export const GAP_MS = 300; // T5: quiet gap between the end of speech and opening the mic
+// T5: quiet gap between the end of speech and opening the mic. Branch exp/mic-timing: 0 (was 300 ms), to measure
+// how long Chrome itself takes; env.gapMs overrides it.
+export const GAP_MS = 0;
 
 // Silent voices (second real Chrome test on a Mac: with Lekha first, nothing was heard and nothing failed).
 // A voice can be listed and still not play: speak() then never starts, or "ends" at once. Each utterance is
@@ -361,7 +363,7 @@ export function createSpeech(env) {
    *   'silent'    no synthesizer or no voices: nothing was spoken (headless, some Linux builds)
    * The language comes from the text (textLang), so the UI language option is not needed.
    */
-  async function speakSentences(text, { rate = DEFAULT_RATE } = {}) {
+  async function speakSentences(text, { rate = DEFAULT_RATE, onLastSentence } = {}) {
     const sentences = splitSentences(text);
     if (!synth || !Utterance || !sentences.length) return 'silent';
     const myGeneration = generation;
@@ -371,7 +373,8 @@ export function createSpeech(env) {
     refreshVoices();
 
     let outcome = 'end';
-    for (const sentence of sentences) {
+    let lastCalled = false;
+    for (const [index, sentence] of sentences.entries()) {
       const lang = textLang(sentence);
       let retriedStuck = false;
       for (;;) {
@@ -384,6 +387,11 @@ export function createSpeech(env) {
           break;
         }
         setReport({ last: { text: sentence, lang, voice: voice?.name ?? null, local: voice?.localService === true, spoken: true } });
+        // ?earlymic (experiment): the mic may start while the last sentence (the question) is being said.
+        if (index === sentences.length - 1 && !lastCalled) {
+          lastCalled = true;
+          onLastSentence?.();
+        }
         const { how, reason } = await speakOne(sentence, voice, lang, rate);
         if (myGeneration !== generation || how === 'cancelled') return 'cancelled';
         if (how === 'blocked') return 'blocked';
@@ -446,7 +454,7 @@ export function createSpeech(env) {
    * onInterim(text, isFinal) feeds the live transcript; onAudioStart() fires once the mic really captures (the
    * "अब बोलिए" cue).
    */
-  function startSession({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim, onAudioStart, continuous = env.continuous === true } = {}) {
+  function startSession({ lang = 'hi-IN', maxMs = LISTEN_MS, onInterim, onAudioStart, continuous = env.continuous === true, questionDone = null } = {}) {
     if (!Recognition) return Promise.resolve({ type: 'error', error: mapRecognitionError('unsupported') });
     if (activeRecognition) activeRecognition.cancel(); // never two sessions at once
     const t0 = now();
@@ -460,6 +468,10 @@ export function createSpeech(env) {
       let cancelled = false;
       let windowOver = false;
       let audioStarted = false;
+      // ?earlymic: closed until the question has been said; results before then are the app's own voice.
+      let open = !questionDone;
+      let cutoff = 0; // results below this index were finished before the question ended: dropped
+      let windowStart = now();
       let finals = []; // per result index: alternatives
       let interim = null; // the newest result that isn't final yet: alternatives
       let endTimer = null;
@@ -505,7 +517,7 @@ export function createSpeech(env) {
         const audioIsOn = () => {
           if (audioStarted) return;
           audioStarted = true;
-          onAudioStart?.();
+          if (open) onAudioStart?.(); // with ?earlymic, the cue waits for the end of the question
         };
         r.onaudiostart = () => {
           log('audiostart');
@@ -524,8 +536,16 @@ export function createSpeech(env) {
         r.onaudioend = () => log('audioend');
         r.onresult = (event) => {
           audioIsOn();
+          if (!open) {
+            // The question itself (or nothing): drop it, and every result already finished
+            let finished = 0;
+            while (finished < event.results.length && event.results[finished]?.isFinal) finished++;
+            cutoff = finished;
+            log('ignored', `"${event.results[event.results.length - 1]?.[0]?.transcript ?? ''}" (before the question ended)`);
+            return;
+          }
           interim = null;
-          for (let i = event.resultIndex; i < event.results.length; i++) {
+          for (let i = Math.max(event.resultIndex, cutoff); i < event.results.length; i++) {
             const result = event.results[i];
             if (result.isFinal) finals[i] = alternatives(result);
             else interim = alternatives(result);
@@ -549,10 +569,11 @@ export function createSpeech(env) {
           if (said) return done({ type: 'result', alternatives: said });
           const code = errorCode && errorCode !== 'aborted' ? errorCode : 'no-speech';
           // Silence: listen again without a word, as long as the window lasts. Real errors end it at once.
-          if (code === 'no-speech' && !windowOver && now() - t0 < maxMs - 500) {
+          if (code === 'no-speech' && !windowOver && (!open || now() - windowStart < maxMs - 500)) {
             log('restart', 'silent');
             finals = [];
             interim = null;
+            cutoff = 0;
             return attempt();
           }
           done({ type: 'error', error: mapRecognitionError(code) });
@@ -566,23 +587,36 @@ export function createSpeech(env) {
       };
 
       // The window: stop() first, so whatever was said still comes back; abort() if Chrome doesn't end.
-      timers.push(
-        env.setTimeout(() => {
-          windowOver = true;
-          stopNow('listening window over');
-        }, maxMs),
-      );
-      timers.push(
-        env.setTimeout(() => {
-          try {
-            rec?.abort();
-          } catch {
-            /* already ended */
-          }
-          const said = heard();
-          done(said ? { type: 'result', alternatives: said } : { type: 'error', error: mapRecognitionError('no-speech') });
-        }, maxMs + STOP_GRACE_MS),
-      );
+      // With ?earlymic it starts once the question has been said.
+      const startWindow = () => {
+        windowStart = now();
+        timers.push(
+          env.setTimeout(() => {
+            windowOver = true;
+            stopNow('listening window over');
+          }, maxMs),
+        );
+        timers.push(
+          env.setTimeout(() => {
+            try {
+              rec?.abort();
+            } catch {
+              /* already ended */
+            }
+            const said = heard();
+            done(said ? { type: 'result', alternatives: said } : { type: 'error', error: mapRecognitionError('no-speech') });
+          }, maxMs + STOP_GRACE_MS),
+        );
+      };
+      if (questionDone) {
+        questionDone.then(() => {
+          if (settled) return;
+          open = true;
+          log('questionend', `mic started ${Math.round(now() - t0)} ms before`);
+          if (audioStarted) onAudioStart?.();
+          startWindow();
+        });
+      } else startWindow();
 
       // Push-to-talk released: end the answer now, keeping whatever was said (stop(), not abort()).
       session.finish = () => {
@@ -618,7 +652,8 @@ export function createSpeech(env) {
     const run = speakSentences(text, options).finally(() => {
       speaking -= 1;
     });
-    speechTail = run.then(() => wait(GAP_MS));
+    const gap = env.gapMs ?? GAP_MS;
+    speechTail = gap > 0 ? run.then(() => wait(gap)) : run.then(() => {}); // no gap: no timer either
     return run;
   }
 
@@ -628,6 +663,8 @@ export function createSpeech(env) {
    */
   async function listen(options = {}) {
     cancelListening();
+    // ?earlymic (experiment, against T5): start the mic now; what it hears before the speech ends is dropped.
+    if (options.early) return startSession({ ...options, questionDone: speechTail });
     const ticket = { cancelled: false };
     pendingListen = ticket;
     for (let tail = speechTail; ; tail = speechTail) {
