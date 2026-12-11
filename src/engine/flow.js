@@ -63,6 +63,12 @@ export const P = {
       `कौनसा फ़ॉर्म भरना है? बोलिए, ${listOf(forms.map((f) => f.choice.label_hi), 'hi')}।`,
       `Which form do you want to fill? Say ${listOf(forms.map((f) => f.choice.label_en), 'en')}.`,
     ),
+  // Generic form noun without a form name ("पर्ची भरनी है", "फॉर्म भरना है"): ask which one specifically.
+  whichForm: (forms) =>
+    say(
+      `कौन सी पर्ची भरनी है? बोलिए, ${listOf(forms.map((f) => f.choice.label_hi), 'hi')}।`,
+      `Which form do you want to fill? Say ${listOf(forms.map((f) => f.choice.label_en), 'en')}.`,
+    ),
   // A yes/no or a choice that was unclear (nothing matched, a tie, "हाँ नहीं"): ask again, pointing at the buttons.
   unclear: say('माफ़ कीजिए, समझ नहीं आया। आप नीचे बटन भी दबा सकते हैं।', "Sorry, I didn't catch that. You can also press a button below."),
   notUnderstood: say('माफ़ कीजिए, समझ नहीं आया।', "Sorry, I didn't understand."),
@@ -100,6 +106,8 @@ export const P = {
 };
 
 const NEW_FORM_WORDS = new Set(wordKeys('नया नई नए दूसरा दूसरी अगला new another next'));
+const GENERIC_FORM_WORDS = new Set(wordKeys('पर्ची parchi स्लिप slip फ़ॉर्म फॉर्म form'));
+const saysGenericForm = (alternatives) => alternatives.some((alt) => wordKeys(alt).some((k) => GENERIC_FORM_WORDS.has(k)));
 
 const PRINT_WORDS = new Set(wordKeys('प्रिंट प्रिंटआउट छापो छापिए छाप print printout'));
 const saysPrint = (alternatives) => alternatives.some((alt) => wordKeys(alt).some((k) => PRINT_WORDS.has(k)));
@@ -268,6 +276,10 @@ function answerOpening(state, alternatives) {
   const picked = alternatives.map((alt) => matchChoice(alt, choices)).find(Boolean);
   if (picked) return chooseForm(state, picked.id);
   if (state.forms.length === 1 && yesNoOf(alternatives) === 'yes') return chooseForm(state, state.forms[0].id);
+  if (saysGenericForm(alternatives)) {
+    const ask = P.whichForm(state.forms);
+    return withTurn({ ...state, phase: 'choose_form', notice: ask }, ask);
+  }
   return reask(state, P.unclear);
 }
 

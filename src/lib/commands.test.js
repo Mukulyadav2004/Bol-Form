@@ -97,11 +97,13 @@ describe('matchChoice', () => {
     // ordinals
     ['दूसरा वाला', 'fd'], ['पहले वाला', 'withdrawal'], ['first', 'withdrawal'], ['2', 'fd'], ['दो', 'fd'], ['एक नंबर', 'withdrawal'],
     // a keyword always beats an ordinal: दो here is "give"
-    ['पर्ची भर दो', 'withdrawal'], ['एक fd बनानी है', 'fd'],
+    ['निकासी पर्ची भर दो', 'withdrawal'], ['एक fd बनानी है', 'fd'],
+    // "भर दो" alone does not turn "दो" into option 2
+    ['पर्ची भर दो', null],
     // more keyword hits win
-    ['पर्ची नहीं, fixed deposit', 'fd'],
+    ['निकासी नहीं, fixed deposit', 'fd'],
     // a tie, or nothing: ask again
-    ['पर्ची या एफडी', null], ['एक दो', null], ['हम्म', null], ['', null],
+    ['निकासी या एफडी', null], ['एक दो', null], ['हम्म', null], ['', null],
   ])('%s -> %s', (said, id) => expect(pick(said)).toBe(id));
 
   it('labels and keywords match whole words only', () => {

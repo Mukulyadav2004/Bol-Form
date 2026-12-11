@@ -61,7 +61,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
     for (const yes of ['हाँ', 'जी हाँ', 'ठीक है', 'yes', 'आगे बढ़े और हाँ', 'ok चलो', { type: 'YES' }]) {
       const state = play(START, 'हिंदी', yes);
       expect(state.phase).toBe('choose_form');
-      expect(state.turn.say.hi).toBe('कौनसा फ़ॉर्म भरना है? बोलिए, री-केवाईसी, पर्ची, या एफ़डी।'); // short option names
+      expect(state.turn.say.hi).toBe('कौनसा फ़ॉर्म भरना है? बोलिए, री-केवाईसी, निकासी, या एफ़डी।'); // short option names
     }
   });
 
@@ -95,10 +95,27 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
     expect(state.turn.say).toEqual(P.consent);
   });
 
-  it.each(['पैसे निकालने की पर्ची', 'पर्ची', 'withdrawal', 'दूसरा वाला', 'पैसे निकालने हैं'])('form "%s" opens the withdrawal slip at the name', (said) => {
+  it.each(['पैसे निकालने की पर्ची', 'निकासी पर्ची', 'निकासी', 'withdrawal', 'cash', 'दूसरा वाला', 'पैसे निकालने हैं'])('form "%s" opens the withdrawal slip at the name', (said) => {
     const state = play(START, 'हिंदी', 'हाँ', said);
     expect(state).toMatchObject({ phase: 'field', formId: 'withdrawal', fieldId: 'name', step: 'ask' });
     expect(state.turn.say.hi).toBe('खाताधारक का पूरा नाम बताइए।');
+    expect(state.turn.listen).toBe(true);
+  });
+
+  it.each(['केवाईसी पर्ची', 'के वाई सी पर्ची', 'KYC parchi', 'के वाईसी पर्ची', 'केवाई सी पर्ची', 'के.वाई.सी.'])('form "%s" opens Re-KYC, not withdrawal', (said) => {
+    const state = play(START, 'हिंदी', 'हाँ', said);
+    expect(state).toMatchObject({ phase: 'field', formId: 'rekyc', fieldId: 'customer_id', step: 'ask' });
+  });
+
+  it('form "एफडी पर्ची" opens FD', () => {
+    const state = play(START, 'हिंदी', 'हाँ', 'एफडी पर्ची');
+    expect(state).toMatchObject({ phase: 'field', formId: 'fd', fieldId: 'name', step: 'ask' });
+  });
+
+  it.each(['पर्ची भरनी है', 'फॉर्म भरना है', 'पर्ची', 'parchi', 'slip', 'form'])('generic phrase "%s" re-asks instead of opening withdrawal', (said) => {
+    const state = play(START, 'हिंदी', 'हाँ', said);
+    expect(state).toMatchObject({ phase: 'choose_form', formId: null });
+    expect(state.turn.say.hi).toBe('कौन सी पर्ची भरनी है? बोलिए, री-केवाईसी, निकासी, या एफ़डी।');
     expect(state.turn.listen).toBe(true);
   });
 
@@ -125,7 +142,7 @@ describe('opening: IDLE → LANGUAGE → CONSENT → CHOOSE_FORM', () => {
   });
 });
 
-const atName = [START, 'हिंदी', 'हाँ', 'पर्ची'];
+const atName = [START, 'हिंदी', 'हाँ', 'निकासी'];
 const keypad = (digits) => ({ type: 'ANSWER', alternatives: [digits], via: 'keypad' });
 const typed = (text) => ({ type: 'ANSWER', alternatives: [text], via: 'typed' });
 const silence = { type: 'RECOG_ERROR', error: { code: 'no-speech', retry: true, message: { hi: 'आवाज़ नहीं आई, कृपया बोलिए।', en: 'No sound.' } } };

@@ -158,7 +158,7 @@ export function classifyChange(text) {
 //   { id, label_hi, label_en, keywords: [...] }   keywords: Hindi, Hinglish, English, Devanagari English
 // Each option scores a point for every label or keyword heard as whole words, anywhere in the answer.
 // An ordinal ("पहला वाला", "दूसरा", "first", "2") also counts for that option, but less than any keyword, so
-// "पर्ची भर दो" is the slip and not option two. The single highest score wins; nothing, or a tie, asks again.
+// "निकासी पर्ची भर दो" is withdrawal and not option two. The single highest score wins; nothing, or a tie, asks again.
 
 const ORDINALS = keyTable({
   'पहला पहली पहले एक first one 1 वन फर्स्ट': 1,
@@ -166,6 +166,8 @@ const ORDINALS = keyTable({
   'तीसरा तीसरी तीसरे तीन third three 3 थ्री थर्ड': 3,
   'चौथा चौथी चौथे चार fourth four 4 फोर': 4,
 });
+// In Hindi, "भर दो" / "कर दो" / "खोल दो" uses "दो" as the auxiliary verb "give/do", not the number 2.
+const DO_VERBS = set('भर कर दे खोल बना लिख लगा डाल बता निकाल');
 const KEYWORD_POINTS = 10;
 const ORDINAL_POINTS = 1;
 
@@ -184,7 +186,9 @@ function optionPhrases(option) {
 /** How well the answer fits each option: keyword hits, plus a little for an ordinal. */
 export function scoreOptions(text, options) {
   const heard = wordKeys(text);
-  const ordinals = new Set(heard.map((k) => ORDINALS.get(k)).filter(Boolean));
+  const ordinals = new Set(
+    heard.map((k, i) => (k === 'दो' && DO_VERBS.has(heard[i - 1]) ? null : ORDINALS.get(k))).filter(Boolean),
+  );
   return options.map((option, i) => {
     const hits = optionPhrases(option).filter((p) => containsPhrase(heard, p)).length;
     return hits * KEYWORD_POINTS + (ordinals.has(i + 1) ? ORDINAL_POINTS : 0);
