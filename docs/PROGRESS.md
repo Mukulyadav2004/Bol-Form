@@ -522,6 +522,10 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 - At "क्या पता या मोबाइल बदला है?" a "पता नहीं" / "याद नहीं" / "शायद" is still taken as no (only read-backs
   were changed this round).
 
+## Pause and start again (12 Dec)
+
+- **Pause is quiet.** After "रुको" the app says once that it has paused, then waits with the big जारी रखें button. The 90 s "are you still there?" warning no longer fires while paused (it used to repeat, and wiped the form 30 s later). A form left paused is cleared silently after 10 minutes (`PAUSED_RESET_MS`), for shared counters.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

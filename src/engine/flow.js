@@ -22,6 +22,7 @@ export const MAX_SILENCES = 2; // this many silences in a row stops the mic and 
 export const WARN_AFTER_MS = 90_000; // no activity: "are you still there?"
 export const RESET_AFTER_MS = 120_000; // no activity: clear everything and go back to the start screen
 export const AFTER_PRINT_MS = 60_000; // after printing: clear everything (afterprint can't tell print from cancel)
+export const PAUSED_RESET_MS = 600_000; // paused ("रुको"): no "are you still there?", only a silent clear after 10 minutes
 
 // "हाँ या नहीं बोलिए" ends the first read-backs of a session only; by then people know what to say. It comes back
 // whenever a read-back is asked again (unclear answer, "दोबारा", silence) or the field has already failed once.
@@ -520,12 +521,14 @@ function recognitionError(state, error) {
 // ---------------------------------------------------------------------------------------------------------
 // The reducer
 
-const WHILE_PAUSED = new Set(['START', 'RESUME', 'INACTIVE', 'TIMEOUT', 'STILL_HERE']);
+const WHILE_PAUSED = new Set(['START', 'RESUME', 'TIMEOUT']);
 
 /** Which timer should run now: { ms, action } or null. Restarted on every turn and every key or tap. */
 export function nextTimeout(state) {
   if (state.phase === 'idle') return null;
   if (state.phase === 'printed') return { ms: AFTER_PRINT_MS, action: { type: 'TIMEOUT' } };
+  // The person asked us to wait (fetching a passbook, talking to someone): never nag, just clear a forgotten form.
+  if (state.paused) return { ms: PAUSED_RESET_MS, action: { type: 'TIMEOUT' } };
   if (state.warned) return { ms: RESET_AFTER_MS - WARN_AFTER_MS, action: { type: 'TIMEOUT' } };
   return { ms: WARN_AFTER_MS, action: { type: 'INACTIVE' } };
 }

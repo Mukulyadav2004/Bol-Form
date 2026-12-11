@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { initialState, reduce, P, join, nextTimeout, openingQuestion, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS } from './flow.js';
+import { initialState, reduce, P, join, nextTimeout, openingQuestion, WARN_AFTER_MS, RESET_AFTER_MS, AFTER_PRINT_MS, PAUSED_RESET_MS } from './flow.js';
 import { mapRecognitionError } from '../lib/speech.js';
 import { FORMS, getForm } from '../forms/index.js';
 import { printRows, assertPrintable } from '../print/layout.js';
@@ -581,6 +581,14 @@ describe('after printing and inactivity (decision D)', () => {
     expect(back).toMatchObject({ warned: false, step: 'confirm' });
     expect(back.turn.say.hi).toBe('आपने कहा: रमेश कुमार। सही है? हाँ या नहीं बोलिए।');
     expect(reduce(warned, { type: 'YES' })).toMatchObject({ warned: false, fieldId: 'account' });
+  });
+
+  it('never warns while paused: it waits quietly and only clears a forgotten form after 10 minutes', () => {
+    const paused = play(...atName, 'रुको');
+    expect(nextTimeout(paused)).toEqual({ ms: PAUSED_RESET_MS, action: { type: 'TIMEOUT' } });
+    expect(reduce(paused, { type: 'INACTIVE' })).toBe(paused);
+    expect(reduce(paused, { type: 'TIMEOUT' })).toMatchObject({ phase: 'idle', values: {} });
+    expect(reduce(paused, { type: 'RESUME' })).toMatchObject({ paused: false, fieldId: 'name' });
   });
 
   it('has no timer on the start screen', () => {
