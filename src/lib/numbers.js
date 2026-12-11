@@ -5,7 +5,7 @@
 // Four kinds of input are covered, because Chrome mixes scripts:
 //   Hindi in Devanagari (पाँच), English in Latin (five), English in Devanagari (फाइव), Hindi in Latin (paanch).
 
-import { keyTable, wordKey, words } from './text.js';
+import { keyTable, wordKey, wordKeys, words } from './text.js';
 
 // ---------------------------------------------------------------------------------------------------------
 // Number words 0–99. Hindi numbers are irregular, so this is a full table. Index = value; the first spelling
@@ -146,6 +146,83 @@ export function parseAmount(text) {
 
   if (!seen) return null;
   return Math.round((total + current) * 100) / 100; // clears float noise like 2.25 * 100
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Ranges: "डेढ़ से दो लाख" is 1.5 to 2 lakh, not 3.5 lakh. parseAmount adds neighbouring numbers ("एक लाख पचास
+// हज़ार" = 150000, and "साठ हज़ार और बीस हज़ार" from two sources = 80000); a range has to be found first.
+
+// Between two numbers: "दो से तीन लाख", "एक या डेढ़ लाख", "one to two lakh". (A hyphen, "दो-तीन", is a word break,
+// so it is caught as a pair below.) और / and only count with बीच / between: "दो और तीन लाख के बीच".
+const RANGE_WORDS = new Set(wordKeys('से se to या ya or अथवा'));
+const BETWEEN_WORDS = new Set(wordKeys('बीच beech bich between'));
+const AND_WORDS = new Set(wordKeys('और aur and'));
+
+function numericValue(word) {
+  const key = wordKey(word);
+  return DIGITS_TOKEN.test(word) ? digitTokenValue(word) : (NUMBER_WORDS.get(key) ?? FRACTIONS.get(key));
+}
+
+/**
+ * Two numbers side by side with nothing between them are a pair ("दो तीन लाख", "पाँच-छह हज़ार", "डेढ़-दो"), when
+ * the second is bigger. English tens + ones ("twenty five") is one number, not a pair.
+ */
+function isPair(a, b) {
+  if (!(b > a)) return false;
+  return !(a >= 20 && a % 10 === 0 && b < 10);
+}
+
+const lastScale = (list) => list.map((w) => SCALES.get(wordKey(w))).filter(Boolean).at(-1) ?? null;
+
+/**
+ * An amount that may be a range: { min, max, range, spoken } or null when there is no number. `range` is true
+ * when the person gave two different amounts ("डेढ़ से दो लाख" -> 150000..200000); `spoken` is their own words
+ * for it, from the first number to the last. A lone scale is shared: "दो से तीन लाख" is 2 to 3 lakh, "दो लाख से
+ * ढाई" is 2 to 2.5 lakh. "लगभग / करीब / तकरीबन X" is X (those are filler words to parseAmount).
+ * Anything that isn't exactly one range (no connector, or several) is a single amount, as parseAmount reads it.
+ */
+export function parseAmountRange(text) {
+  const list = words(text);
+  const keys = list.map(wordKey);
+  const kind = (i) => {
+    if (i < 0 || i >= list.length) return null;
+    if (numericValue(list[i]) !== undefined) return 'num';
+    if (MODIFIERS.has(keys[i])) return 'mod';
+    if (SCALES.has(keys[i])) return 'scale';
+    return 'other';
+  };
+  const between = keys.some((k) => BETWEEN_WORDS.has(k));
+  const cuts = []; // [end of the left side, start of the right side]
+  for (let i = 1; i < list.length; i++) {
+    const connector = RANGE_WORDS.has(keys[i]) || (between && AND_WORDS.has(keys[i]));
+    if (connector && ['num', 'scale'].includes(kind(i - 1)) && ['num', 'mod'].includes(kind(i + 1))) cuts.push([i, i + 1]);
+    else if (kind(i - 1) === 'num' && kind(i) === 'num' && isPair(numericValue(list[i - 1]), numericValue(list[i]))) cuts.push([i, i]);
+  }
+
+  const single = () => {
+    const value = parseAmount(text);
+    return value === null ? null : { min: value, max: value, range: false, spoken: null };
+  };
+  if (cuts.length !== 1) return single();
+
+  const [end, start] = cuts[0];
+  const left = list.slice(0, end);
+  const right = list.slice(start);
+  let low = parseAmount(left.join(' '));
+  let high = parseAmount(right.join(' '));
+  if (low === null || high === null) return single();
+  const [leftScale, rightScale] = [lastScale(left), lastScale(right)];
+  // Only a bare small number borrows the other side's scale: "80000 to 1.2 lakh" stays 80000.
+  if (!leftScale && rightScale && low < 1000) low *= rightScale;
+  else if (leftScale && !rightScale && high < 1000) high *= leftScale;
+  [low, high] = [Math.round(Math.min(low, high) * 100) / 100, Math.round(Math.max(low, high) * 100) / 100];
+
+  const inNumber = list.map((_, i) => kind(i) !== 'other' || cuts[0][0] === i);
+  const first = inNumber.indexOf(true);
+  const last = inNumber.lastIndexOf(true);
+  // A pair is read back as people write it: "दो-तीन लाख".
+  const spoken = list.slice(first, last + 1).map((w, i) => (end === start && first + i === end ? `-${w}` : ` ${w}`)).join('').trim();
+  return { min: low, max: high, range: low !== high, spoken };
 }
 
 // ---------------------------------------------------------------------------------------------------------

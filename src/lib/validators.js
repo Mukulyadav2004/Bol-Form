@@ -13,7 +13,7 @@ import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo, classifyChange }
 import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys } from './text.js';
 import {
-  parseAmount, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
+  parseAmount, parseAmountRange, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
   numberToWordsHI, numberToWordsEN, numberWordsToDigits, isNumberWord,
 } from './numbers.js';
 import { cleanFreeText } from './cleanup.js';
@@ -148,6 +148,8 @@ export function validateBand(text, bands) {
     const band = bands.find((b) => b.id === tapped[1]);
     return band ? chosen(band) : unclear();
   }
+  const range = parseAmountRange(text);
+  if (range?.range) return bandOfRange(range, bands);
   const keys = wordKeys(text);
   let amount = parseAmount(text);
   if (amount === null) {
@@ -161,7 +163,31 @@ export function validateBand(text, bands) {
   return band ? { ...chosen(band), amount } : unclear();
 }
 
+// A band's own lower bound as its label says it: 1-3 Lac starts at 100001 on the form, but "एक से तीन लाख"
+// (100000..300000) is that band.
+const labelMin = (band) => (band.min % 10 === 1 ? band.min - 1 : band.min);
+
+/**
+ * A range of income ("डेढ़ से दो लाख"): inside one band, that band, read back with the person's own words
+ * ("डेढ़ से दो लाख, यानी एक से तीन लाख"). Across bands: ask which one is closer, naming only those bands.
+ */
+function bandOfRange(range, bands) {
+  const inside = bands.find((b) => labelMin(b) <= range.min && (b.max === null || range.max <= b.max));
+  if (inside) {
+    // The band's own label said aloud ("एक से तीन लाख") is just that band.
+    if (wordKeys(range.spoken).join(' ') === wordKeys(inside.label_hi).join(' ')) return chosen(inside);
+    return {
+      ...chosen(inside),
+      amount: { min: range.min, max: range.max },
+      speech: { hi: `${range.spoken}, यानी ${inside.label_hi}`, en: `${range.spoken}, that is ${inside.label_en}` },
+    };
+  }
+  const touched = bands.filter((b) => labelMin(b) < range.max && (b.max === null || range.min < b.max));
+  return fail('band_span', { options: { hi: touched.map((b) => b.label_hi), en: touched.map((b) => b.label_en) } });
+}
+
 export function validateAmount(text, { min = 1, max = 9999999 } = {}) {
+  if (parseAmountRange(text)?.range) return fail('amount_range'); // "दो से तीन हज़ार": one amount is needed
   const amount = parseAmount(text);
   if (amount === null) return fail('no_number');
   if (!Number.isInteger(amount)) return fail('amount_fraction');
@@ -237,7 +263,8 @@ const MONTH_WORDS = new Set(wordKeys('महीना महीने मही�
 export function validateMonths(text, { allowed = [12, 24, 36, 60] } = {}) {
   const n = parseAmount(text);
   const options = { hi: allowed.map((m) => `${numberToWordsHI(m)} महीने`), en: allowed.map((m) => `${m} months`) };
-  if (n === null) return fail('months_unclear', { options });
+  if (n === null || parseAmountRange(text)?.range) return fail('months_unclear', { options }); // "दो-तीन साल"
+
   const keys = wordKeys(text);
   let months;
   if (keys.some((k) => YEAR_WORDS.has(k))) months = n * 12;
@@ -378,6 +405,8 @@ const MESSAGES = {
   yesno_unclear: { hi: () => 'कृपया हाँ या नहीं बोलिए।', en: () => 'Please say yes or no.' },
   band_unclear: { hi: () => 'साल भर की कमाई बताइए, जैसे पचास हज़ार, या नीचे बटन दबाइए।', en: () => 'Say the yearly income, like fifty thousand, or press a button below.' },
   account_length: { hi: () => 'खाता संख्या में नौ से अठारह अंक होते हैं।', en: () => 'An account number has nine to eighteen digits.' },
+  band_span: { hi: (e) => `इनमें से किसके ज़्यादा पास है: ${join(e.options.hi, 'hi')}?`, en: (e) => `Which is closer: ${join(e.options.en, 'en')}?` },
+  amount_range: { hi: () => 'एक ही रकम बताइए, जैसे पाँच हज़ार।', en: () => 'Please say one amount, like five thousand.' },
   amount_fraction: { hi: () => 'रकम पूरे रुपयों में बताइए।', en: () => 'Please say the amount in whole rupees.' },
   amount_min: { hi: (e) => `कम से कम ${amountToSpeech(e.min, 'hi')} होने चाहिए।`, en: (e) => `The minimum is ${amountToSpeech(e.min, 'en')}.` },
   amount_max: { hi: (e) => `रकम ${amountToSpeech(e.max, 'hi')} से ज़्यादा नहीं हो सकती।`, en: (e) => `The amount can't be more than ${amountToSpeech(e.max, 'en')}.` },

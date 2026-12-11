@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseDigitString,
+  HINDI_NUMBER_WORDS, numberWordValue, parseAmount, parseAmountRange, parseDigitString,
   numberToWordsEN, amountToWordsEN, numberToWordsHI, amountToSpeech, digitsToSpeech, yearToWordsHI, numberWordsToDigits, isNumberWord,
   parseDate, parseDay, parseMonth, parseYear, formatDate, dateToSpeech, todayParts, ageOn,
 } from './numbers.js';
@@ -27,6 +27,33 @@ describe('number word tables', () => {
   it('returns undefined for non-number words', () => {
     for (const word of ['रमेश', 'हज़ार', 'नहीं', 'mobile', '']) expect(numberWordValue(word)).toBeUndefined();
   });
+});
+
+describe('parseAmountRange', () => {
+  const range = (min, max, spoken) => ({ min, max, range: true, spoken });
+  it.each([
+    ['डेढ़ से दो लाख', range(150000, 200000, 'डेढ़ से दो लाख')],
+    ['दो-तीन लाख', range(200000, 300000, 'दो-तीन लाख')],
+    ['पाँच-छह हज़ार', range(5000, 6000, 'पाँच-छह हज़ार')],
+    ['दस बारह हज़ार', range(10000, 12000, 'दस-बारह हज़ार')],
+    ['पचास हज़ार से एक लाख', range(50000, 100000, 'पचास हज़ार से एक लाख')],
+    ['one to two lakh', range(100000, 200000, 'one to two lakh')],
+    ['do se teen lakh', range(200000, 300000, 'do se teen lakh')],
+    ['एक या डेढ़ लाख', range(100000, 150000, 'एक या डेढ़ लाख')],
+    ['दो और तीन लाख के बीच', range(200000, 300000, 'दो और तीन लाख')],
+    ['दो लाख से ढाई', range(200000, 250000, 'दो लाख से ढाई')],
+    ['80000 to 1.2 lakh', range(80000, 120000, '80000 to 1.2 lakh')],
+    ['साढ़े सात से दस लाख', range(750000, 1000000, 'साढ़े सात से दस लाख')],
+    ['हमारी कमाई होगी करीब डेढ़ से दो लाख', range(150000, 200000, 'डेढ़ से दो लाख')],
+  ])('%s is a range', (text, expected) => expect(parseAmountRange(text)).toEqual(expected));
+
+  it.each([
+    ['दो लाख पचास हज़ार', 250000], ['एक लाख पचास हज़ार', 150000], ['twenty five thousand', 25000],
+    ['लगभग दो लाख', 200000], ['तकरीबन साठ हज़ार', 60000], ['करीब एक लाख', 100000],
+    ['एक लाख से कम', 100000], ['खेती से एक लाख, पेंशन से एक लाख', 200000], ['पेंशन साठ हज़ार और ब्याज बीस हज़ार', 80000],
+  ])('%s is one amount (%d)', (text, value) => expect(parseAmountRange(text)).toEqual({ min: value, max: value, range: false, spoken: null }));
+
+  it('null without a number', () => expect(parseAmountRange('पता नहीं')).toBeNull());
 });
 
 describe('parseAmount', () => {

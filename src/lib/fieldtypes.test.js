@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validate, validateBand, validatePan, validateYesNo, validateAccount, explainError } from './validators.js';
 import { initialState, reduce } from '../engine/flow.js';
 import { FORMS } from '../forms/index.js';
+import rekyc from '../forms/rekyc.json';
 import { choiceOptions, printPages } from '../print/layout.js';
 
 const BANDS = [
@@ -21,6 +22,40 @@ describe('validateYesNo', () => {
     },
   );
   it('explains itself', () => expect(explainError({ code: 'yesno_unclear' })).toBe('कृपया हाँ या नहीं बोलिए।'));
+});
+
+describe('validateBand: a range of income ("डेढ़ से दो लाख")', () => {
+  const INCOME = rekyc.fields.find((f) => f.id === 'income').bands; // all eight bands of the real form
+  it.each([
+    ['डेढ़ से दो लाख', '1_3l'], ['दो-तीन लाख', '1_3l'], ['तीन से चार लाख', '3_5l'], ['साठ या सत्तर हज़ार', '50k_1l'],
+    ['one to two lakh', '1_3l'], ['do se teen lakh', '1_3l'], ['लगभग डेढ़ से दो लाख', '1_3l'], ['चार-पाँच लाख', '3_5l'],
+  ])('%s -> %s (one band)', (said, id) => expect(validateBand(said, INCOME)).toMatchObject({ ok: true, value: id }));
+
+  it('reads back the person\'s own words and the band', () => {
+    expect(validateBand('जी करीब डेढ़ से दो लाख', INCOME)).toMatchObject({
+      value: '1_3l', display: '1-3 LAC', speech: { hi: 'डेढ़ से दो लाख, यानी एक से तीन लाख', en: 'डेढ़ से दो लाख, that is 1-3 Lac' },
+    });
+    expect(validateBand('दो-तीन लाख', INCOME).speech.hi).toBe('दो-तीन लाख, यानी एक से तीन लाख');
+  });
+
+  it('a band\'s own label said aloud is that band, read back once', () => {
+    expect(validateBand('एक से तीन लाख', INCOME)).toMatchObject({ value: '1_3l', speech: { hi: 'एक से तीन लाख' } });
+    expect(validateBand('पचास हज़ार से एक लाख', INCOME)).toMatchObject({ value: '50k_1l' });
+  });
+
+  it('across bands: asks which is closer, naming only those bands', () => {
+    const result = validateBand('अस्सी हज़ार से सवा लाख', INCOME);
+    expect(result).toMatchObject({ ok: false, error: { code: 'band_span' } });
+    expect(explainError(result.error, 'hi')).toBe('इनमें से किसके ज़्यादा पास है: पचास हज़ार से एक लाख या एक से तीन लाख?');
+    expect(explainError(result.error, 'en')).toBe('Which is closer: 50,000-1 Lac or 1-3 Lac?');
+    expect(validateBand('2 to 4 lakh', INCOME)).toMatchObject({ ok: false, error: { code: 'band_span' } });
+  });
+
+  it('true compounds and sums are unchanged', () => {
+    expect(validateBand('दो लाख पचास हज़ार', INCOME)).toMatchObject({ value: '1_3l', speech: { hi: 'एक से तीन लाख' } });
+    expect(validateBand('पेंशन से साठ हज़ार, खेती से बीस हज़ार', INCOME)).toMatchObject({ value: '50k_1l' });
+    expect(validateBand('एक लाख से कम', INCOME)).toMatchObject({ value: '50k_1l' });
+  });
 });
 
 describe('validateBand: a spoken amount goes in its income band', () => {

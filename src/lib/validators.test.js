@@ -97,6 +97,13 @@ describe('validateAccount (keypad)', () => {
 });
 
 describe('validateAmount', () => {
+  it('a range is not an amount: one amount is asked for', () => {
+    expect(validateAmount('दो से तीन हज़ार')).toMatchObject({ ok: false, error: { code: 'amount_range' } });
+    expect(validateAmount('पाँच-छह हज़ार')).toMatchObject({ ok: false, error: { code: 'amount_range' } });
+    expect(validateAmount('दो हज़ार पाँच सौ')).toMatchObject({ ok: true, value: 2500 });
+    expect(validateMonths('दो-तीन साल')).toMatchObject({ ok: false, error: { code: 'months_unclear' } });
+  });
+
   it('parses, formats and reads back in words', () => {
     expect(validateAmount('डेढ़ लाख')).toEqual({
       ok: true, value: 150000, display: '₹1,50,000', speech: { hi: 'एक लाख पचास हज़ार रुपये', en: 'one lakh fifty thousand rupees' },

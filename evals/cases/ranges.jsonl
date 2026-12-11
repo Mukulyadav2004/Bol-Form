@@ -1,0 +1,37 @@
+{"id":"range-01","field":"income","input":"डेढ़ से दो लाख","expected":"1_3l","tags":["range","same-bracket"],"source":"range","note":"was 3.5 lakh: the two numbers were added","split":"dev"}
+{"id":"range-02","field":"income","input":"दो-तीन लाख","expected":"1_3l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
+{"id":"range-03","field":"income","input":"तीन से चार लाख","expected":"3_5l","tags":["range","same-bracket"],"source":"range","split":"dev"}
+{"id":"range-04","field":"income","input":"साठ से सत्तर हज़ार","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","split":"dev"}
+{"id":"range-05","field":"income","input":"बीस-पच्चीस हज़ार","expected":"lt50k","tags":["range","same-bracket","pair","hazaar"],"source":"range","split":"dev"}
+{"id":"range-06","field":"income","input":"one to two lakh","expected":"1_3l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
+{"id":"range-07","field":"income","input":"between 3 and 4 lakh","expected":"3_5l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
+{"id":"range-08","field":"income","input":"do se teen lakh","expected":"1_3l","tags":["range","same-bracket","hinglish"],"source":"range","split":"dev"}
+{"id":"range-09","field":"income","input":"1.5 to 2 lakh","expected":"1_3l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
+{"id":"range-10","field":"income","input":"लगभग डेढ़ से दो लाख","expected":"1_3l","tags":["range","same-bracket","approx"],"source":"range","split":"dev"}
+{"id":"range-11","field":"income","input":"करीब छह से सात लाख","expected":"5_7_5l","tags":["range","same-bracket","approx"],"source":"range","split":"dev"}
+{"id":"range-12","field":"income","input":"तकरीबन अस्सी नब्बे हज़ार","expected":"50k_1l","tags":["range","same-bracket","approx","pair","hazaar"],"source":"range","split":"dev"}
+{"id":"range-13","field":"income","input":"साठ या सत्तर हज़ार","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","split":"dev"}
+{"id":"range-14","field":"income","input":"eleven to twelve lakh","expected":"10_15l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
+{"id":"range-15","field":"income","input":"आठ-नौ लाख","expected":"7_5_10l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
+{"id":"range-16","field":"income","input":"पचास हज़ार से एक लाख","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","note":"the band's own label","split":"dev"}
+{"id":"range-17","field":"income","input":"दो और तीन लाख के बीच","expected":"1_3l","tags":["range","same-bracket"],"source":"range","split":"dev"}
+{"id":"range-18","field":"income","input":"paanch chhe lakh","expected":"5_7_5l","tags":["range","same-bracket","pair","hinglish"],"source":"range","split":"dev"}
+{"id":"range-19","field":"income","input":"चार-पाँच लाख","expected":"3_5l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
+{"id":"range-20","field":"income","input":"दस-बारह लाख","expected":"10_15l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
+{"id":"range-21","field":"income","input":"दो to three lakh","expected":"1_3l","tags":["range","same-bracket","hinglish"],"source":"range","split":"dev"}
+{"id":"range-22","field":"income","input":"अस्सी हज़ार से सवा लाख","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets","hazaar"],"source":"range","split":"dev"}
+{"id":"range-23","field":"income","input":"ढाई से चार लाख","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets"],"source":"range","split":"dev"}
+{"id":"range-24","field":"income","input":"forty to sixty thousand","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets","english","hazaar"],"source":"range","split":"dev"}
+{"id":"range-25","field":"income","input":"पाँच से दस लाख","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets"],"source":"range","split":"dev"}
+{"id":"range-26","field":"income","input":"2 to 4 lakh","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets","english"],"source":"range","split":"dev"}
+{"id":"range-27","field":"income","input":"चालीस पचास हज़ार","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets","pair","hazaar"],"source":"range","split":"dev"}
+{"id":"range-28","field":"income","input":"fourteen se solah lakh","expected":{"behaviour":"re-ask"},"tags":["range","across-brackets","hinglish"],"source":"range","split":"dev"}
+{"id":"range-29","field":"income","input":"करीब एक या दो लाख","expected":"1_3l","tags":["range","same-bracket","approx"],"source":"range","note":"a range starting at a band label's own start (1-3 Lac) is in that band, as with तीन से चार लाख","split":"dev"}
+{"id":"range-r01","field":"income","input":"दो लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound"],"source":"range","note":"a true compound: 250000, not a range","split":"dev"}
+{"id":"range-r02","field":"income","input":"एक लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound"],"source":"range","split":"dev"}
+{"id":"range-r03","field":"income","input":"three lakh fifty thousand","expected":"3_5l","tags":["range-regression","compound","english"],"source":"range","split":"dev"}
+{"id":"range-r04","field":"income","input":"twenty five thousand","expected":"lt50k","tags":["range-regression","compound","english"],"source":"range","note":"tens + ones is one number","split":"dev"}
+{"id":"range-r05","field":"income","input":"पेंशन से साठ हज़ार, खेती से बीस हज़ार","expected":"50k_1l","tags":["range-regression","multi-answer"],"source":"range","note":"से = from: two sources still add up","split":"dev"}
+{"id":"range-r06","field":"income","input":"एक लाख से कम","expected":"50k_1l","tags":["range-regression"],"source":"range","note":"से कम is not a range","split":"dev"}
+{"id":"range-r07","field":"income","input":"तीन लाख से ज़्यादा","expected":"3_5l","tags":["range-regression"],"source":"range","split":"dev"}
+{"id":"range-r08","field":"income","input":"लगभग दो लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound","approx"],"source":"range","split":"dev"}

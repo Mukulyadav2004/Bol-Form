@@ -527,6 +527,13 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 - **Pause is quiet.** After "रुको" the app says once that it has paused, then waits with the big जारी रखें button. The 90 s "are you still there?" warning no longer fires while paused (it used to repeat, and wiped the form 30 s later). A form left paused is cleared silently after 10 minutes (`PAUSED_RESET_MS`), for shared counters.
 - **नया फ़ॉर्म / Start again** button on every screen of the flow, also by voice ("नया फ़ॉर्म", "शुरू से", "start again", whole answer only). With no answers yet it goes straight to the start screen; otherwise it asks "यह फ़ॉर्म छोड़कर नया शुरू करें?" (yes clears, no carries on, anything unclear asks again). Dev eval unchanged (188 false accepts).
 
+## Income ranges (12 Dec)
+
+- "डेढ़ से दो लाख" was read as 3.5 lakh: `parseAmount` adds neighbouring numbers. New `parseAmountRange` (numbers.js) finds one range first: से / या / to / or between two numbers, और / and only with बीच / between, and side-by-side pairs (दो-तीन, पाँच-छह, दस-बारह; English tens + ones like "twenty five" stays one number). A bare small number takes the other side's scale ("दो से तीन लाख"). "से" after a word (खेती से एक लाख) or before कम / ज़्यादा is not a range, so sums from several sources and "एक लाख से कम" are unchanged.
+- Income band: a range inside one band picks it and reads back the person's words plus the band ("डेढ़ से दो लाख, यानी एक से तीन लाख"); a range starting at a band label's own start counts for that band ("तीन से चार लाख" -> 3-5 Lac). Across bands it asks "इनमें से किसके ज़्यादा पास है: …?" naming only those bands. Withdrawal amount and deposit period re-ask on a range.
+- 37 new dev cases in `evals/cases/ranges.jsonl` (29 tagged range, 8 range-regression); split set by hand to dev, held-out untouched. Income false accepts on dev 55 -> 27 (existing income cases 29 -> 27; new range cases 26 -> 0; regressions 8/8 correct). All dev 214 -> 186.
+- Remaining income false accepts (27): monthly or daily income not turned into yearly (15, e.g. "महीने का दस हज़ार"), self-repairs and corrections added up (9, "तीन लाख नहीं, चार लाख"), and small bare amounts the neon cases want re-asked (3, "दस हज़ार").
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for
