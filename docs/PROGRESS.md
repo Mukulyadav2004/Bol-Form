@@ -525,6 +525,7 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 ## Pause and start again (12 Dec)
 
 - **Pause is quiet.** After "रुको" the app says once that it has paused, then waits with the big जारी रखें button. The 90 s "are you still there?" warning no longer fires while paused (it used to repeat, and wiped the form 30 s later). A form left paused is cleared silently after 10 minutes (`PAUSED_RESET_MS`), for shared counters.
+- **नया फ़ॉर्म / Start again** button on every screen of the flow, also by voice ("नया फ़ॉर्म", "शुरू से", "start again", whole answer only). With no answers yet it goes straight to the start screen; otherwise it asks "यह फ़ॉर्म छोड़कर नया शुरू करें?" (yes clears, no carries on, anything unclear asks again). Dev eval unchanged (188 false accepts).
 
 ## Next
 

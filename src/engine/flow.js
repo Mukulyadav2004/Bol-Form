@@ -102,6 +102,7 @@ export const P = {
     'दोबारा प्रिंट के लिए बोलिए, प्रिंट। नया फ़ॉर्म भरना हो तो बोलिए, नया फ़ॉर्म।',
     'To print again, say print. To fill a new form, say new form.',
   ),
+  leaveAsk: say('यह फ़ॉर्म छोड़कर नया शुरू करें? हाँ या नहीं बोलिए।', 'Leave this form and start again? Say yes or no.'),
   thanks: say('धन्यवाद। नमस्ते।', 'Thank you. Goodbye.'),
   stillThere: say('क्या आप अभी भी यहाँ हैं? जारी रखने के लिए बटन दबाइए।', 'Are you still there? Press the button to continue.'),
 };
@@ -146,6 +147,7 @@ export function initialState({ forms, seq = 0 } = {}) {
     micError: null, // why the mic is off: { code, kind, message, fix } from speech.js, shown until the mic works
     paused: false, // "रुको": nothing is said or heard until the continue button
     warned: false, // the inactivity warning is showing
+    leaving: false, // "नया फ़ॉर्म" asked mid-form: waiting for yes (clear it, back to the start screen) or no (carry on)
     heard: null, // the last thing heard or typed, for the screen
     notice: null, // why the question is being asked again ({ hi, en }), for the screen
     prompt: null, // the last thing said, for the screen (stays when a turn says nothing)
@@ -235,7 +237,7 @@ export function openingQuestion(state) {
 
 /** Say the current phase's question again (after silence, "repeat", an unclear answer…). */
 export function reask(state, prefix = null) {
-  state = { ...state, notice: prefix };
+  state = { ...state, notice: prefix, leaving: false };
   switch (state.phase) {
     case 'language':
       return enterLanguage(state, prefix);
@@ -493,7 +495,45 @@ function fieldCommand(state, command) {
 }
 
 function pause(state) {
-  return withTurn({ ...state, paused: true }, P.paused, { listen: false });
+  return withTurn({ ...state, paused: true, leaving: false }, P.paused, { listen: false });
+}
+
+/**
+ * "नया फ़ॉर्म" (button or voice): back to the start screen. Answers already given are only thrown away after a
+ * yes, so a stray tap or a misheard phrase never wipes a half-filled form.
+ */
+function askLeave(state) {
+  if (state.phase === 'idle') return state;
+  if (state.phase === 'printed' || !Object.keys(state.values).length) return finish(state);
+  return withTurn({ ...state, leaving: true, notice: null }, P.leaveAsk);
+}
+
+/** While "start again?" is open: yes leaves, no carries on, anything else asks again. Other actions close it. */
+function whileLeaving(state, action) {
+  switch (action.type) {
+    case 'YES':
+      return finish(state);
+    case 'NO':
+      return reask(state);
+    case 'STILL_HERE':
+      return state.warned ? withTurn({ ...state, warned: false }, P.leaveAsk) : state;
+    case 'ANSWER': {
+      const said = (action.alternatives || []).map((a) => String(a ?? '').trim()).filter(Boolean);
+      if (!said.length) return state;
+      const heard = { ...state, heard: scrubSensitive(said[0]).text, silences: 0 };
+      const command = matchCommand(said[0]);
+      if (command?.type === 'pause') return pause(heard);
+      if (command?.type === 'restart') return withTurn(heard, P.leaveAsk);
+      const intent = readBackOf(said);
+      if (intent === 'yes') return finish(heard);
+      if (intent === 'no') return reask(heard);
+      return withTurn(heard, join(P.unclear, P.leaveAsk));
+    }
+    case 'COMMAND':
+      return action.command?.type === 'restart' ? withTurn(state, P.leaveAsk) : null;
+    default: // handled as usual below
+      return null;
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -537,6 +577,7 @@ export function nextTimeout(state) {
 /** An answer (already free of sensitive numbers), by phase. */
 function answer(heard, alternatives, via = 'voice') {
   if (matchCommand(alternatives[0])?.type === 'pause' && heard.phase !== 'idle') return pause(heard);
+  if (matchCommand(alternatives[0])?.type === 'restart') return askLeave(heard);
   if (['language', 'consent', 'choose_form'].includes(heard.phase)) return answerOpening(heard, alternatives);
   if (heard.phase === 'field') return answerField(heard, alternatives, via || 'voice');
   if (heard.phase === 'review') return answerReview(heard, alternatives);
@@ -555,6 +596,13 @@ export function reduce(state, action) {
   if (state.paused && !WHILE_PAUSED.has(action.type)) return state;
   // Anything the person does answers the inactivity warning.
   if (state.warned && !['INACTIVE', 'TIMEOUT', 'STILL_HERE'].includes(action.type)) state = { ...state, warned: false };
+  if (state.leaving) {
+    const handled = whileLeaving(state, action);
+    if (handled) return handled;
+    if (!['INACTIVE', 'TIMEOUT', 'RECOG_ERROR', 'LISTEN', 'OPEN_TYPED', 'START', 'NEW_FORM'].includes(action.type)) {
+      state = { ...state, leaving: false }; // a tap on something else (वापस, a field, a choice) closes the question
+    }
+  }
   switch (action.type) {
     case 'START':
       return enterLanguage({
@@ -616,6 +664,7 @@ export function reduce(state, action) {
     case 'COMMAND':
       // The big buttons: वापस, दोबारा, मदद, छोड़ें, रुकें.
       if (action.command?.type === 'pause' && state.phase !== 'idle') return pause(state);
+      if (action.command?.type === 'restart') return askLeave(state);
       if (state.phase === 'field') return fieldCommand(state, action.command);
       if (state.phase === 'review') return reviewCommand(state, action.command);
       if (state.phase !== 'idle') return reask(state);

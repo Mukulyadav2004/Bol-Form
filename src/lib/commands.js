@@ -217,6 +217,8 @@ const COMMANDS = [
   ['skip', ['छोड़ो', 'छोड़ दो', 'छोड़िए', 'छोड़ दीजिए', 'स्किप', 'skip']],
   ['help', ['मदद', 'सहायता', 'help', 'हेल्प', 'समझ नहीं आया', 'समझ नहीं आ रहा', 'समझ में नहीं आया']],
   ['pause', ['रुको', 'रुकिए', 'रुक जाओ', 'ठहरो', 'ठहरिए', 'stop', 'wait', 'pause', 'स्टॉप', 'वेट', 'एक मिनट', 'one minute']],
+  ['restart', ['नया फ़ॉर्म', 'नया फॉर्म', 'नया फार्म', 'शुरू से', 'फिर से शुरू', 'दोबारा शुरू', 'नए सिरे से', 'start again', 'start over',
+    'new form', 'restart']],
 ].map(([type, list]) => [type, list.map((phrase) => wordKeys(phrase).filter((k) => !COMMAND_FILLERS.has(k)))]);
 
 const CHANGE_VERBS = set('बदलो बदलिए बदलिये बदलना बदल बदलें change चेंज edit एडिट सुधारो सुधारिए');
@@ -252,7 +254,7 @@ function findField(keys, fields) {
 }
 
 /**
- * Returns { type: 'back' | 'repeat' | 'skip' | 'help' | 'pause' } or { type: 'change', fieldId } (fieldId is
+ * Returns { type: 'back' | 'repeat' | 'skip' | 'help' | 'pause' | 'restart' } or { type: 'change', fieldId } (fieldId is
  * null when the field couldn't be identified), or null when the answer isn't a command.
  * `fields` are the current form's fields (id, label_hi, label_en, aliases).
  */

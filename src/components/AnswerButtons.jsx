@@ -63,7 +63,17 @@ export default function AnswerButtons({ state, status, dispatch }) {
   const micIdle = status.mode === 'idle' && phase !== 'idle' && !(usesKeypad(field) && step === 'ask');
 
   let main = null;
-  if (phase === 'language') {
+  if (state.leaving) {
+    // "नया फ़ॉर्म" was tapped or said with answers on the form: say yes to clear them, no to carry on.
+    return (
+      <div className="actions">
+        <div className="actions__main">
+          <Btn kind="yes" icon="✔" hi="हाँ, नया शुरू करें" en="Yes, start again" lang={lang} onClick={() => dispatch({ type: 'YES' })} />
+          <Btn kind="no" icon="✘" hi="नहीं, यही भरें" en="No, keep filling" lang={lang} onClick={() => dispatch({ type: 'NO' })} />
+        </div>
+      </div>
+    );
+  } else if (phase === 'language') {
     main = LANGUAGES.map((l) => (
       <Btn key={l.id} kind="primary" hi={l.label_hi} en={l.label_en} lang={l.id} onClick={() => dispatch({ type: 'SET_LANG', lang: l.id })} />
     ));
@@ -120,6 +130,9 @@ export default function AnswerButtons({ state, status, dispatch }) {
         )}
         {phase !== 'field' && <Btn icon="🔁" hi="दोबारा सुनें" en="Repeat" lang={lang} onClick={command('repeat')} />}
         <Btn icon="⏸" hi="रुकें" en="Pause" lang={lang} onClick={command('pause')} />
+        {phase !== 'idle' && phase !== 'printed' && (
+          <Btn icon="🏠" hi="नया फ़ॉर्म" en="Start again" lang={lang} onClick={command('restart')} />
+        )}
       </div>
     </div>
   );

@@ -596,6 +596,43 @@ describe('after printing and inactivity (decision D)', () => {
   });
 });
 
+describe('start again ("नया फ़ॉर्म") in the middle of a form', () => {
+  const restart = { type: 'COMMAND', command: { type: 'restart' } };
+  const filled = [...atName, 'रमेश कुमार', 'हाँ'];
+
+  it('goes straight back to the start screen when nothing has been answered yet', () => {
+    expect(play(...atName, restart)).toMatchObject({ phase: 'idle', values: {} });
+    expect(play(START, 'हिंदी', restart).phase).toBe('idle');
+  });
+
+  it('asks first when answers would be lost; yes clears them', () => {
+    const asked = play(...filled, restart);
+    expect(asked).toMatchObject({ leaving: true, phase: 'field' });
+    expect(asked.turn).toMatchObject({ say: P.leaveAsk, listen: true });
+    expect(reduce(asked, { type: 'YES' })).toMatchObject({ phase: 'idle', values: {}, leaving: false });
+    expect(play(...filled, restart, 'हाँ जी')).toMatchObject({ phase: 'idle', values: {} });
+  });
+
+  it('no, or another button, carries on with the same question and keeps the answers', () => {
+    const back = play(...filled, restart, { type: 'NO' });
+    expect(back).toMatchObject({ leaving: false, phase: 'field', fieldId: 'account' });
+    expect(back.values.name).toBeTruthy();
+    expect(play(...filled, restart, 'नहीं')).toMatchObject({ leaving: false, fieldId: 'account' });
+    expect(play(...filled, restart, { type: 'COMMAND', command: { type: 'repeat' } })).toMatchObject({ leaving: false, fieldId: 'account' });
+  });
+
+  it('an unclear answer asks again instead of guessing', () => {
+    const again = play(...filled, restart, 'पता नहीं');
+    expect(again).toMatchObject({ leaving: true, values: { name: expect.anything() } });
+    expect(again.turn.say.hi).toContain(P.leaveAsk.hi);
+  });
+
+  it('can be said: "नया फ़ॉर्म" and "शुरू से" are commands, a whole answer only', () => {
+    expect(play(...filled, 'नया फ़ॉर्म')).toMatchObject({ leaving: true });
+    expect(play(...filled, 'शुरू से करो')).toMatchObject({ leaving: true });
+  });
+});
+
 describe('the FD address in parts', () => {
   const toHouse = [START, 'हिंदी', 'हाँ', 'एफडी', 'सुनीता देवी', 'हाँ', '15 मार्च 1958', 'हाँ', 'महिला', 'हाँ', '9876543210', 'हाँ'];
   const SAID = 'गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है';
