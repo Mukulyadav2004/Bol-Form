@@ -1044,3 +1044,36 @@ body {
   color: #9b1c1c;
   border: 2px solid #9b1c1c;
 }
+
+/* Pipeline inspector (demo drawer, ?inspect=1 / Ctrl+I). Never printed. */
+.inspector-toggle {
+  position: fixed; left: 12px; bottom: 12px; z-index: 40;
+  font: 600 14px/1 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px;
+  border: 1px solid #c9ccd3; background: #fff; color: #222; cursor: pointer;
+}
+.inspector {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 92vw); z-index: 50;
+  background: #fbfbfc; border-left: 1px solid #d7dae0; box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+  display: flex; flex-direction: column; font: 13px/1.4 system-ui, sans-serif; color: #1d1f23;
+}
+.inspector__top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e3e5e9; }
+.inspector__hint { color: #777; font-size: 12px; }
+.inspector__close { margin-left: auto; border: 0; background: none; font-size: 16px; cursor: pointer; }
+.inspector__send { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #e3e5e9; }
+.inspector__send input { flex: 1; padding: 6px 8px; font: inherit; border: 1px solid #c9ccd3; border-radius: 6px; }
+.inspector__send button { padding: 6px 10px; border-radius: 6px; border: 1px solid #c9ccd3; background: #fff; cursor: pointer; }
+.inspector__empty { padding: 12px; color: #666; }
+.inspector__rows { list-style: none; margin: 0; padding: 8px 12px; overflow-y: auto; flex: 1; }
+.inspector__row { background: #fff; border: 1px solid #e3e5e9; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+.inspector__head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+.inspector__ms { margin-left: auto; color: #666; font-weight: 400; font-variant-numeric: tabular-nums; }
+.inspector__verdict { font-size: 11px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }
+.inspector__verdict--ok { background: #e3f4e8; color: #17602f; }
+.inspector__verdict--warn { background: #fff3d6; color: #7a5300; }
+.inspector__verdict--info { background: #e2ecfb; color: #1b4b91; }
+.inspector__verdict--bad { background: #fbe3e3; color: #8a1c1c; }
+.inspector__line { display: grid; grid-template-columns: 84px 1fr; gap: 6px; padding: 1px 0; }
+.inspector__label { color: #6a6f78; }
+.inspector__value { word-break: break-word; }
+.inspector__alts { margin: 0; padding-left: 18px; }
+@media print { .inspector, .inspector-toggle { display: none !important; } }

@@ -299,7 +299,7 @@ function decline(state) {
 
 // What validation needs besides the answer: today (age checks) and, for addresses, which other parts the
 // answer may fill (the form's fields) and which are already confirmed (never overwritten).
-const validateOptions = (state) => ({
+export const validateOptions = (state) => ({
   clarify: state.clarify?.fieldId === state.fieldId ? state.clarify : null,
   today: new Date(state.startedAt),
   fields: askableFields(currentForm(state)),

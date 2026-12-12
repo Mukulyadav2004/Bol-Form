@@ -150,7 +150,7 @@ const PER_YEAR = { month: 12, week: 52, year: 1 };
 const NOT_EVEN = wordKeys('भी नहीं'); // "पचास हज़ार भी नहीं": less than fifty thousand
 const BELOW_YEARLY = 100000; // a bare amount under one lakh may be monthly: ask which
 
-function periodOf(text) {
+export function periodOf(text) {
   const keys = wordKeys(text);
   const has = (words) => keys.some((k) => words.has(k));
   if (has(DAILY)) return 'day';

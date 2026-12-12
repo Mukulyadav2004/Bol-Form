@@ -25,6 +25,8 @@ import { SessionTools, StoredSessions } from './components/SessionTools.jsx';
 import { withSessionLog, sessionExport } from './engine/sessionLog.js';
 import { parseSessionParam, saveSession } from './lib/session.js';
 import { putSessionDb } from './lib/sessionDb.js';
+import Inspector from './components/Inspector.jsx';
+import { inspectAction } from './engine/inspect.js';
 
 // The flow reducer, plus the research session log (?session=S1; off unless asked for, never in a demo).
 const sessionReduce = withSessionLog(reduce);
@@ -46,13 +48,41 @@ function appReduce(state, action) {
 }
 // The speaker id of a research session, from the URL; null (no logging) otherwise.
 const SESSION_SPEAKER = typeof window === 'undefined' ? null : parseSessionParam(window.location.search);
+/** A URL flag such as ?inspect=1. */
+const urlFlag = (name) => typeof window !== 'undefined' && ['1', 'true', ''].includes(new URLSearchParams(window.location.search).get(name) ?? 'x');
+const INSPECT_URL = urlFlag('inspect');
 
 export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
   const [speech] = useState(() => withDemo(createSpeech(browserSpeechEnv())));
   const [state, rawDispatch] = useReducer(appReduce, { forms: FORMS }, initialState);
+  // Pipeline inspector (read-only): each answer is also run on a copy of the state, timed, and shown in the drawer.
+  const [inspectOpen, setInspectOpen] = useState(INSPECT_URL);
+  const [inspectRows, setInspectRows] = useState([]);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   // Every action carries the time it happened (the session log's timestamps; the flow ignores it).
-  const dispatch = useCallback((action) => rawDispatch(action.at ? action : { ...action, at: Date.now() }), []);
+  const dispatch = useCallback((action) => {
+    const stamped = action.at ? action : { ...action, at: Date.now() };
+    if (stamped.type === 'START') setInspectRows([]);
+    try {
+      const row = inspectAction(stateRef.current, stamped, { now: () => performance.now() });
+      if (row) setInspectRows((rows) => [...rows.slice(-39), row]);
+    } catch (error) {
+      console.warn('[inspector]', error); // eslint-disable-line no-console -- never let the inspector stop an answer
+    }
+    rawDispatch(stamped);
+  }, []);
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'i') {
+        event.preventDefault();
+        setInspectOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   // A demo session never opens the print dialog by itself: its printed screen shows the form and a Print button.
   const demoSession = useRef(false);
   const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print() });
@@ -255,6 +285,19 @@ export default function App() {
         </footer>
         {VOICE_DEBUG && <VoiceDebug speech={speech} />}
       </div>
+
+      {inspectOpen ? (
+        <Inspector
+          rows={inspectRows}
+          onClose={() => setInspectOpen(false)}
+          canSend={state.phase !== 'idle'}
+          onTranscript={(text) => dispatch({ type: 'ANSWER', alternatives: [text], via: 'voice' })}
+        />
+      ) : (
+        <button type="button" className="inspector-toggle" onClick={() => setInspectOpen(true)}>
+          🔍 Inspector
+        </button>
+      )}
 
       {/* Hidden on screen; the only thing on the page when printing. */}
       {form && ['review', 'printed'].includes(state.phase) && (
