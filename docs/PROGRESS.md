@@ -572,6 +572,35 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
   नहीं", is a false accept: the "any KYC token picks Re-KYC" rule ignores the negation. No existing case changed
   its result (dev: 1125 correct, 159 false accepts of 1423; was 1114 and 158 of 1411).
 
+## Owner's end-to-end test fixes (12–13 Dec, branch demo-depth)
+
+The owner's real run through the whole Re-KYC form failed in five places. All fixed with general rules:
+
+- **Place, village, city:** the `place` field (`"place": true`) is read by the address reader, so lead-ins and
+  fillers go: "मेरा गांव बलेवा है" -> BALEWA. A village said with a town/city or a district keeps both; where the
+  form has one City/Town/Village box they print together: "गांव बलेवा … शहर गुरुग्राम" -> BALEWA, GURUGRAM. Only
+  a name said with its own keyword is kept, never leftover words. BALEWA and GURUGRAM are translit exceptions.
+- **Address change was skipped:** "घर बदल लिया" was caught by the global "change a field" command (बदल), named
+  no field, and was asked again forever. On the change question that command is now ignored when the answer is
+  valid, and the change words are read: "पता बदला है", "घर बदल लिया", "हाँ बदला" = YES; "नहीं बदला", "पता और
+  मोबाइल वही हैं" = NO; "पता वही है बस नया सिम लिया है" = mobile only. Then house -> gali -> landmark -> city
+  -> PIN -> mobile: the PIN now comes before the state, and the state is filled from the PIN when its first two
+  digits belong to one state only (12 -> HARYANA), and said ("ठीक है। राज्य हरियाणा।"). Shared prefixes still ask.
+- **Income decimals:** a spoken point is kept: "एक पॉइंट दो पांच लाख" = 1.25 lakh, "एक दशमलव पांच लाख" = 1.5
+  lakh (both were added up before). "1.25 लाख", "सवा लाख" and "1 लाख से 1.25 लाख" already gave 1-3 LAC.
+- **Negation in choices** (every choice field): clauses split at punctuation, हाँ, लेकिन, पर, मगर, और, बल्कि; a
+  negation (ना, नहीं, न, नी, कोनी…) rules out the options said before it in its clause, or right after it. One
+  left: chosen; none: asked again. An option also said without a negation still counts ("दुकान नहीं, खेती").
+  तो / भी are not clause breaks, because the negation comes after them ("आधार तो ना है").
+- **Print:** every line is 1 px (`--pf-line`); neighbouring boxes share one edge instead of overlapping.
+- **End-to-end test:** `npm run test:e2e` (src/e2e/rekyc.e2e.test.js) fills the whole Re-KYC form with the
+  owner's answers, sent like the Inspector's typed transcript, and checks the printed values. Also checked in
+  headless Chrome through the real Inspector box, up to the PDF.
+- Eval: 19 dev cases in `evals/cases/e2e-owner.jsonl`, all correct. No existing case got worse. Dev: 1180
+  correct, 154 false accepts of 1442 (was 1125 and 159 of 1423). Relabelled: dev cases spelt BALEVA in Devanagari
+  -> BALEWA, two "गाँव X जिला Y" cases -> "X, Y", and neon-0485/0486 ("हाँ बदल गया है") -> yes, by id in run.js.
+- Limitation: held-out cases still say BALEVA (not touched), so they will show as "near" there.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

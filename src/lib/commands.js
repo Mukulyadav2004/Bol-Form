@@ -115,13 +115,24 @@ export function readBackIntent(text) {
 // and what it says about it (changed, same); a clause with only "…भी" carries the last one over.
 const MOBILE_WORDS = set('मोबाइल मोबाईल फ़ोन फोन नंबर नम्बर सिम mobile phone number sim contact कांटेक्ट');
 const ADDRESS_WORDS = set('पता पते घर मकान जगह address house ghar');
-const CHANGE_WORDS = set('बदला बदली बदले बदल बदलवाया नया नई नए changed change new चेंज शिफ्ट shift shifted');
+const CHANGE_WORDS = set('बदला बदली बदले बदल बदलवाया बदलाव नया नई नए changed change new चेंज शिफ्ट shift shifted');
 const SAME_WORDS = set('वही वहीं वोही पुराना पुरानी पुराने same old');
 const ALSO_WORDS = set('भी also too');
-const CLAUSE_BREAK = set('और पर लेकिन मगर किंतु and but');
+const CLAUSE_BREAK = set('और पर लेकिन मगर किंतु बस and but');
 
 /** 'mobile' when only the mobile number changed (the address did not, or wasn't mentioned); otherwise null. */
 export function classifyChange(text) {
+  return changeAnswer(text) === 'mobile' ? 'mobile' : null;
+}
+
+/**
+ * The answer to "क्या आपका पता या मोबाइल नंबर बदला है?" read from what changed:
+ *   'yes'     the address changed ("पता बदला है", "घर बदल लिया", "हाँ बदला"), or something changed, unnamed
+ *   'mobile'  only the mobile number changed
+ *   'no'      nothing changed ("नहीं बदला", "पता वही है")
+ *   null      no change words at all: read it as a plain yes/no
+ */
+export function changeAnswer(text) {
   const clauses = [];
   for (const part of String(text ?? '').split(/[,।.;!?]+/)) {
     let clause = [];
@@ -133,24 +144,38 @@ export function classifyChange(text) {
     }
     if (clause.length) clauses.push(clause);
   }
-  const state = { mobile: null, address: null };
+  const state = { mobile: null, address: null, unnamed: null };
+  const carried = { mobile: false, address: false };
   let last = null;
   for (const clause of clauses) {
     // "घर नंबर", "मकान नंबर" is about the house, not the phone.
     const mobile = clause.some((t, i) => MOBILE_WORDS.has(t) && !(['नंबर', 'नम्बर', 'number'].includes(t) && ADDRESS_WORDS.has(clause[i - 1])));
     const address = clause.some((t) => ADDRESS_WORDS.has(t));
-    const negated = clause.some((t) => NEGATIONS.has(t));
+    const negated = clause.some((t) => NEGATIONS.has(t) || CHOICE_NEGATIONS.has(t));
     const changes = clause.some((t) => CHANGE_WORDS.has(t));
     let said = null;
     if (clause.some((t) => SAME_WORDS.has(t)) || (negated && changes)) said = 'same';
     else if (changes) said = 'changed';
     else if (clause.some((t) => ALSO_WORDS.has(t))) said = last;
     if (said) last = said;
-    if (!said) continue;
-    if (mobile) state.mobile = said;
-    if (address) state.address = said;
+    if (!said) {
+      // "पता और मोबाइल दोनों वही हैं": a subject with no verb of its own shares the next clause's.
+      carried.mobile ||= mobile;
+      carried.address ||= address;
+      continue;
+    }
+    const aboutMobile = mobile || carried.mobile;
+    const aboutAddress = address || carried.address;
+    carried.mobile = carried.address = false;
+    if (aboutMobile) state.mobile = said;
+    if (aboutAddress) state.address = said;
+    if (!aboutMobile && !aboutAddress) state.unnamed = said;
   }
-  return state.mobile === 'changed' && state.address !== 'changed' ? 'mobile' : null;
+  if (state.mobile === 'changed' && state.address !== 'changed') return 'mobile';
+  if (state.address === 'changed' || (state.unnamed === 'changed' && state.mobile !== 'same')) return 'yes';
+  if (state.unnamed === 'same' || (state.address === 'same' && state.mobile === 'same')) return 'no';
+  // "पता नहीं बदला" alone: read as a plain yes / no, as before.
+  return null;
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -203,6 +228,61 @@ export function scoreOptions(text, options) {
     const pattern = (option.patterns || []).some((source) => patternOf(source).test(text.normalize('NFC')));
     return (pattern ? PATTERN_POINTS : 0) + hits * KEYWORD_POINTS + (ordinals.has(i + 1) ? ORDINAL_POINTS : 0);
   });
+}
+
+// Negation inside a choice: "आधार कार्ड तो ना है, पैन कार्ड भी ना है, हाँ वोटर आईडी है" is the voter ID.
+// The answer is split into clauses (punctuation, हाँ, लेकिन, पर, मगर, और, बल्कि, but, and). In a clause, a negation
+// rules out every option mentioned before it ("आधार तो ना है"), and one said straight after it ("ना आधार, ना पैन").
+// तो / भी are not clause breaks: the negation comes after them.
+const CHOICE_NEGATIONS = set('नहीं नही नहि नाहीं नाही ना न नी नइ कोनी कोन्नी मत not no nahi nahin na');
+const CHOICE_BREAKS = set('हाँ हां हा लेकिन पर मगर किंतु परंतु बल्कि और but and yes haan');
+
+/**
+ * { mentioned, negated }: Sets of the option ids heard in the answer, and of those said with a negation.
+ * An option is in `negated` if any of its mentions is negated.
+ */
+export function negatedOptions(text, options) {
+  const mentioned = new Set();
+  const negated = new Set();
+  const negatedHits = new Set();
+  const positiveHits = new Set();
+  const phrases = options.map(optionPhrases);
+  for (const part of String(text ?? '').split(/[,।.;!?]+/)) {
+    const keys = wordKeys(part);
+    let clause = [];
+    const clauses = [];
+    for (const k of keys) {
+      if (CHOICE_BREAKS.has(k)) {
+        if (clause.length) clauses.push(clause);
+        clause = [];
+      } else clause.push(k);
+    }
+    if (clause.length) clauses.push(clause);
+    for (const words of clauses) {
+      // Where each option is mentioned: [start, end) of every phrase hit.
+      const hits = [];
+      options.forEach((option, n) => {
+        for (const p of phrases[n]) {
+          for (let i = 0; i + p.length <= words.length; i++) {
+            if (p.every((k, j) => words[i + j] === k)) hits.push({ id: option.id, start: i, end: i + p.length });
+          }
+        }
+      });
+      const negations = words.map((k, i) => (CHOICE_NEGATIONS.has(k) ? i : -1)).filter((i) => i >= 0);
+      let from = 0;
+      const no = new Set();
+      for (const at of negations) {
+        for (const hit of hits) if (hit.start >= from && hit.end <= at) no.add(hit);
+        for (const hit of hits) if (hit.start === at + 1) no.add(hit);
+        from = at + 1;
+      }
+      for (const hit of hits) (no.has(hit) ? negatedHits : positiveHits).add(hit.id);
+    }
+  }
+  for (const id of new Set([...negatedHits, ...positiveHits])) mentioned.add(id);
+  // "दुकान नहीं, खेती" are both self-employed: an option also said without a negation still counts.
+  for (const id of negatedHits) if (!positiveHits.has(id)) negated.add(id);
+  return { mentioned, negated };
 }
 
 /** The option the answer picks, or null (nothing matched, or a tie: ask again rather than guess). */

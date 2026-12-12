@@ -10,11 +10,11 @@ function parts(text, current = 'house') {
 }
 
 describe('extractAddress: the cases from the real test', () => {
-  it('the exact sentence: house 414, no gali, village Baleva; fillers never kept', () => {
+  it('the exact sentence: house 414, no gali, village Balewa; fillers never kept', () => {
     const said = 'गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है';
-    expect(parts(said)).toEqual({ house: 'HOUSE NO 414', gali: null, village: 'VILLAGE BALEVA' });
+    expect(parts(said)).toEqual({ house: 'HOUSE NO 414', gali: null, village: 'VILLAGE BALEWA' });
     // Chrome usually gives no commas at all: the keywords alone split it.
-    expect(parts(said.replace(/,/g, ''))).toEqual({ house: 'HOUSE NO 414', gali: null, village: 'VILLAGE BALEVA' });
+    expect(parts(said.replace(/,/g, ''))).toEqual({ house: 'HOUSE NO 414', gali: null, village: 'VILLAGE BALEWA' });
   });
 
   it('"मकान नंबर बारह गली नंबर तीन शिवाजी नगर लखनऊ": number words become digits; the rest is the place', () => {
@@ -30,7 +30,7 @@ describe('extractAddress: the cases from the real test', () => {
   });
 
   it('"हम बलेवा गांव में रहते हैं": the name before the keyword', () => {
-    expect(parts('हम बलेवा गांव में रहते हैं')).toEqual({ village: 'VILLAGE BALEVA' });
+    expect(parts('हम बलेवा गांव में रहते हैं')).toEqual({ village: 'VILLAGE BALEWA' });
   });
 
   it('"house number 22, ward 5, village Rampur": English and Hinglish', () => {
@@ -48,24 +48,24 @@ describe('extractAddress: more ways of saying it', () => {
   it.each([
     // every part in one answer, in any order
     ['हमारा गांव बलेवा है जिला सीतापुर पिन कोड दो दो छह शून्य शून्य एक', 'house',
-      { village: 'VILLAGE BALEVA', district: 'DISTRICT SITAPUR', pin: '226001' }],
+      { village: 'VILLAGE BALEWA', district: 'DISTRICT SITAPUR', pin: '226001' }],
     ['जिला सीतापुर गांव बलेवा घर नंबर चार सौ चौदह', 'house',
-      { house: 'HOUSE NO 414', village: 'VILLAGE BALEVA', district: 'DISTRICT SITAPUR' }],
-    ['बलेवा गांव सीतापुर जिला', 'village', { village: 'VILLAGE BALEVA', district: 'DISTRICT SITAPUR' }],
+      { house: 'HOUSE NO 414', village: 'VILLAGE BALEWA', district: 'DISTRICT SITAPUR' }],
+    ['बलेवा गांव सीतापुर जिला', 'village', { village: 'VILLAGE BALEWA', district: 'DISTRICT SITAPUR' }],
     // no keyword: the answer to the question being asked, fillers removed
     ['चार सौ चौदह', 'house', { house: 'HOUSE NO 414' }],
     ['जी हमारा मकान नंबर 12 ए है', 'house', { house: 'HOUSE NO 12A' }],
-    ['बलेवा', 'village', { village: 'BALEVA' }],
+    ['बलेवा', 'village', { village: 'BALEWA' }],
     ['हमारा तो सीतापुर है जी', 'district', { district: 'DISTRICT SITAPUR' }],
     ['शिवाजी नगर', 'gali', { gali: 'SHIVAJI NAGAR' }],
     ['मोहल्ला शिवाजी नगर', 'gali', { gali: 'MOHALLA SHIVAJI NAGAR' }],
     ['3', 'gali', { gali: 'GALI NO 3' }],
     // a house number with the village after it, no keyword for either
-    ['414 बलेवा गांव', 'house', { house: 'HOUSE NO 414', village: 'VILLAGE BALEVA' }],
+    ['414 बलेवा गांव', 'house', { house: 'HOUSE NO 414', village: 'VILLAGE BALEWA' }],
     // the town or city keywords
     ['शहर लखनऊ', 'village', { village: 'LUCKNOW' }],
     // नहीं before another part
-    ['नहीं, गांव बलेवा है', 'gali', { gali: null, village: 'VILLAGE BALEVA' }],
+    ['नहीं, गांव बलेवा है', 'gali', { gali: null, village: 'VILLAGE BALEWA' }],
   ])('%s (asked: %s)', (said, current, expected) => expect(parts(said, current)).toEqual(expected));
 
   it('"no" and "न" before a number are "number", not a negation', () => {
@@ -84,7 +84,7 @@ describe('formatPart', () => {
       value: '414', display: '414', part: 'HOUSE NO 414', speech: { hi: 'मकान नंबर 414', en: 'house number 414' },
     });
     expect(formatPart('village', { kind: 'village', words: ['बलेवा'] })).toEqual({
-      value: 'BALEVA', display: 'BALEVA', part: 'VILLAGE BALEVA', speech: { hi: 'गाँव बलेवा', en: 'village Baleva' },
+      value: 'BALEWA', display: 'BALEWA', part: 'VILLAGE BALEWA', speech: { hi: 'गाँव बलेवा', en: 'village Balewa' },
     });
     expect(formatPart('gali', { kind: 'ward', number: '5' }).speech).toEqual({ hi: 'वार्ड नंबर 5', en: 'ward number 5' });
     expect(formatPart('district', { kind: 'district', words: ['सीतापुर'] }).part).toBe('DISTRICT SITAPUR');
@@ -105,7 +105,7 @@ describe('extractAddress: state and landmark (Re-KYC)', () => {
     ['स्कूल के सामने', 'landmark', { landmark: 'OPPOSITE SCHOOL' }],
     ['near railway station', 'landmark', { landmark: 'NEAR RAILWAY STATION' }],
     ['पानी की टंकी', 'landmark', { landmark: 'PANI TANKI' }],
-    ['गांव बलेवा राम मंदिर के पास', 'village', { village: 'VILLAGE BALEVA', landmark: 'NEAR RAM MANDIR' }],
+    ['गांव बलेवा राम मंदिर के पास', 'village', { village: 'VILLAGE BALEWA', landmark: 'NEAR RAM MANDIR' }],
   ])('%s (asked: %s)', (said, current, expected) => expect(parts(said, current)).toEqual(expected));
 
   it('reads a landmark back the Hindi way round, and a state by its own name', () => {

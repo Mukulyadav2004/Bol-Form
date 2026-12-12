@@ -1,7 +1,7 @@
 // Addresses the way people say them, split into parts (slots). Pure and rule-based: no API, no keys.
 //
 // Real test (29 Nov): "गली हमारी गली नहीं है, हमारा घर, हमारा गांव बलेवा में है, एंड साथ में हमारे घर नंबर 414 है" was
-// saved word for word. It means: house number 414, no gali, village Baleva. So:
+// saved word for word. It means: house number 414, no gali, village Balewa. So:
 //   1. number words become digits ("चार सौ चौदह" -> 414, "दो दो छह शून्य शून्य एक" -> 226001);
 //   2. keywords (घर / मकान / house, गली / मोहल्ला / वार्ड, गाँव / शहर / village, ज़िला / district, पिन) split the answer
 //      into clauses, in any order; each clause gives its slot a value;
@@ -89,6 +89,32 @@ const STATES = [
 ].map(([spellings, print, hi]) => ({ phrases: spellings.split('|').map((p) => p.split(' ').map(wordKey)), print, hi }));
 const DELHI = { phrases: [['दिल्ली'], ['delhi'], ['नई', 'दिल्ली'], ['new', 'delhi']].map((p) => p.map(wordKey)), print: 'DELHI', hi: 'दिल्ली' };
 
+// The state a PIN code belongs to, from its first two digits (India Post's postal circles). Only prefixes that
+// belong to exactly one state are listed: 16 (Punjab / Chandigarh), 19 (J&K / Ladakh), 24 and 26 (UP /
+// Uttarakhand), 39 (Gujarat / Daman), 40 (Maharashtra / Goa), 60 (Tamil Nadu / Puducherry), 67, 68, 73, 74,
+// 79 and 81 are shared, so for them the state is still asked.
+const PIN_STATES = {
+  11: 'DELHI', 12: 'HARYANA', 13: 'HARYANA', 14: 'PUNJAB', 15: 'PUNJAB', 17: 'HIMACHAL PRADESH', 18: 'JAMMU AND KASHMIR',
+  20: 'UTTAR PRADESH', 21: 'UTTAR PRADESH', 22: 'UTTAR PRADESH', 23: 'UTTAR PRADESH', 25: 'UTTAR PRADESH',
+  27: 'UTTAR PRADESH', 28: 'UTTAR PRADESH', 30: 'RAJASTHAN', 31: 'RAJASTHAN', 32: 'RAJASTHAN', 33: 'RAJASTHAN',
+  34: 'RAJASTHAN', 36: 'GUJARAT', 37: 'GUJARAT', 38: 'GUJARAT', 41: 'MAHARASHTRA', 42: 'MAHARASHTRA', 43: 'MAHARASHTRA',
+  44: 'MAHARASHTRA', 45: 'MADHYA PRADESH', 46: 'MADHYA PRADESH', 47: 'MADHYA PRADESH', 48: 'MADHYA PRADESH',
+  49: 'CHHATTISGARH', 50: 'TELANGANA', 51: 'ANDHRA PRADESH', 52: 'ANDHRA PRADESH', 53: 'ANDHRA PRADESH',
+  56: 'KARNATAKA', 57: 'KARNATAKA', 58: 'KARNATAKA', 59: 'KARNATAKA', 61: 'TAMIL NADU', 62: 'TAMIL NADU',
+  63: 'TAMIL NADU', 64: 'TAMIL NADU', 69: 'KERALA', 70: 'WEST BENGAL', 71: 'WEST BENGAL', 72: 'WEST BENGAL',
+  75: 'ODISHA', 76: 'ODISHA', 77: 'ODISHA', 78: 'ASSAM', 80: 'BIHAR', 82: 'JHARKHAND', 83: 'JHARKHAND', 84: 'BIHAR',
+  85: 'BIHAR',
+};
+
+/** { print, hi } of the state a six-digit PIN code is in, or null when its prefix is shared or unknown. */
+export function stateOfPin(pin) {
+  const digits = String(pin ?? '').replace(/\D/g, '');
+  if (digits.length !== 6) return null;
+  const print = PIN_STATES[digits.slice(0, 2)];
+  const state = print && (STATES.find((st) => st.print === print) || (print === 'DELHI' ? DELHI : null));
+  return state ? { print: state.print, hi: state.hi } : null;
+}
+
 /** Find a state's name in the words; returns { state, start, length } for the longest match, or null. */
 function findState(tokens, withDelhi) {
   let best = null;
@@ -170,6 +196,14 @@ export function extractAddress(text, { current = null } = {}) {
   const slots = {};
   const none = new Set();
   const set = (slot, value) => {
+    // "गांव बलेवा … शहर गुरुग्राम": a village and a town/city are both kept; the village stays in 'village'.
+    if (slot === 'village' && slots.village && value.kind && slots.village.kind && value.kind !== slots.village.kind) {
+      if (value.kind === 'village') [slots.city, value] = [slots.village, value];
+      else {
+        slots.city = value;
+        return;
+      }
+    }
     slots[slot] = value;
     none.delete(slot);
   };
@@ -261,7 +295,7 @@ export function extractAddress(text, { current = null } = {}) {
   // Words with no keyword: the question being asked, else the next empty part after the last one filled.
   if (rest.length && current && current !== 'pin' && !slots[current] && !none.has(current)) {
     if (current === 'house') {
-      // A house number needs a number; other words go on to the next part ("414 बलेवा" -> 414, village BALEVA).
+      // A house number needs a number; other words go on to the next part ("414 बलेवा" -> 414, village BALEWA).
       const start = rest.findIndex(isDigits);
       if (start >= 0) {
         const num = numberAtStart(rest.slice(start));
@@ -284,6 +318,33 @@ export function extractAddress(text, { current = null } = {}) {
   // Set last, so the words left over above are placed as if the state had not been said.
   if (stateFound && !slots.state) set('state', stateFound);
   return { slots, none };
+}
+
+/**
+ * A form with one "City / Town / Village" box (Re-KYC) has no field for a separate city or district: they are
+ * kept with the village ("गांव बलेवा, शहर गुरुग्राम" -> BALEWA, GURUGRAM) instead of being dropped.
+ * `has(slot)` says whether the form has a field for that slot.
+ */
+export function foldPlaces(slots, has) {
+  if (!slots.village) return slots;
+  const extra = ['city', 'district'].filter((slot) => slots[slot]?.kind && slots[slot].words && !has(slot));
+  if (!extra.length) return slots;
+  const out = { ...slots, village: { ...slots.village, extra: extra.map((slot) => ({ slot, ...slots[slot] })) } };
+  for (const slot of extra) delete out[slot];
+  return out;
+}
+
+/**
+ * The place a free-text "place" answer names: "मेरा गांव बलेवा है" -> BALEWA. Lead-in words and fillers are dropped
+ * by the address reader; a city or district said with it is kept after it. Null when no place name is heard.
+ */
+const FILLING_WORDS = keySet('भर भरना भरने भरते भरती भरा भरी रहे रहा रही रहें फॉर्म फ़ॉर्म फार्म form fill filling यहाँ यहां यहीं');
+
+export function placeName(text) {
+  const kept = words(text).filter((w) => !FILLING_WORDS.has(wordKey(w))).join(' ');
+  const { slots } = extractAddress(kept, { current: 'village' });
+  const folded = foldPlaces(slots, () => false);
+  return folded.village?.words ? formatPart('village', { ...folded.village, kind: null }) : null;
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -313,7 +374,7 @@ const titleCase = (caps) => caps.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, se
 /**
  * One slot's value for the form: { value, display, part, speech: { hi, en } }.
  *   display  what the screen shows under the question's label
- *   part     what goes into the printed address line ("HOUSE NO 414", "VILLAGE BALEVA")
+ *   part     what goes into the printed address line ("HOUSE NO 414", "VILLAGE BALEWA")
  */
 export function formatPart(slot, value) {
   if (value.number !== undefined) {
@@ -347,6 +408,17 @@ export function formatPart(slot, value) {
     const k = LANDMARK_KINDS[value.kind];
     const part = k ? `${k.print} ${caps}` : caps;
     return { value: part, display: part, part, speech: { hi: k ? `${spoken} ${k.hi}` : spoken, en: k ? `${k.en} ${titleCase(caps)}` : titleCase(caps) } };
+  }
+  if (slot === 'village' && value.extra) {
+    // A village with its town/city or district (foldPlaces): BALEWA, GURUGRAM.
+    const others = value.extra.map((e) => ({ caps: capsOf(e.words.join(' ')), spoken: e.words.join(' '), slot: e.slot, kind: e.kind }));
+    const all = [caps, ...others.map((o) => o.caps)].join(', ');
+    const said = (hiWord, enWord, w, c) => ({ hi: hiWord ? `${hiWord} ${w}` : w, en: enWord ? `${enWord} ${titleCase(c)}` : titleCase(c) });
+    const parts = [
+      said(value.kind === 'village' ? 'गाँव' : null, value.kind === 'village' ? 'village' : null, spoken, caps),
+      ...others.map((o) => (o.slot === 'district' ? said('ज़िला', 'district', o.spoken, o.caps) : said('शहर', 'city', o.spoken, o.caps))),
+    ];
+    return { value: all, display: all, part: all, speech: { hi: parts.map((p) => p.hi).join(', '), en: parts.map((p) => p.en).join(', ') } };
   }
   if (slot === 'village' && value.kind === 'village') {
     return { value: caps, display: caps, part: `VILLAGE ${caps}`, speech: { hi: `गाँव ${spoken}`, en: `village ${titleCase(caps)}` } };

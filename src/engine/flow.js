@@ -12,6 +12,7 @@ import { pickValid, explainError } from '../lib/validators.js';
 import { yesNoIntent, readBackIntent, matchCommand, matchChoice } from '../lib/commands.js';
 import { scrubSensitive, withoutScrubbed } from '../lib/privacy.js';
 import { wordKeys } from '../lib/text.js';
+import { stateOfPin } from '../lib/address.js';
 import { perturb } from '../lib/trap.js';
 import { askableFields, getForm, usesKeypad } from '../forms/index.js';
 
@@ -308,7 +309,11 @@ export const validateOptions = (state) => ({
 
 function answerField(state, alternatives, via) {
   const field = currentField(state);
-  const command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state), state.values) });
+  let command = matchCommand(firstAlt(alternatives), { fields: askableFields(currentForm(state), state.values) });
+  // "पता बदला है", "घर बदल लिया" to "has your address changed?" is the answer, not "change a field".
+  if (command?.type === 'change' && field.mobile_only && state.step === 'ask' && pickValid(field, alternatives, validateOptions(state)).ok) {
+    command = null;
+  }
   if (command) return fieldCommand(state, command);
   // An address part: one answer can fill several parts, so it is read before any yes/no
   // ("गली नहीं है, गाँव बलेवा" skips the gali and fills the village).
@@ -385,7 +390,18 @@ function acceptPending(state) {
         Object.entries(pending.entries).map(([id, entry]) => [id, { ...entry, text: pending.text, via: entry.none ? 'skip' : pending.via }]),
       )
     : { [state.fieldId]: pending };
-  return goNext({ ...state, values: { ...state.values, ...filled }, pending: null }, P.ok);
+  // A state that follows from the PIN code (state_from_pin) is filled from it and said, not asked.
+  let prefix = P.ok;
+  for (const f of currentForm(state).fields) {
+    const pin = filled[f.state_from_pin]?.value;
+    if (!pin || f.id in state.values || f.id in filled) continue;
+    const found = stateOfPin(pin);
+    if (!found) continue;
+    const en = found.print.toLowerCase().replace(/(^|\s)\w/g, (c) => c.toUpperCase());
+    filled[f.id] = { value: found.print, display: found.print, speech: { hi: found.hi, en }, text: '', via: 'pin' };
+    prefix = say(`ठीक है। राज्य ${found.hi}।`, `OK. The state is ${en}.`);
+  }
+  return goNext({ ...state, values: { ...state.values, ...filled }, pending: null }, prefix);
 }
 
 /** "No" to the read-back counts as a failed attempt: it was misheard. */

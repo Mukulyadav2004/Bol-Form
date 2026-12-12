@@ -54,7 +54,7 @@ const DERIVE = {
   today: (field, values, startedAt) => formatDate(todayParts(new Date(startedAt))),
   // A fixed value printed on the form, such as the country INDIA.
   constant: (field) => String(field.value ?? ''),
-  // The address parts joined for the printed form: "HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR".
+  // The address parts joined for the printed form: "HOUSE NO 414, VILLAGE BALEWA, DISTRICT SITAPUR".
   addressLine: (field, values) =>
     field.from
       .map((id) => values[id])

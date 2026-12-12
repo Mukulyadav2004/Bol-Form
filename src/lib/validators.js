@@ -9,8 +9,8 @@
 // Failure: { ok: false, error: { code, ...details } }. explainError() turns it into one short sentence.
 
 import { toBlockCapitals } from './translit.js';
-import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo, classifyChange } from './commands.js';
-import { extractAddress, formatPart, SLOT_ORDER } from './address.js';
+import { matchChoice, scoreOptions, yesNoIntent, classifyYesNo, changeAnswer, negatedOptions } from './commands.js';
+import { extractAddress, formatPart, foldPlaces, placeName, SLOT_ORDER } from './address.js';
 import { wordKey, wordKeys, words } from './text.js';
 import {
   parseAmount, parseAmountRange, amountRuns, parseDigitString, parseDate, ageOn, formatDate, dateToSpeech, amountToSpeech, digitsToSpeech,
@@ -59,9 +59,12 @@ export function validateName(text, { someoneElse = false } = {}) {
   };
 }
 
-export function validateText(text, { address = false } = {}) {
-  const spoken = cleanFreeText(text, { kind: address ? 'address' : 'text' });
+export function validateText(text, { address = false, place = false } = {}) {
+  const spoken = cleanFreeText(text, { kind: address || place ? 'address' : 'text' });
   if (!spoken) return fail(String(text ?? '').trim() ? 'text_short' : 'empty');
+  // A place ("मेरा गांव बलेवा है"): only the place's name is kept, read the way address parts are.
+  const named = place ? placeName(spoken) : null;
+  if (named) return { ok: true, value: named.value, display: named.display, speech: named.speech };
   const caps = toBlockCapitals(numberWordsToDigits(spoken)); // "गली नंबर तीन" -> GALI NUMBER 3
   if (caps.replace(/[^A-Z0-9]/g, '').length < 2) return fail('text_short');
   if (caps.length > 120) return fail('text_long');
@@ -113,10 +116,14 @@ export function validatePan(text) {
 /** A yes/no question ("क्या पता बदला है?"): value 'yes' or 'no', by the same matcher as every read-back. */
 export function validateYesNo(text, { mobileOnly = false } = {}) {
   // "पता या मोबाइल बदला?": "only the mobile" ticks the change box but asks only for the new mobile number.
-  if (mobileOnly && classifyChange(text) === 'mobile') {
+  // "पता बदला है", "घर बदल लिया": the change itself is the answer. A plain हाँ / नहीं is read as usual, and
+  // wins over the change words when it contradicts them ("नहीं, कुछ नहीं बदला").
+  const change = mobileOnly ? changeAnswer(text) : null;
+  if (change === 'mobile') {
     return { ok: true, value: 'mobile', display: 'MOBILE ONLY', speech: { hi: 'सिर्फ़ मोबाइल नंबर बदला है', en: 'only the mobile number changed' } };
   }
-  const answer = classifyYesNo(text);
+  const plain = classifyYesNo(text);
+  const answer = change && (plain === null || plain === 'unclear' || plain === change) ? change : plain;
   if (answer === 'yes') return { ok: true, value: 'yes', display: 'YES', speech: { hi: 'हाँ', en: 'yes' } };
   if (answer === 'no') return { ok: true, value: 'no', display: 'NO', speech: { hi: 'नहीं', en: 'no' } };
   return fail('yesno_unclear');
@@ -337,6 +344,16 @@ export function validateChoice(text, choices, { freeOther = false, multiple = fa
     const option = choices.find((c) => c.id === tapped[1]);
     return multiple ? chosenMany([option]) : chosen(option);
   }
+  const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
+  // "आधार तो ना है, हाँ वोटर आईडी है": an option said with a negation is never chosen (commands.negatedOptions).
+  const { mentioned, negated } = negatedOptions(text, choices);
+  if (negated.size) {
+    const positive = choices.filter((c) => mentioned.has(c.id) && !negated.has(c.id));
+    if (!positive.length) return fail('negated_only');
+    if (multiple) return chosenMany(positive);
+    const pick = positive.length === 1 ? positive[0] : matchChoice(text, positive);
+    return pick ? chosen(pick) : unclear();
+  }
   if (multiple) {
     // "पेंशन आती है, थोड़ी खेती भी": every option whose words are heard is ticked (ordinals alone don't count).
     const scores = scoreOptions(text, choices);
@@ -344,7 +361,6 @@ export function validateChoice(text, choices, { freeOther = false, multiple = fa
     if (picked.length) return chosenMany(picked);
   }
   const choice = multiple ? null : matchChoice(text, choices);
-  const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
   if (choice) {
     return { ok: true, value: choice.id, display: choice.label_en.toUpperCase(), speech: { hi: choice.label_hi, en: choice.label_en } };
   }
@@ -399,7 +415,7 @@ export function validate(field, text, options = {}) {
     case 'name':
       return validateName(text, { someoneElse: field.someone_else === true });
     case 'text':
-      return validateText(text);
+      return validateText(text, { place: field.place === true });
     case 'address':
       return validateText(text, { address: true });
     case 'mobile':
@@ -441,12 +457,15 @@ export function validate(field, text, options = {}) {
 export function validateAddressPart(field, text, { fields = [], answered = [] } = {}) {
   const cleaned = cleanFreeText(text, { kind: 'address' }); // "हाँ जी, पानी की टंकी के पास" -> "पानी की टंकी के पास"
   if (!cleaned) return fail('address_unclear');
-  const { slots, none } = extractAddress(cleaned, { current: field.slot });
+  const extracted = extractAddress(cleaned, { current: field.slot });
+  const { none } = extracted;
   const done = new Set(answered);
   // Only the parts of the same address: the permanent and the mailing address are separate groups.
   const group = field.group ?? null;
   const bySlot = new Map(fields.filter((f) => f.slot && (f.group ?? null) === group).map((f) => [f.slot, f]));
   bySlot.set(field.slot, field);
+  // No field for a separate city or district (Re-KYC): kept with the village, never dropped.
+  const slots = bySlot.has('village') ? foldPlaces(extracted.slots, (slot) => bySlot.has(slot)) : extracted.slots;
   const entries = {};
   const parts = [];
   for (const slot of SLOT_ORDER) {

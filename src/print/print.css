@@ -30,9 +30,12 @@
   }
 }
 
+/* Every printed line is the same 1 px: frame, boxes, separators. Neighbouring boxes share one edge (no left
+   border but on the first box), so no edge is ever doubled. */
 .pf {
+  --pf-line: 1px;
   padding: 6mm 7mm;
-  border: 0.5mm solid #000;
+  border: var(--pf-line) solid #000;
 }
 
 .pf-head {
@@ -41,7 +44,7 @@
   align-items: flex-start;
   gap: 6mm;
   padding-bottom: 3mm;
-  border-bottom: 0.5mm solid #000;
+  border-bottom: var(--pf-line) solid #000;
 }
 
 .pf-bank {
@@ -124,15 +127,15 @@
   justify-content: center;
   width: 6.2mm;
   height: 7.6mm;
-  margin-left: -0.3mm;
-  border: 0.3mm solid #000;
+  border: var(--pf-line) solid #000;
+  border-left-width: 0;
   font-family: 'Courier New', Courier, ui-monospace, monospace;
   font-size: 12.5pt;
   font-weight: 700;
 }
 
 .pf-box:first-child {
-  margin-left: 0;
+  border-left-width: var(--pf-line);
 }
 
 .pf-date {
@@ -153,7 +156,7 @@
 .pf-line {
   min-height: 7.6mm;
   padding: 0 1mm 0.6mm;
-  border-bottom: 0.3mm solid #000;
+  border-bottom: var(--pf-line) solid #000;
   font-family: 'Courier New', Courier, ui-monospace, monospace;
   font-size: 12.5pt;
   font-weight: 700;
@@ -163,14 +166,14 @@
 .pf-amount {
   display: inline-flex;
   align-items: stretch;
-  border: 0.3mm solid #000;
+  border: var(--pf-line) solid #000;
 }
 
 .pf-amount__sign {
   display: inline-flex;
   align-items: center;
   padding: 0 2mm;
-  border-right: 0.3mm solid #000;
+  border-right: var(--pf-line) solid #000;
   font-size: 13pt;
   font-weight: 700;
 }
@@ -203,7 +206,7 @@
 .pf-sign__box {
   width: 75mm;
   height: 20mm;
-  border: 0.3mm solid #000;
+  border: var(--pf-line) solid #000;
 }
 
 .pf-bankuse {
@@ -211,7 +214,7 @@
   flex-direction: column;
   gap: 2.5mm;
   padding: 2.5mm 3.5mm;
-  border: 0.3mm dashed #000;
+  border: var(--pf-line) dashed #000;
   font-size: 8pt;
 }
 
@@ -296,14 +299,14 @@
   gap: 1mm;
   width: 30mm;
   height: 36mm;
-  border: 0.3mm solid #000;
+  border: var(--pf-line) solid #000;
   font-size: 6.5pt;
   text-align: center;
 }
 
 /* Section headings inside a page (PERSONAL, PERMANENT ADDRESS…). */
 .pf-text--heading {
-  border-bottom: 0.3mm solid #000;
+  border-bottom: var(--pf-line) solid #000;
 }
 
 .pf-text--heading .pf-text {
@@ -371,12 +374,7 @@
 .pf--compact .pf-box {
   width: 4.2mm;
   height: 4.7mm;
-  margin-left: -0.25mm;
   font-size: 8.5pt;
-}
-
-.pf--compact .pf-box:first-child {
-  margin-left: 0;
 }
 
 .pf--compact .pf-boxrows {

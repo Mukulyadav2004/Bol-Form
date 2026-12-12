@@ -95,6 +95,47 @@ function digitTokenValue(word) {
   return parseFloat(word.replace(/,/g, ''));
 }
 
+// A spoken decimal point: "एक पॉइंट दो पांच लाख" is 1.25 lakh, "one point five lakh" 1.5 lakh. The digits after
+// the point are said one by one ("दो पांच"), or as one number ("पच्चीस"). The point is never dropped.
+const DECIMAL_POINT = new Set(wordKeys('पॉइंट पॉईंट पोइंट प्वाइंट प्वॉइंट पॉइन्ट पाइंट point दशमलव डॉट डोट dot'));
+
+function wholeValue(word) {
+  const v = DIGITS_TOKEN.test(word) && !/[.,]/.test(word) ? parseInt(word, 10) : NUMBER_WORDS.get(wordKey(word));
+  return Number.isInteger(v) ? v : undefined;
+}
+
+/** The words of `text`, with "<number> point <digits>" joined into one decimal token ("1.25"). */
+export function joinSpokenDecimals(text) {
+  const list = words(text);
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const whole = wholeValue(list[i]);
+    if (whole === undefined || whole >= 1000 || !DECIMAL_POINT.has(wordKey(list[i + 1] ?? ''))) {
+      out.push(list[i]);
+      continue;
+    }
+    let fraction = '';
+    let j = i + 2;
+    for (; j < list.length; j++) {
+      const digit = wholeValue(list[j]);
+      if (digit === undefined || digit >= 100) break;
+      // "दो पांच" is 2 then 5; "पच्चीस" (or "25") is both digits at once. A two-digit number ends the fraction.
+      fraction += String(digit);
+      if (digit >= 10) {
+        j++;
+        break;
+      }
+    }
+    if (!fraction) {
+      out.push(list[i]);
+      continue;
+    }
+    out.push(`${whole}.${fraction}`);
+    i = j - 1;
+  }
+  return out;
+}
+
 /**
  * Parse a spoken or typed amount. Words that aren't numbers (रुपये, मेरा, only, and…) are ignored.
  * Returns a number (possibly fractional, e.g. "डेढ़" alone = 1.5; the validator decides) or null if the
@@ -106,7 +147,7 @@ export function parseAmount(text) {
   let modifier = null;
   let seen = false;
 
-  for (const word of words(text)) {
+  for (const word of joinSpokenDecimals(text)) {
     const key = wordKey(word);
     let value = DIGITS_TOKEN.test(word) ? digitTokenValue(word) : (NUMBER_WORDS.get(key) ?? FRACTIONS.get(key));
 
@@ -182,7 +223,7 @@ const lastScale = (list) => list.map((w) => SCALES.get(wordKey(w))).filter(Boole
  * Anything that isn't exactly one range (no connector, or several) is a single amount, as parseAmount reads it.
  */
 export function parseAmountRange(text) {
-  const list = words(text);
+  const list = joinSpokenDecimals(text);
   const keys = list.map(wordKey);
   const kind = (i) => {
     if (i < 0 || i >= list.length) return null;

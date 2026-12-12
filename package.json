@@ -13,6 +13,7 @@
     "preview": "vite preview --port 8080 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "vitest run src/e2e",
     "eval": "node evals/run.js --split dev",
     "eval:cases": "node evals/prepare.js"
   },

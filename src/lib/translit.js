@@ -46,6 +46,8 @@ export const EXCEPTIONS = {
   // added 7 Dec (Re-KYC test): compound names keep the usual spelling, not RAMAPRASAD
   'रामप्रसाद':'ramprasad', 'शिवप्रसाद':'shivprasad', 'हरिप्रसाद':'hariprasad', 'देवीप्रसाद':'deviprasad',
   'गुरुप्रसाद':'guruprasad', 'रामकुमार':'ramkumar', 'रामचरण':'ramcharan', 'रामनारायण':'ramnarayan',
+  // added 12 Dec (owner's end-to-end test): the village is spelt BALEWA on its records, not BALEVA
+  'बलेवा':'balewa', 'गुरुग्राम':'gurugram', 'गुरूग्राम':'gurugram',
 };
 
 function tokenize(word) {

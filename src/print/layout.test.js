@@ -63,7 +63,7 @@ describe('FD form print layout', () => {
     mobile: { value: '9876543210', display: '98765 43210' },
     house: { value: '414', display: '414', part: 'HOUSE NO 414' },
     gali: { value: null, display: '', part: '', via: 'skip' },
-    village: { value: 'BALEVA', display: 'BALEVA', part: 'VILLAGE BALEVA' },
+    village: { value: 'BALEWA', display: 'BALEWA', part: 'VILLAGE BALEWA' },
     district: { value: 'SITAPUR', display: 'SITAPUR', part: 'DISTRICT SITAPUR' },
     pin: { value: '226001', display: '226001' },
     account: { value: '123456789012', display: '1234 5678 9012' },
@@ -95,7 +95,7 @@ describe('FD form print layout', () => {
     expect(cell('pin').boxes.join('')).toBe('226001');
     expect(cell('amount_words').text).toBe('RUPEES FIFTY THOUSAND ONLY');
     // The address parts joined with commas; the skipped gali leaves no gap.
-    expect(cell('address_line')).toMatchObject({ style: 'line', text: 'HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR' });
+    expect(cell('address_line')).toMatchObject({ style: 'line', text: 'HOUSE NO 414, VILLAGE BALEWA, DISTRICT SITAPUR' });
   });
 
   it('leaves every tick box empty when nothing is chosen, and refuses a choice style on other fields', () => {
@@ -114,7 +114,7 @@ describe('FD form print layout', () => {
 
 describe('no Devanagari on the printed form, ever', () => {
   it('printable(): spoken numbers -> digits, Devanagari -> capitals, nothing else left', () => {
-    expect(printable('मकान नंबर चार सौ चौदह, गाँव बलेवा')).toBe('MAKAN NUMBER 414, GAON BALEVA');
+    expect(printable('मकान नंबर चार सौ चौदह, गाँव बलेवा')).toBe('MAKAN NUMBER 414, GAON BALEWA');
     expect(printable('RAMESH KUMAR')).toBe('RAMESH KUMAR');
     expect(printable('कॅम ॐ ꣲ')).not.toMatch(/[\u0900-\u097F\uA8E0-\uA8FF]/);
   });

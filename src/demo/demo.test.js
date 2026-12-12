@@ -61,12 +61,12 @@ it('fd: a below-minimum amount is rejected, and the whole form is filled in capi
   // The rambling address: read back as two parts, the gali skipped, and printed as one line.
   expect(states.some((s) => s.turn?.say?.hi === 'आपने कहा: मकान नंबर 414, गाँव बलेवा। सही है?')).toBe(true);
   const printed = printRows(getForm(FORMS, 'fd'), states.find((s) => s.phase === 'review').values, NOW).flat();
-  expect(printed.find((c) => c.id === 'address_line').text).toBe('HOUSE NO 414, VILLAGE BALEVA, DISTRICT SITAPUR');
+  expect(printed.find((c) => c.id === 'address_line').text).toBe('HOUSE NO 414, VILLAGE BALEWA, DISTRICT SITAPUR');
   const review = states.find((s) => s.phase === 'review');
   const values = Object.fromEntries(Object.entries(review.values).map(([id, v]) => [id, v.display]));
   expect(values).toEqual({
     name: 'SUNITA DEVI SHARMA', dob: '15/03/1958', gender: 'FEMALE', mobile: '98765 43210',
-    house: '414', gali: '', village: 'BALEVA', district: 'SITAPUR', pin: '261001',
+    house: '414', gali: '', village: 'BALEWA', district: 'SITAPUR', pin: '261001',
     account: '1234 5678 9012', amount: '₹50,000', period: '24 MONTHS', nominee: 'SITA DEVI', relation: 'DAUGHTER',
   });
 });

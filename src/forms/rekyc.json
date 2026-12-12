@@ -303,23 +303,8 @@
       "question_hi": "शहर, कस्बा या गाँव कौनसा है?",
       "question_en": "Which city, town or village?",
       "help_hi": "जैसे सीतापुर, या गाँव बलेवा।",
-      "help_en": "For example Sitapur, or Baleva village.",
+      "help_en": "For example Sitapur, or Balewa village.",
       "aliases": ["शहर", "गाँव", "गांव", "कस्बा", "city", "village", "town"]
-    },
-    {
-      "id": "p_state",
-      "type": "address_part",
-      "slot": "state",
-      "group": "perm",
-      "required": true,
-      "askIf": { "field": "changed", "equals": "yes" },
-      "label_en": "State",
-      "label_hi": "राज्य",
-      "question_hi": "कौनसा राज्य? जैसे उत्तर प्रदेश।",
-      "question_en": "Which state? For example Uttar Pradesh.",
-      "help_hi": "राज्य का नाम बोलिए, जैसे उत्तर प्रदेश, बिहार, या राजस्थान।",
-      "help_en": "Say the state, for example Uttar Pradesh, Bihar or Rajasthan.",
-      "aliases": ["राज्य", "state"]
     },
     {
       "id": "p_pin",
@@ -335,6 +320,22 @@
       "help_hi": "यह डाक का पिन कोड है, बैंक का पिन नहीं। जैसे दो छह एक शून्य शून्य एक।",
       "help_en": "This is the postal PIN code, not a bank PIN. For example 261001.",
       "aliases": ["पिन", "पिनकोड", "pin", "pin code", "pincode"]
+    },
+    {
+      "id": "p_state",
+      "state_from_pin": "p_pin",
+      "type": "address_part",
+      "slot": "state",
+      "group": "perm",
+      "required": true,
+      "askIf": { "field": "changed", "equals": "yes" },
+      "label_en": "State",
+      "label_hi": "राज्य",
+      "question_hi": "कौनसा राज्य? जैसे उत्तर प्रदेश।",
+      "question_en": "Which state? For example Uttar Pradesh.",
+      "help_hi": "राज्य का नाम बोलिए, जैसे उत्तर प्रदेश, बिहार, या राजस्थान।",
+      "help_en": "Say the state, for example Uttar Pradesh, Bihar or Rajasthan.",
+      "aliases": ["राज्य", "state"]
     },
     {
       "id": "mobile",
@@ -424,21 +425,6 @@
       "aliases": ["अभी का शहर", "mailing city"]
     },
     {
-      "id": "m_state",
-      "type": "address_part",
-      "slot": "state",
-      "group": "mail",
-      "required": true,
-      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
-      "label_en": "Mailing: state",
-      "label_hi": "अभी का पता: राज्य",
-      "question_hi": "वह किस राज्य में है?",
-      "question_en": "Which state is that in?",
-      "help_hi": "जैसे उत्तर प्रदेश।",
-      "help_en": "For example Uttar Pradesh.",
-      "aliases": ["अभी का राज्य", "mailing state"]
-    },
-    {
       "id": "m_pin",
       "type": "pin",
       "slot": "pin",
@@ -454,8 +440,25 @@
       "aliases": ["अभी का पिन", "mailing pin"]
     },
     {
+      "id": "m_state",
+      "state_from_pin": "m_pin",
+      "type": "address_part",
+      "slot": "state",
+      "group": "mail",
+      "required": true,
+      "askIf": { "all": [{ "field": "changed", "equals": "yes" }, { "field": "same_address", "equals": "no" }] },
+      "label_en": "Mailing: state",
+      "label_hi": "अभी का पता: राज्य",
+      "question_hi": "वह किस राज्य में है?",
+      "question_en": "Which state is that in?",
+      "help_hi": "जैसे उत्तर प्रदेश।",
+      "help_en": "For example Uttar Pradesh.",
+      "aliases": ["अभी का राज्य", "mailing state"]
+    },
+    {
       "id": "place",
       "type": "text",
+      "place": true,
       "required": true,
       "label_en": "Place",
       "label_hi": "जगह",

@@ -218,6 +218,7 @@ function partialCorrection(c, field) {
 }
 
 const NEON_PERIOD_ASK = new Set(['neon-0386']);
+const NEON_CHANGED_YES = new Set(['neon-0485', 'neon-0486']);
 
 function plannedFeature(c, field, outcome) {
   // Handing over at once is built for "मदद" only; other hand-over cases stay planned unless the app did hand over.
@@ -236,6 +237,8 @@ function runCase(raw) {
   // Owner rule (12 Dec): a bare income amount under one lakh with no period word asks "महीने का या साल का?".
   // neon.jsonl is read-only, so its dev cases are relabelled here, by id (the other sources are edited in place).
   if (NEON_PERIOD_ASK.has(c.id)) c = { ...c, expected: { behaviour: 're-ask' }, accepted_variants: [], rule: 'income under one lakh, no period = asks महीने का या साल का' };
+  // Owner rule (12 Dec): "हाँ बदला" to "पता या मोबाइल बदला?" is YES (address, then mobile, which can be skipped).
+  if (NEON_CHANGED_YES.has(c.id)) c = { ...c, expected: 'yes', accepted_variants: [], rule: 'हाँ बदला = yes (owner, 12 Dec)' };
 
   const form = getForm(FORMS, c.form || 'rekyc');
   const alternatives = Array.isArray(c.input) ? c.input : [c.input];
