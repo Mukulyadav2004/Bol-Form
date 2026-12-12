@@ -2,34 +2,31 @@ import Say from './Say.jsx';
 import { usesKeypad } from '../forms/index.js';
 import StatusLine from './StatusLine.jsx';
 
-// The right-hand panel while filling: progress, the question, why it is asked again, and in the confirm
-// step the answer in large BLOCK CAPITALS (PROJECT_CONTEXT §8).
+// The one panel of focus mode (FieldScreen): a small "प्रश्न X / N", then either the question in large text
+// or, in the confirm step, a card with only the field's name and the answer in very large BLOCK CAPITALS.
+// The yes/no buttons of the card are the answer buttons (AnswerButtons), passed in as children.
 export default function QuestionPanel({ state, status, field, index, total, children }) {
   const { lang, step, pending, notice } = state;
+  const en = lang === 'en';
+  const confirming = step === 'confirm' && pending;
   return (
-    <section className="panel question">
+    <section className={`panel question${confirming ? ' question--confirm' : ''}`}>
       <div className="question__progress" aria-label={`Question ${index} of ${total}`}>
-        <span>
-          {index} / {total}
-        </span>
+        <span lang={en ? 'en' : 'hi'}>{en ? `Question ${index} / ${total}` : `प्रश्न ${index} / ${total}`}</span>
         <span className="progress" aria-hidden="true">
           <span className="progress__done" style={{ width: `${Math.round((index / total) * 100)}%` }} />
         </span>
       </div>
 
-      {step === 'confirm' && pending ? (
+      {confirming ? (
         <div className="question__confirm">
           {notice && <Say text={notice} lang={lang} className="notice" />}
-          <Say text={{ hi: field.label_hi, en: field.label_en }} lang={lang} className="question__label" />
+          <p className="question__label" lang={en ? 'en' : 'hi'}>
+            {en ? field.label_en : field.label_hi}
+          </p>
           <p className="answer-caps" lang="en">
             {pending.display}
           </p>
-          {pending.speech && pending.text && pending.text !== pending.display && pending.via !== 'button' && (
-            <p className="question__heard">
-              <span lang="hi">{pending.via === 'typed' ? 'लिखा' : 'सुना'}:</span> <span lang="hi">{pending.text}</span>
-            </p>
-          )}
-          <Say text={{ hi: 'सही है?', en: 'Is it right?' }} lang={lang} className="question__text" />
         </div>
       ) : (
         <>

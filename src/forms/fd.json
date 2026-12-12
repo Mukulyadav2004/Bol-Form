@@ -3,6 +3,7 @@
   "title_en": "Fixed deposit opening form",
   "title_hi": "एफ़डी खोलने का फ़ॉर्म",
   "choice": {
+    "icon": "🏦",
     "label_hi": "एफ़डी",
     "label_en": "FD",
     "keywords": [

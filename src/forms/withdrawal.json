@@ -3,6 +3,7 @@
   "title_en": "Cash withdrawal slip",
   "title_hi": "पैसे निकालने की पर्ची",
   "choice": {
+    "icon": "💵",
     "label_hi": "निकासी",
     "label_en": "Withdrawal slip",
     "keywords": [

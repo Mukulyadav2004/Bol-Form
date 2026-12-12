@@ -1,0 +1,12 @@
+{"id":"form-01","field":"form","input":"री केवाईसी","expected":"rekyc","tags":["form-choice"],"source":"owner-ui","split":"dev"}
+{"id":"form-02","field":"form","input":"रे केवाईसी","expected":"rekyc","tags":["form-choice"],"source":"owner-ui","split":"dev"}
+{"id":"form-03","field":"form","input":"प्री केवाईसी","expected":"rekyc","tags":["form-choice","tricky"],"source":"owner-ui","split":"dev"}
+{"id":"form-04","field":"form","input":"री के वाई सी","expected":"rekyc","tags":["form-choice"],"source":"owner-ui","split":"dev"}
+{"id":"form-05","field":"form","input":"रीकेवाईसी","expected":"rekyc","tags":["form-choice"],"source":"owner-ui","split":"dev"}
+{"id":"form-06","field":"form","input":"के वाई सी","expected":"rekyc","tags":["form-choice"],"source":"owner-ui","split":"dev"}
+{"id":"form-07","field":"form","input":"re kyc karna hai","expected":"rekyc","tags":["form-choice","hinglish"],"source":"owner-ui","split":"dev"}
+{"id":"form-08","field":"form","input":"rekyc","expected":"rekyc","tags":["form-choice","english"],"source":"owner-ui","split":"dev"}
+{"id":"form-09","field":"form","input":"KYC update karwana hai","expected":"rekyc","tags":["form-choice","hinglish"],"source":"owner-ui","split":"dev"}
+{"id":"form-10","field":"form","input":"केवाइसी फॉर्म भरना है","expected":"rekyc","tags":["form-choice","tricky"],"source":"owner-ui","split":"dev"}
+{"id":"form-11","field":"form","input":"कैवाईसी","expected":"rekyc","tags":["form-choice","tricky"],"source":"owner-ui","split":"dev"}
+{"id":"form-12","field":"form","input":"पैसे निकालने हैं, केवाईसी नहीं","expected":"withdrawal","tags":["form-choice","tricky"],"source":"owner-ui","split":"dev","note":"negated KYC: the pattern rule picks Re-KYC anyway; recorded as a known gap"}

@@ -318,7 +318,7 @@ export default function App() {
         />
       ) : (
         <button type="button" className="inspector-toggle" onClick={() => setInspectOpen(true)}>
-          🔍 Inspector
+          🔍 <span className="inspector-toggle__text">Inspector</span>
         </button>
       )}
 

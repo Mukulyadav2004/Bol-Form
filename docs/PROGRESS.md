@@ -551,6 +551,27 @@ General rules only; the held-out split was not run. Dev false accepts **311 → 
 
 - From branch exp/mic-timing (owner decision, 12 Dec): no gap between the end of the question and the mic start (`GAP_MS` 0, was 300); `?timing=1` shows mic start / mic open / speech start per question; `?earlymic=1` (opt-in, against rule 2) starts the mic during the last sentence and drops what it hears before the question ends. Push-to-talk wins over earlymic. See docs/MIC_TIMING.md.
 
+## Elderly-friendly screens (12 Dec, branch demo-depth)
+
+- **Focus mode:** while filling, the screen shows only the current question: a small "प्रश्न X / N", the Hindi
+  question at 32–44 px, and the mic status. The form preview is gone during filling; the whole form appears only on
+  the review screen before printing (tapping a row there still edits it).
+- **Verification card:** the field's name, the answer in BLOCK CAPITALS at 48–72 px, and two full-width buttons
+  "✓ हाँ, सही है" (green) and "✗ नहीं, बदलो" (red). They send the same YES/NO as before; spoken हाँ/नहीं still works.
+- **Keypad:** keys 88 px tall with 40 px digits and 16 px gaps, a red "मिटाएँ ⌫" key, and a full-width green
+  "ठीक है ✓" under the grid. The digits show at 40–56 px in groups of four. They are **not** read aloud
+  (CLAUDE.md rule 5).
+- **Form choice:** one 120 px button per form, each with its own icon (💵 निकासी, 🏦 एफ़डी, 🪪 री-केवाईसी). Re-KYC
+  has the new aliases, plus a general `patterns` field on choice options: a pattern hit picks that option outright.
+  The KYC pattern catches spellings no list has (केवाइसी, कैवाईसी, K.Y.C.) but not "गाँव के वासी".
+- **Phones (≤ 520 px):** less padding, the app title hidden in the top bar, and the Inspector toggle shrunk to 🔍.
+  Checked at 390×844 and 1366×900.
+- Logic is unchanged; the only engine-side change is the form-choice scoring. Print is unchanged (`src/print/` is
+  untouched, and print.css hides the app UI).
+- Eval: 12 new dev cases in `evals/cases/form-choice.jsonl`. 11 are correct. form-12, "पैसे निकालने हैं, केवाईसी
+  नहीं", is a false accept: the "any KYC token picks Re-KYC" rule ignores the negation. No existing case changed
+  its result (dev: 1125 correct, 159 false accepts of 1423; was 1114 and 158 of 1411).
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

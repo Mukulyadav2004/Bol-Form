@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 //
 // mode 'digits': up to `maxDigits` digits. mode 'pan': a PAN is 5 letters, 4 digits, 1 letter, so the
 // keypad shows letters or digits for the next position by itself and nothing else can be typed.
-const DIGIT_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+// Full screen for older hands: big keys, a separate large मिटाएँ, and a full-width ठीक है under the grid.
+const DIGIT_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0'];
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const PAN_LENGTH = 10;
 const panWantsLetter = (position) => position < 5 || position === 9;
@@ -53,7 +54,7 @@ export default function Keypad({ lang, onSubmit, mode = 'digits', maxDigits = 18
   }, [onSubmit, mode, maxDigits]);
 
   const letters = mode === 'pan' && value.length < PAN_LENGTH && panWantsLetter(value.length);
-  const keys = letters ? [...LETTERS, 'del', 'ok'] : DIGIT_KEYS;
+  const keys = letters ? [...LETTERS, 'del'] : DIGIT_KEYS;
   const placeholder = mode === 'pan' ? 'A A A A A  0 0 0 0  A' : '— — — —';
   return (
     <div className={`keypad${letters ? ' keypad--letters' : ''}`}>
@@ -71,29 +72,26 @@ export default function Keypad({ lang, onSubmit, mode = 'digits', maxDigits = 18
         )}
       </p>
       <div className="keypad__grid">
-        {keys.map((key) => {
-          if (key === 'del') {
-            return (
-              <button key={key} type="button" className="keypad__key keypad__key--del" onClick={() => press(key)} aria-label="Delete">
-                ⌫
-              </button>
-            );
-          }
-          if (key === 'ok') {
-            return (
-              <button key={key} type="button" className="keypad__key keypad__key--ok" onClick={() => press(key)} disabled={!ready}>
-                <span lang="hi">ठीक</span>
-                <span lang="en">OK</span>
-              </button>
-            );
-          }
-          return (
+        {keys.map((key) =>
+          key === 'del' ? (
+            <button key={key} type="button" className="keypad__key keypad__key--del" onClick={() => press(key)} aria-label="Delete">
+              <span lang="hi">मिटाएँ</span>
+              <span aria-hidden="true">⌫</span>
+            </button>
+          ) : (
             <button key={key} type="button" className="keypad__key" onClick={() => press(key)}>
               {key}
             </button>
-          );
-        })}
+          ),
+        )}
       </div>
+      <button type="button" className="keypad__ok" onClick={() => press('ok')} disabled={!ready}>
+        <span lang="hi">ठीक है</span>
+        <span aria-hidden="true">✓</span>
+        <span lang="en" className="keypad__ok-en">
+          OK
+        </span>
+      </button>
     </div>
   );
 }

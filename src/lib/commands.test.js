@@ -80,6 +80,23 @@ const GENDER = [
   { id: 'other', label_hi: 'अन्य', label_en: 'Other', keywords: ['other'] },
 ];
 
+describe('matchChoice: Re-KYC patterns', () => {
+  const ALL = FORMS.map((form) => ({ id: form.id, ...form.choice }));
+  const pick = (text) => matchChoice(text, ALL)?.id ?? null;
+
+  it.each([
+    'री केवाईसी', 'रे केवाईसी', 'प्री केवाईसी', 'री के वाई सी', 'रीकेवाईसी', 'केवाईसी', 'के वाई सी', 're kyc', 'rekyc', 'KYC',
+    // spellings no keyword lists: the pattern catches them
+    'केवाइसी', 'कैवाईसी', 'K.Y.C.', 're-KYC करवाना है', 'मुझे kyc update', 'पैसे निकालने वाला नहीं, केवायसी',
+  ])('%s -> rekyc', (said) => expect(pick(said)).toBe('rekyc'));
+
+  it.each([
+    ['गाँव के वासी हैं', null],
+    ['पैसे निकालने हैं', 'withdrawal'],
+    ['bank you can', null],
+  ])('%s does not pick rekyc', (said, id) => expect(pick(said)).toBe(id));
+});
+
 describe('matchChoice', () => {
   const pick = (text, options = FORM_OPTIONS) => matchChoice(text, options)?.id ?? null;
 

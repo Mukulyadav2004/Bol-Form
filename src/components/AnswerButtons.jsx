@@ -111,7 +111,15 @@ export default function AnswerButtons({ state, status, dispatch, pushToTalk = fa
     main = LANGUAGES.map((l) => (
       <Btn key={l.id} kind="primary" hi={l.label_hi} en={l.label_en} lang={l.id} onClick={() => dispatch({ type: 'SET_LANG', lang: l.id })} />
     ));
-  } else if (phase === 'consent' || (phase === 'field' && step === 'confirm')) {
+  } else if (phase === 'field' && step === 'confirm') {
+    // The verification card: the buttons say what they do, with an icon so colour is never the only cue.
+    main = (
+      <>
+        <Btn kind="yes" icon="✓" hi="हाँ, सही है" en="Yes, it's right" lang={lang} onClick={() => dispatch({ type: 'YES' })} />
+        <Btn kind="no" icon="✗" hi="नहीं, बदलो" en="No, change it" lang={lang} onClick={() => dispatch({ type: 'NO' })} />
+      </>
+    );
+  } else if (phase === 'consent') {
     main = (
       <>
         {/* Short labels: the button names the word to say. Any yes or no phrasing is understood anyway. */}
@@ -139,8 +147,8 @@ export default function AnswerButtons({ state, status, dispatch, pushToTalk = fa
     main = state.forms.map((form) => (
       <Btn
         key={form.id}
-        kind="primary"
-        icon="📝"
+        kind="choice"
+        icon={form.choice.icon || '📝'}
         hi={form.choice.label_hi}
         en={form.choice.label_en}
         lang={lang}

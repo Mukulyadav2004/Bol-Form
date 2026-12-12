@@ -170,6 +170,15 @@ const ORDINALS = keyTable({
 const DO_VERBS = set('भर कर दे खोल बना लिख लगा डाल बता निकाल');
 const KEYWORD_POINTS = 10;
 const ORDINAL_POINTS = 1;
+// An option may also list `patterns` (regular expressions, matched case-insensitively on the raw answer)
+// for words that Chrome spells many ways, like KYC: केवाईसी, के वायसी, k.y.c, rekyc. A pattern hit decides
+// the choice outright, above any number of keywords for another option.
+const PATTERN_POINTS = 1000;
+const compiled = new Map();
+const patternOf = (source) => {
+  if (!compiled.has(source)) compiled.set(source, new RegExp(source, 'iu'));
+  return compiled.get(source);
+};
 
 const containsPhrase = (heard, phrase) => {
   for (let i = 0; i + phrase.length <= heard.length; i++) if (phrase.every((k, j) => heard[i + j] === k)) return true;
@@ -191,7 +200,8 @@ export function scoreOptions(text, options) {
   );
   return options.map((option, i) => {
     const hits = optionPhrases(option).filter((p) => containsPhrase(heard, p)).length;
-    return hits * KEYWORD_POINTS + (ordinals.has(i + 1) ? ORDINAL_POINTS : 0);
+    const pattern = (option.patterns || []).some((source) => patternOf(source).test(text.normalize('NFC')));
+    return (pattern ? PATTERN_POINTS : 0) + hits * KEYWORD_POINTS + (ordinals.has(i + 1) ? ORDINAL_POINTS : 0);
   });
 }
 
