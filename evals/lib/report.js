@@ -42,6 +42,7 @@ function table(groups, label) {
 const gotOf = (x) => {
   if (x.outcome.kind === 're-ask') return `asked again (${x.outcome.reason || ''})`;
   if (x.outcome.kind === 'handoff') return 'handed over';
+  if (x.outcome.kind === 'command') return `command: ${x.outcome.command}`;
   if (x.outcome.kind === 'skipped') return 'left blank';
   return show(x.outcome.entries || x.outcome.value);
 };

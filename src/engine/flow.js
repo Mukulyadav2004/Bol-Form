@@ -264,7 +264,7 @@ export function reask(state, prefix = null) {
 function answerOpening(state, alternatives) {
   const text = firstAlt(alternatives);
   const command = matchCommand(text);
-  if (command && ['repeat', 'help', 'back'].includes(command.type)) return reask(state);
+  if (command && ['repeat', 'explain', 'back'].includes(command.type)) return reask(state);
 
   if (state.phase === 'language') {
     const lang = alternatives.map((alt) => matchChoice(alt, LANGUAGES)).find(Boolean)?.id;
@@ -436,7 +436,7 @@ function reviewCommand(state, command) {
       return command.fieldId ? enterField(state, command.fieldId) : reask(state, P.reviewWhat);
     case 'back':
       return enterField(state, askableFields(currentForm(state), state.values).at(-1).id);
-    case 'help':
+    case 'explain':
       return reask(state, P.reviewChange);
     case 'pause':
       return pause(state);
@@ -489,7 +489,7 @@ function fieldCommand(state, command) {
   switch (command.type) {
     case 'repeat':
       return reask(state);
-    case 'help':
+    case 'explain':
       return reask(state, say(field.help_hi, field.help_en));
     case 'back': {
       const index = fields.findIndex((f) => f.id === field.id);
@@ -511,6 +511,18 @@ function fieldCommand(state, command) {
 
 function pause(state) {
   return withTurn({ ...state, paused: true, leaving: false }, P.paused, { listen: false });
+}
+
+/**
+ * "मदद" (voice or the मदद button), in any step: hand over to the staff. The field's own help is said first,
+ * then the staff sentence; the mic closes and the typed box opens (as after a third failure). The mic button
+ * carries on by voice.
+ */
+function handOff(state) {
+  if (state.phase === 'idle') return state;
+  const field = state.phase === 'field' ? currentField(state) : null;
+  const help = field?.help_hi ? say(field.help_hi, field.help_en) : null;
+  return withTurn({ ...state, typedOpen: true, notice: P.staff }, join(help, P.staff), { listen: false });
 }
 
 /**
@@ -600,6 +612,7 @@ export function nextTimeout(state) {
 function answer(heard, alternatives, via = 'voice') {
   if (matchCommand(alternatives[0])?.type === 'pause' && heard.phase !== 'idle') return pause(heard);
   if (matchCommand(alternatives[0])?.type === 'restart') return askLeave(heard);
+  if (matchCommand(alternatives[0])?.type === 'help') return handOff(heard); // checked before any field extraction
   if (['language', 'consent', 'choose_form'].includes(heard.phase)) return answerOpening(heard, alternatives);
   if (heard.phase === 'field') return answerField(heard, alternatives, via || 'voice');
   if (heard.phase === 'review') return answerReview(heard, alternatives);
@@ -687,6 +700,7 @@ export function reduce(state, action) {
       // The big buttons: वापस, दोबारा, मदद, छोड़ें, रुकें.
       if (action.command?.type === 'pause' && state.phase !== 'idle') return pause(state);
       if (action.command?.type === 'restart') return askLeave(state);
+      if (action.command?.type === 'help') return handOff(state);
       if (state.phase === 'field') return fieldCommand(state, action.command);
       if (state.phase === 'review') return reviewCommand(state, action.command);
       if (state.phase !== 'idle') return reask(state);

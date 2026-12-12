@@ -212,10 +212,13 @@ const COMMAND_FILLERS = set('बोलो बोलिए बोलिये क
 
 const COMMANDS = [
   ['back', ['वापस', 'पीछे', 'पिछला', 'पिछला सवाल', 'back', 'go back', 'previous', 'बैक']],
-  ['repeat', ['दोबारा', 'दुबारा', 'फिर से', 'एक बार और', 'repeat', 'again', 'once more', 'रिपीट', 'क्या', 'what', 'sorry', 'सॉरी',
-    'क्या बोला', 'क्या बोले', 'क्या कहा', 'what did you say']],
+  ['repeat', ['दोबारा', 'दुबारा', 'फिर से', 'एक बार और', 'एक बार फिर', 'repeat', 'again', 'once more', 'रिपीट', 'क्या', 'what', 'sorry', 'सॉरी',
+    'क्या बोला', 'क्या बोले', 'क्या कहा', 'what did you say', 'दोहराओ', 'दोहराइए', 'दोहराइये', 'दोहराना', 'दोहरा दो', 'दोहरा दीजिए',
+    'फिर से बोलो', 'फिर से कहो', 'say again', 'say that again']],
   ['skip', ['छोड़ो', 'छोड़ दो', 'छोड़िए', 'छोड़ दीजिए', 'स्किप', 'skip']],
-  ['help', ['मदद', 'सहायता', 'help', 'हेल्प', 'समझ नहीं आया', 'समझ नहीं आ रहा', 'समझ में नहीं आया']],
+  // मदद: hand over to the staff (and the typed box). "समझ नहीं आया": explain the question instead.
+  ['help', ['मदद', 'मदद चाहिए', 'मदद कीजिए', 'मदद करो', 'सहायता', 'सहायता चाहिए', 'help', 'हेल्प', 'help me', 'need help', 'स्टाफ़ बुलाओ', 'किसी को बुलाओ']],
+  ['explain', ['समझ नहीं आया', 'समझ नहीं आ रहा', 'समझ में नहीं आया', 'समझाइए', 'समझाओ', "didn't understand"]],
   ['pause', ['रुको', 'रुकिए', 'रुक जाओ', 'ठहरो', 'ठहरिए', 'stop', 'wait', 'pause', 'स्टॉप', 'वेट', 'एक मिनट', 'one minute']],
   ['restart', ['नया फ़ॉर्म', 'नया फॉर्म', 'नया फार्म', 'शुरू से', 'फिर से शुरू', 'दोबारा शुरू', 'नए सिरे से', 'start again', 'start over',
     'new form', 'restart']],
@@ -254,7 +257,7 @@ function findField(keys, fields) {
 }
 
 /**
- * Returns { type: 'back' | 'repeat' | 'skip' | 'help' | 'pause' | 'restart' } or { type: 'change', fieldId } (fieldId is
+ * Returns { type: 'back' | 'repeat' | 'skip' | 'help' | 'explain' | 'pause' | 'restart' } or { type: 'change', fieldId } (fieldId is
  * null when the field couldn't be identified), or null when the answer isn't a command.
  * `fields` are the current form's fields (id, label_hi, label_en, aliases).
  */

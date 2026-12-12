@@ -7,8 +7,10 @@
 //             { kind: 'skipped' }                              an optional question left blank
 //             { kind: 're-ask', reason }                       asked again (validation failed, "नहीं" at a read-back…)
 //             { kind: 'handoff', reason }                      handed over to staff and typing
+//             { kind: 'command', command }                     a universal command ran: 'repeat' | 'back' | 'move'
 // Expected:   a value (string, list of ticks, "other:TEXT", null = explicitly empty), address parts
-//             { fieldId: value|null }, or { behaviour: 're-ask' | 'handoff' | 'must-not-save' }
+//             { fieldId: value|null }, or { behaviour: 're-ask' | 'handoff' | 'must-not-save' }, or
+//             { behaviour: 'command', command: 'repeat' | 'back' } (that command, and nothing kept)
 // Results:    correct | near | re-ask | handoff | false-accept   (re-ask and handoff: nothing wrong kept, but
 //             not what was expected)
 
@@ -80,13 +82,19 @@ export function compareValue(got, expected, { spelling = false } = {}) {
 
 const ok = (result, detail = '') => ({ result, detail });
 const fmt = (v) => (v === null || v === undefined ? 'blank' : Array.isArray(v) ? `[${v.join(', ')}]` : typeof v === 'object' ? JSON.stringify(v) : JSON.stringify(v));
-const nothingKept = (o) => o.kind === 're-ask' || o.kind === 'handoff';
+const nothingKept = (o) => o.kind === 're-ask' || o.kind === 'handoff' || o.kind === 'command';
 
 /** Score against one expected value (see scoreCase for the variants). */
 export function scoreOne(fieldId, expected, outcome, { spellingFor = () => false } = {}) {
   if (isBehaviour(expected)) {
     const want = expected.behaviour;
     if (want === 'must-not-save') return outcome.kind === 'skipped' || nothingKept(outcome) ? ok('correct') : ok('false-accept', 'kept a value it must not');
+    if (want === 'command') {
+      if (outcome.kind === 'command' && outcome.command === expected.command) return ok('correct');
+      if (nothingKept(outcome)) return ok('re-ask', `${outcome.kind === 'command' ? `ran ${outcome.command}` : outcome.kind}; expected the ${expected.command} command`);
+      return ok('false-accept', `took ${fmt(outcome.entries || outcome.value)}; expected the ${expected.command} command`);
+    }
+    if (outcome.kind === 'command') return want === 're-ask' ? ok('correct', `a command (${outcome.command}): nothing kept`) : ok('re-ask', `ran ${outcome.command}; expected ${want}`);
     if (outcome.kind === want) return ok('correct');
     if (want === 're-ask' && outcome.asksAgain) return ok('correct', 'taken as no: nothing kept, the question is asked again');
     if (outcome.kind === 're-ask') return ok('re-ask', `asked again; expected ${want}`); // want = handoff
@@ -96,7 +104,7 @@ export function scoreOne(fieldId, expected, outcome, { spellingFor = () => false
   }
 
   if (isParts(expected)) {
-    if (nothingKept(outcome)) return ok(outcome.kind, outcome.kind === 're-ask' ? 'asked again' : 'handed over');
+    if (nothingKept(outcome)) return ok(outcome.kind === 'command' ? 're-ask' : outcome.kind, outcome.kind === 'handoff' ? 'handed over' : 'asked again');
     // A one-box question (p_pin…) gives a value, not parts: it is that box
     const got = outcome.entries || (outcome.value !== undefined ? { [fieldId]: outcome.value } : {});
     const wrong = [];
@@ -120,7 +128,7 @@ export function scoreOne(fieldId, expected, outcome, { spellingFor = () => false
   }
 
   // A single value: a string, "other:TEXT", a list of ticks, or null (explicitly empty)
-  if (nothingKept(outcome)) return ok(outcome.kind, outcome.kind === 're-ask' ? `asked again (${outcome.reason || ''})` : 'handed over');
+  if (nothingKept(outcome)) return ok(outcome.kind === 'command' ? 're-ask' : outcome.kind, outcome.kind === 'handoff' ? 'handed over' : `asked again (${outcome.reason || outcome.command || ''})`);
   if (outcome.kind === 'skipped') return expected === null ? ok('correct') : ok('false-accept', `left blank, expected ${fmt(expected)}`);
   const verdict = compareValue(outcome.value, expected, { spelling: spellingFor(fieldId) });
   if (verdict === 'wrong') return ok('false-accept', `got ${fmt(outcome.value)}, expected ${fmt(expected)}`);

@@ -1,0 +1,23 @@
+{"id": "cmd-01", "field": "name", "input": "दोहराओ", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat"], "source": "commands", "split": "dev"}
+{"id": "cmd-02", "field": "dob", "input": "फिर से बोलो", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat"], "source": "commands", "split": "dev"}
+{"id": "cmd-03", "field": "income", "input": "दोहराइए जी", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat"], "source": "commands", "split": "dev"}
+{"id": "cmd-04", "field": "mobile", "input": "एक बार फिर बोलिए", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat"], "source": "commands", "split": "dev"}
+{"id": "cmd-05", "field": "occupation", "input": "say that again", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat", "english"], "source": "commands", "split": "dev"}
+{"id": "cmd-06", "field": "relative_name", "input": "फिर से बोलिए", "expected": {"behaviour": "command", "command": "repeat"}, "tags": ["command", "repeat"], "source": "commands", "split": "dev"}
+{"id": "cmd-07", "field": "dob", "input": "पीछे", "expected": {"behaviour": "command", "command": "back"}, "tags": ["command", "back"], "source": "commands", "split": "dev"}
+{"id": "cmd-08", "field": "income", "input": "पीछे जाओ", "expected": {"behaviour": "command", "command": "back"}, "tags": ["command", "back"], "source": "commands", "split": "dev"}
+{"id": "cmd-09", "field": "gender", "input": "पिछला सवाल", "expected": {"behaviour": "command", "command": "back"}, "tags": ["command", "back"], "source": "commands", "split": "dev"}
+{"id": "cmd-10", "field": "mobile", "input": "पीछे चलिए", "expected": {"behaviour": "command", "command": "back"}, "tags": ["command", "back"], "source": "commands", "split": "dev"}
+{"id": "cmd-11", "field": "name", "input": "मदद", "expected": {"behaviour": "handoff"}, "tags": ["command", "help"], "source": "commands", "split": "dev"}
+{"id": "cmd-12", "field": "dob", "input": "मदद चाहिए", "expected": {"behaviour": "handoff"}, "tags": ["command", "help"], "source": "commands", "split": "dev"}
+{"id": "cmd-13", "field": "income", "input": "help", "expected": {"behaviour": "handoff"}, "tags": ["command", "help", "english"], "source": "commands", "split": "dev"}
+{"id": "cmd-14", "field": "occupation", "input": "मदद कीजिए", "expected": {"behaviour": "handoff"}, "tags": ["command", "help"], "source": "commands", "split": "dev"}
+{"id": "cmd-15", "field": "p_house", "input": "किसी को बुलाओ", "expected": {"behaviour": "handoff"}, "tags": ["command", "help"], "source": "commands", "split": "dev"}
+{"id": "cmd-16", "field": "p_landmark", "input": "स्कूल के पीछे", "expected": {"p_landmark": "BEHIND SCHOOL"}, "tags": ["command-word-inside", "landmark"], "source": "commands", "split": "dev"}
+{"id": "cmd-17", "field": "p_landmark", "input": "मंदिर के ठीक पीछे", "expected": {"p_landmark": "BEHIND MANDIR"}, "tags": ["command-word-inside", "landmark"], "source": "commands", "split": "dev"}
+{"id": "cmd-18", "field": "name", "input": "राम सिंह दोहरे", "expected": "RAM SINGH DOHARE", "tags": ["command-word-inside"], "source": "commands", "split": "dev", "accepted_variants": ["RAM SINGH DOHRE"]}
+{"id": "cmd-19", "field": "income", "input": "बेटे की मदद से बीस हज़ार महीना", "expected": "1_3l", "tags": ["command-word-inside"], "source": "commands", "split": "dev"}
+{"id": "cmd-20", "field": "mobile", "input": "दोबारा बोलता हूँ, 98765 43210", "expected": "9876543210", "tags": ["command-word-inside"], "source": "commands", "split": "dev"}
+{"id": "cmd-21", "field": "dob", "input": "फिर से बताती हूँ, 15 मार्च 1958", "expected": "15/03/1958", "tags": ["command-word-inside"], "source": "commands", "split": "dev"}
+{"id": "cmd-22", "field": "relative_name", "input": "पिताजी का नाम मदन लाल", "expected": "MADAN LAL", "tags": ["command-word-inside"], "source": "commands", "split": "dev"}
+{"id": "cmd-23", "field": "occupation", "input": "घर का काम, बच्चों की मदद", "expected": "housewife", "tags": ["command-word-inside"], "source": "commands", "split": "dev"}

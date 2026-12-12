@@ -134,7 +134,7 @@ describe('matchCommand', () => {
     ['वापस', 'back'], ['दोबारा', 'repeat'], ['छोड़ो', 'skip'], ['मदद', 'help'], ['रुको', 'pause'],
     // polite words and verbs around the command
     ['पीछे जाओ', 'back'], ['go back', 'back'], ['फिर से बोलिए', 'repeat'], ['please repeat', 'repeat'], ['क्या', 'repeat'],
-    ['छोड़ दो', 'skip'], ['छोड़ दीजिए', 'skip'], ['समझ नहीं आया', 'help'], ['help', 'help'], ['रुक जाओ', 'pause'],
+    ['छोड़ दो', 'skip'], ['छोड़ दीजिए', 'skip'], ['समझ नहीं आया', 'explain'], ['help', 'help'], ['मदद चाहिए', 'help'], ['दोहराओ', 'repeat'], ['फिर से बोलो', 'repeat'], ['पीछे', 'back'], ['रुक जाओ', 'pause'],
     ['stop', 'pause'], ['एक मिनट', 'pause'], ['स्टॉप', 'pause'],
     ['क्या बोला', 'repeat'], ['क्या कहा आपने', 'repeat'], ['what did you say', 'repeat'],
   ];

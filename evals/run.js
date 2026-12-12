@@ -39,7 +39,7 @@ const server = await createServer({ root, server: { middlewareMode: true, hmr: f
 const load = (path) => server.ssrLoadModule(path);
 const { initialState, reduce, MAX_ATTEMPTS } = await load('/src/engine/flow.js');
 const { withSessionLog } = await load('/src/engine/sessionLog.js');
-const { FORMS, getForm } = await load('/src/forms/index.js');
+const { FORMS, getForm, askableFields } = await load('/src/forms/index.js');
 const { pickValid } = await load('/src/lib/validators.js');
 const { matchCommand } = await load('/src/lib/commands.js');
 const { toBlockCapitals } = await load('/src/lib/translit.js');
@@ -121,6 +121,19 @@ function outcomeAt(form, field, before, after, alternatives) {
     return { kind: 'saved', value: canonical(field, kept), display: kept.display };
   }
   if (after.fieldId === field.id && after.step === 'ask' && after.attempts >= MAX_ATTEMPTS) return { kind: 'handoff', reason: 'third failure' };
+  // "मदद": handed over to the staff at once (mic off, typed box open) without a failure.
+  if (after.fieldId === field.id && after.typedOpen && !before.typedOpen && after.turn?.listen === false) return { kind: 'handoff', reason: 'asked for help' };
+  // Universal commands: "पीछे" went to the previous question; "दोहराओ" asked the same question again, with no
+  // failure counted, no notice and no follow-up question.
+  if (after.phase === 'field' && after.fieldId !== field.id) {
+    const order = askableFields(form, after.values).map((f) => f.id);
+    const back = order.indexOf(after.fieldId) === order.indexOf(field.id) - 1;
+    return { kind: 'command', command: back ? 'back' : 'move', reason: `went to ${after.fieldId}` };
+  }
+  if (after.fieldId === field.id && after.turn && after.turn.id !== before.turn?.id && after.step === before.step && after.attempts === before.attempts
+    && !after.notice && !after.clarify && !after.paused && !after.leaving && after.turn.say) {
+    return { kind: 'command', command: 'repeat', reason: 'the same question again' };
+  }
   return { kind: 're-ask', reason: reasonFor(form, field, alternatives) };
 }
 
@@ -204,8 +217,9 @@ function partialCorrection(c, field) {
   return false;
 }
 
-function plannedFeature(c, field) {
-  if (c.expected?.behaviour === 'handoff') return 'hand over at once (not built: the app hands over after the third failure)';
+function plannedFeature(c, field, outcome) {
+  // Handing over at once is built for "मदद" only; other hand-over cases stay planned unless the app did hand over.
+  if (c.expected?.behaviour === 'handoff' && outcome?.kind !== 'handoff') return 'hand over at once (not built: the app hands over after the third failure, or on "मदद")';
   if (c.field === 'correction' && field && partialCorrection(c, field)) return 'partial correction (not built: a correction must say the whole value)';
   return null;
 }
@@ -259,7 +273,7 @@ function runCase(raw) {
     }
   }
 
-  const planned = plannedFeature(c, field);
+  const planned = plannedFeature(c, field, outcome);
   const group = (c.tags || []).includes('asr-error') ? 'asr-error' : planned ? 'planned-feature' : 'scored';
   return {
     ...raw,

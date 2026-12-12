@@ -399,10 +399,29 @@ describe('global commands', () => {
     expect(play(...atAmount, 'दोबारा पाँच हज़ार').pending.value).toBe(5000);
   });
 
-  it('explains the field with an example on "मदद"', () => {
-    const state = play(...atAmount, 'मदद');
+  it('explains the field with an example on "समझ नहीं आया"', () => {
+    const state = play(...atAmount, 'समझ नहीं आया');
     expect(state.turn.say.hi).toBe('रकम बोलिए, जैसे पाँच हज़ार, या डेढ़ लाख। कितने रुपये निकालने हैं?');
     expect(state.attempts).toBe(0);
+  });
+
+  it('"मदद" hands over to the staff: the field\'s help, the staff sentence, mic off, typed box open', () => {
+    const state = play(...atAmount, 'मदद');
+    expect(state).toMatchObject({ fieldId: 'amount', typedOpen: true, attempts: 0, values: play(...atAmount).values });
+    expect(state.turn).toMatchObject({ listen: false });
+    expect(state.turn.say.hi).toBe('रकम बोलिए, जैसे पाँच हज़ार, या डेढ़ लाख। कृपया स्टाफ़ की मदद लें, या नीचे लिखकर भरें।');
+    expect(play(...atAmount, { type: 'COMMAND', command: { type: 'help' } })).toMatchObject({ typedOpen: true });
+    expect(play(...atAmount, 'पाँच हज़ार', 'मदद चाहिए')).toMatchObject({ typedOpen: true, step: 'confirm' }); // at the read-back too
+    expect(play(START, 'हिंदी', 'मदद').turn.say.hi).toBe('कृपया स्टाफ़ की मदद लें, या नीचे लिखकर भरें।'); // and in the opening
+  });
+
+  it('"दोहराओ", "फिर से बोलो" repeat the question; "पीछे" goes back', () => {
+    for (const said of ['दोहराओ', 'दोहराइए जी', 'फिर से बोलो', 'एक बार फिर बोलिए']) {
+      expect(play(...atAmount, said), said).toMatchObject({ fieldId: 'amount', step: 'ask', attempts: 0, notice: null });
+      expect(play(...atAmount, said).turn.say.hi, said).toBe('कितने रुपये निकालने हैं?');
+    }
+    expect(play(...atAmount, 'पीछे')).toMatchObject({ fieldId: 'account' });
+    expect(play(...atAmount, 'पीछे जाओ')).toMatchObject({ fieldId: 'account' });
   });
 
   it('goes back to the previous field and keeps its value until it is confirmed again', () => {
@@ -508,9 +527,10 @@ describe('review', () => {
     expect(play(...filled, 'नहीं').phase).toBe('review');
   });
 
-  it('goes back to the last question on "वापस", and explains on "मदद"', () => {
+  it('goes back to the last question on "वापस", explains on "समझ नहीं आया", hands over on "मदद"', () => {
     expect(play(...filled, 'वापस')).toMatchObject({ phase: 'field', fieldId: 'mobile' });
-    expect(play(...filled, 'मदद').turn.say.hi).toMatch(/^कुछ बदलना हो तो/);
+    expect(play(...filled, 'समझ नहीं आया').turn.say.hi).toMatch(/^कुछ बदलना हो तो/);
+    expect(play(...filled, 'मदद')).toMatchObject({ phase: 'review', typedOpen: true });
     expect(play(...filled, { type: 'COMMAND', command: { type: 'repeat' } }).turn.say.hi).toBe(
       'सब सही है तो बोलिए, प्रिंट करो।',
     );
