@@ -1,16 +1,16 @@
 {"id":"range-01","field":"income","input":"डेढ़ से दो लाख","expected":"1_3l","tags":["range","same-bracket"],"source":"range","note":"was 3.5 lakh: the two numbers were added","split":"dev"}
 {"id":"range-02","field":"income","input":"दो-तीन लाख","expected":"1_3l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
 {"id":"range-03","field":"income","input":"तीन से चार लाख","expected":"3_5l","tags":["range","same-bracket"],"source":"range","split":"dev"}
-{"id":"range-04","field":"income","input":"साठ से सत्तर हज़ार","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","split":"dev"}
-{"id":"range-05","field":"income","input":"बीस-पच्चीस हज़ार","expected":"lt50k","tags":["range","same-bracket","pair","hazaar"],"source":"range","split":"dev"}
+{"id":"range-04","field":"income","input":"साठ से सत्तर हज़ार","expected":{"behaviour":"re-ask"},"tags":["range","same-bracket","hazaar"],"source":"range","split":"dev","note":"owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")"}
+{"id":"range-05","field":"income","input":"बीस-पच्चीस हज़ार","expected":{"behaviour":"re-ask"},"tags":["range","same-bracket","pair","hazaar"],"source":"range","split":"dev","note":"owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"lt50k\")"}
 {"id":"range-06","field":"income","input":"one to two lakh","expected":"1_3l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
 {"id":"range-07","field":"income","input":"between 3 and 4 lakh","expected":"3_5l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
 {"id":"range-08","field":"income","input":"do se teen lakh","expected":"1_3l","tags":["range","same-bracket","hinglish"],"source":"range","split":"dev"}
 {"id":"range-09","field":"income","input":"1.5 to 2 lakh","expected":"1_3l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
 {"id":"range-10","field":"income","input":"लगभग डेढ़ से दो लाख","expected":"1_3l","tags":["range","same-bracket","approx"],"source":"range","split":"dev"}
 {"id":"range-11","field":"income","input":"करीब छह से सात लाख","expected":"5_7_5l","tags":["range","same-bracket","approx"],"source":"range","split":"dev"}
-{"id":"range-12","field":"income","input":"तकरीबन अस्सी नब्बे हज़ार","expected":"50k_1l","tags":["range","same-bracket","approx","pair","hazaar"],"source":"range","split":"dev"}
-{"id":"range-13","field":"income","input":"साठ या सत्तर हज़ार","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","split":"dev"}
+{"id":"range-12","field":"income","input":"तकरीबन अस्सी नब्बे हज़ार","expected":{"behaviour":"re-ask"},"tags":["range","same-bracket","approx","pair","hazaar"],"source":"range","split":"dev","note":"owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")"}
+{"id":"range-13","field":"income","input":"साठ या सत्तर हज़ार","expected":{"behaviour":"re-ask"},"tags":["range","same-bracket","hazaar"],"source":"range","split":"dev","note":"owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")"}
 {"id":"range-14","field":"income","input":"eleven to twelve lakh","expected":"10_15l","tags":["range","same-bracket","english"],"source":"range","split":"dev"}
 {"id":"range-15","field":"income","input":"आठ-नौ लाख","expected":"7_5_10l","tags":["range","same-bracket","pair"],"source":"range","split":"dev"}
 {"id":"range-16","field":"income","input":"पचास हज़ार से एक लाख","expected":"50k_1l","tags":["range","same-bracket","hazaar"],"source":"range","note":"the band's own label","split":"dev"}
@@ -30,8 +30,8 @@
 {"id":"range-r01","field":"income","input":"दो लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound"],"source":"range","note":"a true compound: 250000, not a range","split":"dev"}
 {"id":"range-r02","field":"income","input":"एक लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound"],"source":"range","split":"dev"}
 {"id":"range-r03","field":"income","input":"three lakh fifty thousand","expected":"3_5l","tags":["range-regression","compound","english"],"source":"range","split":"dev"}
-{"id":"range-r04","field":"income","input":"twenty five thousand","expected":"lt50k","tags":["range-regression","compound","english"],"source":"range","note":"tens + ones is one number","split":"dev"}
-{"id":"range-r05","field":"income","input":"पेंशन से साठ हज़ार, खेती से बीस हज़ार","expected":"50k_1l","tags":["range-regression","multi-answer"],"source":"range","note":"से = from: two sources still add up","split":"dev"}
+{"id":"range-r04","field":"income","input":"twenty five thousand","expected":{"behaviour":"re-ask"},"tags":["range-regression","compound","english"],"source":"range","note":"tens + ones is one number; owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"lt50k\")","split":"dev"}
+{"id":"range-r05","field":"income","input":"पेंशन से साठ हज़ार, खेती से बीस हज़ार","expected":{"behaviour":"re-ask"},"tags":["range-regression","multi-answer"],"source":"range","note":"से = from: two sources still add up; owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")","split":"dev"}
 {"id":"range-r06","field":"income","input":"एक लाख से कम","expected":"50k_1l","tags":["range-regression"],"source":"range","note":"से कम is not a range","split":"dev"}
 {"id":"range-r07","field":"income","input":"तीन लाख से ज़्यादा","expected":"3_5l","tags":["range-regression"],"source":"range","split":"dev"}
 {"id":"range-r08","field":"income","input":"लगभग दो लाख पचास हज़ार","expected":"1_3l","tags":["range-regression","compound","approx"],"source":"range","split":"dev"}
