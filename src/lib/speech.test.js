@@ -383,7 +383,8 @@ describe('mapRecognitionError (PROJECT_CONTEXT §6)', () => {
   });
   it('browser and permission problems offer typing', () => {
     expect(mapRecognitionError('network')).toMatchObject({ kind: 'browser', typedFallback: true });
-    expect(mapRecognitionError('network').message.hi).toMatch(/Chrome या Edge/);
+    expect(mapRecognitionError('network').message.hi).toBe('अभी आवाज़ नहीं पहचानी जा रही, कोई बात नहीं।'); // calm; the fix steps are on screen
+    expect(mapRecognitionError('network').fix.hi).toMatch(/Chrome या Microsoft Edge/);
     expect(mapRecognitionError('service-not-allowed')).toMatchObject({ kind: 'browser', typedFallback: true });
     expect(mapRecognitionError('not-allowed')).toMatchObject({ kind: 'permission', typedFallback: true });
     expect(mapRecognitionError('audio-capture')).toMatchObject({ kind: 'mic', typedFallback: true });
@@ -436,6 +437,40 @@ describe('listen', () => {
     const outcome = await done;
     expect(outcome.type).toBe('error');
     expect(outcome.error).toMatchObject({ code: 'not-allowed', kind: 'permission' });
+  });
+
+  it('finishListening() before the mic has opened still ends that listen (a quick push-to-talk tap)', async () => {
+    const { speech } = setup();
+    const done = speech.listen({ continuous: true });
+    speech.finishListening(); // still waiting for the half-duplex gap
+    await flush();
+    const rec = FakeRecognition.last();
+    expect(rec.stopped).toBe(true);
+    rec.end();
+    expect((await done).type).toBe('error'); // nothing said: silence, not a 60 s open mic
+  });
+
+  it("Chrome's own 'aborted' is silence too: listens again without a word", async () => {
+    const { speech } = setup();
+    const done = speech.listen();
+    await flush();
+    FakeRecognition.last().fail('aborted');
+    FakeRecognition.last().end();
+    expect(FakeRecognition.instances).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(LISTEN_MS + STOP_GRACE_MS);
+    expect((await done).error.code).toBe('no-speech');
+  });
+
+  it('finishListening() (push-to-talk released) stops the session and keeps what was said', async () => {
+    const { speech } = setup();
+    const done = speech.listen({ continuous: true });
+    await flush();
+    const rec = FakeRecognition.last();
+    rec.hear(['रमेश कुमार']);
+    speech.finishListening();
+    expect(rec.stopped).toBe(true);
+    rec.end();
+    await expect(done).resolves.toEqual({ type: 'result', alternatives: ['रमेश कुमार'] });
   });
 
   it('silence: listens again without a word until the window is over, then reports no-speech', async () => {

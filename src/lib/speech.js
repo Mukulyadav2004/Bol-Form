@@ -50,21 +50,21 @@ const RECOGNITION_ERRORS = {
   },
   'audio-capture': {
     kind: 'mic', retry: false, typed: true,
-    hi: 'माइक नहीं मिला, कृपया लिखकर जवाब दीजिए।', en: 'No microphone was found, please type your answer.',
+    hi: 'माइक नहीं मिला, कोई बात नहीं।', en: "No microphone was found, that's all right.",
     fix_hi: 'माइक या हेडसेट ठीक से लगाइए, फिर 🎤 बटन दबाइए।',
     fix_en: 'Plug in or switch on a microphone or headset, then press the 🎤 button. On a Mac, also allow Chrome in System Settings → Privacy & Security → Microphone.',
   },
   'not-allowed': {
     kind: 'permission', retry: false, typed: true,
-    hi: 'माइक की अनुमति नहीं है, ऊपर ताले के निशान से अनुमति दीजिए।',
-    en: 'The microphone is blocked, allow it from the lock icon in the address bar.',
+    hi: 'माइक की अनुमति नहीं मिली, कोई बात नहीं।',
+    en: "The microphone isn't allowed, that's all right.",
     fix_hi: 'पता-बार में बाईं ओर के निशान पर दबाइए, फिर माइक्रोफ़ोन → Allow चुनिए। फिर 🎤 बटन दबाइए।',
     fix_en: 'Click the icon at the left of the address bar → Microphone → Allow. Then press the 🎤 button (reload the page if it still does not listen).',
   },
   network: {
     kind: 'browser', retry: false, typed: true,
-    hi: 'इंटरनेट या ब्राउज़र की समस्या है, Chrome या Edge इस्तेमाल करें।',
-    en: 'Internet or browser problem, please use Chrome or Edge.',
+    hi: 'अभी आवाज़ नहीं पहचानी जा रही, कोई बात नहीं।',
+    en: "Speech can't be recognised right now, that's all right.",
     fix_hi: 'इंटरनेट जाँचिए। Brave या Opera में आवाज़ नहीं पहचानी जाती, Google Chrome या Microsoft Edge में खोलिए। फिर 🎤 बटन दबाइए।',
     fix_en: "Chrome sends speech to Google's service, so check the internet connection. Brave, Opera and Vivaldi are refused by it: use Google Chrome or Microsoft Edge. Then press the 🎤 button.",
   },
@@ -584,6 +584,11 @@ export function createSpeech(env) {
         }, maxMs + STOP_GRACE_MS),
       );
 
+      // Push-to-talk released: end the answer now, keeping whatever was said (stop(), not abort()).
+      session.finish = () => {
+        windowOver = true;
+        if (!settled) stopNow('push-to-talk released');
+      };
       session.cancel = () => {
         cancelled = true;
         done({ type: 'cancelled' }); // settle first: abort() fires onend, which must not start a silent restart
@@ -631,7 +636,9 @@ export function createSpeech(env) {
       if (tail === speechTail && speaking === 0) break;
     }
     pendingListen = null;
-    return startSession(options);
+    const session = startSession(options);
+    if (ticket.finish) activeRecognition?.finish?.(); // released before the mic even opened
+    return session;
   }
 
   /** Speak a prompt, then listen for the answer. Resolves to the listen outcome plus { spoken }. */
@@ -647,6 +654,12 @@ export function createSpeech(env) {
       pendingListen = null;
     }
     activeRecognition?.cancel();
+  }
+
+  /** End the open listen now and keep what was said (push-to-talk released). */
+  function finishListening() {
+    if (activeRecognition) activeRecognition.finish?.();
+    else if (pendingListen) pendingListen.finish = true;
   }
 
   function cancelAll() {
@@ -671,6 +684,7 @@ export function createSpeech(env) {
     listen,
     ask,
     cancelListening,
+    finishListening,
     cancelAll,
     isListening: () => Boolean(activeRecognition),
     canListen: () => Boolean(Recognition),

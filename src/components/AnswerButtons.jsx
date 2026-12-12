@@ -56,7 +56,41 @@ function Btn({ onClick, kind = 'secondary', ...label }) {
   );
 }
 
-export default function AnswerButtons({ state, status, dispatch }) {
+/**
+ * Push-to-talk: hold to speak, let go to send. Pointer events (mouse, touch, pen) and Space / Enter on the
+ * keyboard. The button stays while the mic is open, so letting go always lands on it.
+ */
+function HoldToTalk({ status, lang }) {
+  const holding = status.mode === 'preparing' || status.mode === 'listening';
+  const down = (event) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    status.press();
+  };
+  const up = () => status.release();
+  const key = (event) => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (event.type === 'keydown' && !event.repeat) status.press();
+    if (event.type === 'keyup') status.release();
+  };
+  return (
+    <button
+      type="button"
+      className={`btn btn--mic btn--hold${holding ? ' btn--holding' : ''}`}
+      onPointerDown={down}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onKeyDown={key}
+      onKeyUp={key}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <Label icon="🎤" hi={holding ? 'बोलिए… छोड़ें तो भेज देंगे' : 'दबाकर रखें और बोलें'} en={holding ? 'Speak… let go to send' : 'Hold to talk'} lang={lang} />
+    </button>
+  );
+}
+
+export default function AnswerButtons({ state, status, dispatch, pushToTalk = false }) {
   const { phase, step, lang } = state;
   const command = (type) => () => dispatch({ type: 'COMMAND', command: { type } });
   const field = phase === 'field' ? currentField(state) : null;
@@ -119,6 +153,7 @@ export default function AnswerButtons({ state, status, dispatch }) {
     <div className="actions">
       {main && <div className="actions__main">{main}</div>}
       <div className="actions__more">
+        {pushToTalk && (status.mode === 'hold' || status.mode === 'preparing' || status.mode === 'listening') && <HoldToTalk status={status} lang={lang} />}
         {micIdle && <Btn kind="mic" icon="🎤" hi="बोलकर बताइए" en="Speak" lang={lang} onClick={() => dispatch({ type: 'LISTEN' })} />}
         {phase === 'field' && (
           <>

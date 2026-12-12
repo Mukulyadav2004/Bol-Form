@@ -1077,3 +1077,8 @@ body {
 .inspector__value { word-break: break-word; }
 .inspector__alts { margin: 0; padding-left: 18px; }
 @media print { .inspector, .inspector-toggle { display: none !important; } }
+
+/* Push-to-talk */
+.topbar__ptt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.btn--hold { touch-action: none; user-select: none; -webkit-user-select: none; }
+.btn--holding { outline: 4px solid #2f7d32; outline-offset: 2px; }

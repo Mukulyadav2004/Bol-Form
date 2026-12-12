@@ -51,6 +51,7 @@ const SESSION_SPEAKER = typeof window === 'undefined' ? null : parseSessionParam
 /** A URL flag such as ?inspect=1. */
 const urlFlag = (name) => typeof window !== 'undefined' && ['1', 'true', ''].includes(new URLSearchParams(window.location.search).get(name) ?? 'x');
 const INSPECT_URL = urlFlag('inspect');
+const PTT_URL = urlFlag('ptt'); // push-to-talk on from the start (the toggle in the top bar does the same)
 
 export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
@@ -85,7 +86,9 @@ export default function App() {
   }, []);
   // A demo session never opens the print dialog by itself: its printed screen shows the form and a Print button.
   const demoSession = useRef(false);
-  const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print() });
+  // Push-to-talk (off by default): the mic opens only while the big button is held. Never in a demo.
+  const [pushToTalk, setPushToTalk] = useState(PTT_URL);
+  const status = useFlowRunner(state, dispatch, speech, { print: () => !demoSession.current && window.print(), pushToTalk: pushToTalk && !demoSession.current });
   const browser = useBrowserCheck();
 
   // Voices load asynchronously (T7); start now so the first prompt doesn't wait for them.
@@ -199,7 +202,7 @@ export default function App() {
           onSubmit={submitKeypad}
         />
       )}
-      <AnswerButtons state={state} status={status} dispatch={dispatch} />
+      <AnswerButtons state={state} status={status} dispatch={dispatch} pushToTalk={pushToTalk && !demoSession.current} />
       {!usesKeypad(field) && (
         <TypedAnswer open={state.typedOpen} lang={state.lang} fieldType={field?.type} dispatch={dispatch} />
       )}
@@ -266,6 +269,10 @@ export default function App() {
           <span className="topbar__app">
             Bol-Form · <span lang="hi">बोल-फ़ॉर्म</span>
           </span>
+          <label className="topbar__ptt">
+            <input type="checkbox" checked={pushToTalk} onChange={(event) => setPushToTalk(event.target.checked)} />
+            <span lang="hi">दबाकर बोलें</span> · <span lang="en">Push to talk</span>
+          </label>
         </header>
 
         {demo ? <DemoBanner demo={demo} lang={state.lang} onStop={stopDemo} /> : <BrowserBanner check={browser} />}

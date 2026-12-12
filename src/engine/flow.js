@@ -558,6 +558,13 @@ function recognitionError(state, error) {
   const message = error?.message || say('कुछ गड़बड़ हुई।', 'Something went wrong.');
   // After printing, silence is normal: the person is busy signing. Stop listening without a word.
   if (state.phase === 'printed') return withTurn(state, null, { listen: false });
+  // Silence (no-speech, or Chrome's own abort): nothing is said. The mic opens again once without a word; after
+  // the second silence it stays off, with the mic button and the typed box (and the notice on screen only).
+  if (error?.code === 'no-speech') {
+    const silences = state.silences + 1;
+    if (silences >= MAX_SILENCES) return withTurn({ ...state, silences, typedOpen: true, notice: join(message, P.typeOrTap) }, null, { listen: false });
+    return withTurn({ ...state, silences, notice: message }, null);
+  }
   if (error?.retry) {
     const silences = state.silences + 1;
     if (silences >= MAX_SILENCES) {

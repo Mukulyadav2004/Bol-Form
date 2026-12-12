@@ -25,6 +25,32 @@ function scriptedSpeech(outcomes = []) {
 const turn = (extra) => ({ id: 1, say: { hi: 'नमस्ते।', en: 'Hello.' }, listen: true, recogLang: 'hi-IN', print: false, ...extra });
 
 describe('runner with a scripted speech object', () => {
+  it('push-to-talk: speaks, then waits for the button; press listens (continuous), release ends it', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['रमेश कुमार'] }]);
+    speech.finishListening = vi.fn();
+    const dispatch = vi.fn();
+    const statuses = [];
+    const runner = createRunner({ speech, dispatch, pushToTalk: () => true, onStatus: (s) => statuses.push(s.mode) });
+    await runner.run(turn());
+    expect(speech.listen).not.toHaveBeenCalled();
+    expect(statuses.at(-1)).toBe('hold');
+    runner.press();
+    expect(speech.listen).toHaveBeenCalledWith(expect.objectContaining({ lang: 'hi-IN', continuous: true }));
+    runner.release();
+    expect(speech.finishListening).toHaveBeenCalled();
+    await vi.waitFor(() => expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['रमेश कुमार'], via: 'voice' }));
+  });
+
+  it('push-to-talk: a press with no question waiting, or after a newer turn, does nothing', async () => {
+    const speech = scriptedSpeech();
+    const runner = createRunner({ speech, dispatch: vi.fn(), pushToTalk: () => true });
+    runner.press();
+    await runner.run(turn());
+    await runner.run(turn({ id: 2, listen: false }));
+    runner.press();
+    expect(speech.listen).not.toHaveBeenCalled();
+  });
+
   it('speaks in the chosen language, then listens, then dispatches what was heard', async () => {
     const speech = scriptedSpeech([{ type: 'result', alternatives: ['हाँ', 'हां जी'] }]);
     const dispatch = vi.fn();

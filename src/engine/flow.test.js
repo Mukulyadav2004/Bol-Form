@@ -221,10 +221,10 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
     expect(third.turn.say.hi).toBe('आपने कहा: पाँच हज़ार रुपये। सही है?');
     expect(third.readBacks).toBe(3);
 
-    // An unclear answer, "दोबारा" or a silence asks the read-back again, with the hint.
+    // An unclear answer or "दोबारा" asks the read-back again, with the hint (a silence just listens again).
     expect(play(...toAmount, 'पाँच हज़ार', 'क्या पता').turn.say.hi).toMatch(new RegExp(`सही है\\? ${HINT}$`));
     expect(play(...toAmount, 'पाँच हज़ार', 'दोबारा').turn.say.hi).toBe(`आपने कहा: पाँच हज़ार रुपये। सही है? ${HINT}`);
-    expect(play(...toAmount, 'पाँच हज़ार', silence).turn.say.hi).toMatch(new RegExp(`${HINT}$`));
+    expect(play(...toAmount, 'पाँच हज़ार', silence).turn).toMatchObject({ say: null, listen: true });
     // After a "no" the field is asked again, and its next read-back has the hint.
     expect(play(...toAmount, 'पाँच हज़ार', 'नहीं', 'छह हज़ार').turn.say.hi).toBe(`आपने कहा: छह हज़ार रुपये। सही है? ${HINT}`);
     // The next field starts afresh: no hint.
@@ -325,17 +325,17 @@ describe('field loop: ASK → LISTEN → CONFIRM', () => {
 });
 
 describe('silence and recognition errors', () => {
-  it('says "आवाज़ नहीं आई" and asks again after one silence', () => {
+  it('a silence is ignored without a word: the mic opens again, the notice is on screen only', () => {
     const state = play(...atName, silence);
-    expect(state).toMatchObject({ silences: 1, typedOpen: false });
-    expect(state.turn.say.hi).toBe('आवाज़ नहीं आई, कृपया बोलिए। खाताधारक का पूरा नाम बताइए।');
-    expect(state.turn.listen).toBe(true);
+    expect(state).toMatchObject({ silences: 1, typedOpen: false, notice: { hi: 'आवाज़ नहीं आई, कृपया बोलिए।' } });
+    expect(state.turn).toMatchObject({ say: null, listen: true });
+    expect(state.prompt.hi).toBe('खाताधारक का पूरा नाम बताइए।'); // the question stays on screen
   });
 
-  it('stops the mic and opens the typed box after two silences in a row', () => {
+  it('after two silences in a row the mic stays off, silently, with the typed box open', () => {
     const state = play(...atName, silence, silence);
     expect(state).toMatchObject({ silences: 2, typedOpen: true });
-    expect(state.turn.listen).toBe(false);
+    expect(state.turn).toMatchObject({ say: null, listen: false });
   });
 
   it('resets the silence count when something is heard', () => {
