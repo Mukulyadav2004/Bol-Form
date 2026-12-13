@@ -74,3 +74,9 @@ describe('compound names (Re-KYC test, 7 Dec)', () => {
     expect(toBlockCapitals(hi)).toBe(en),
   );
 });
+
+describe('Balewa: the spellings Chrome hears (owner test, 13 Dec)', () => {
+  it.each(['बलेवा', 'बालवा', 'बलवा', 'बालेवा', 'बलैवा'])('%s -> BALEWA', (word) => {
+    expect(toBlockCapitals(word)).toBe('BALEWA');
+  });
+});

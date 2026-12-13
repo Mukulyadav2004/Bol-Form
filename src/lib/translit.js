@@ -47,7 +47,7 @@ export const EXCEPTIONS = {
   'रामप्रसाद':'ramprasad', 'शिवप्रसाद':'shivprasad', 'हरिप्रसाद':'hariprasad', 'देवीप्रसाद':'deviprasad',
   'गुरुप्रसाद':'guruprasad', 'रामकुमार':'ramkumar', 'रामचरण':'ramcharan', 'रामनारायण':'ramnarayan',
   // added 12 Dec (owner's end-to-end test): the village is spelt BALEWA on its records, not BALEVA
-  'बलेवा':'balewa', 'गुरुग्राम':'gurugram', 'गुरूग्राम':'gurugram',
+  'बलेवा':'balewa', 'बालवा':'balewa', 'बलवा':'balewa', 'बालेवा':'balewa', 'बलैवा':'balewa', 'बालैवा':'balewa', 'गुरुग्राम':'gurugram', 'गुरूग्राम':'gurugram',
 };
 
 function tokenize(word) {
