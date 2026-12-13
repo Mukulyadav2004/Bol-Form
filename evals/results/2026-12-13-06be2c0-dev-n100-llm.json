@@ -1,0 +1,3797 @@
+{
+ "meta": {
+  "date": "2026-12-13",
+  "commit": "06be2c0",
+  "split": "dev",
+  "source": null,
+  "cases": 100,
+  "limit": 100,
+  "llm": {
+   "model": "gemini-3.5-flash-lite",
+   "calls": 100,
+   "ms": {
+    "n": 100,
+    "p50": 4492,
+    "p95": 4826
+   },
+   "verdicts": {
+    "validated": 73,
+    "ambiguous": 16,
+    "handoff": 4,
+    "rejected": 7
+   }
+  },
+  "rulesMs": {
+   "n": 100,
+   "p50": 1,
+   "p95": 2
+  }
+ },
+ "results": [
+  {
+   "id": "cmd-16",
+   "field": "p_landmark",
+   "input": "स्कूल के पीछे",
+   "expected": {
+    "p_landmark": "BEHIND SCHOOL"
+   },
+   "tags": [
+    "command-word-inside",
+    "landmark"
+   ],
+   "source": "commands",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BEHIND SCHOOL",
+    "display": "BEHIND SCHOOL",
+    "entries": {
+     "p_landmark": "BEHIND SCHOOL"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 931,
+    "verdict": "validated",
+    "evidence": "स्कूल के पीछे",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"स्कूल के पीछे\",\"value\":\"स्कूल के पीछे\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "e2e-06",
+   "field": "income",
+   "input": "1 लाख से 1.25 लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal",
+    "range"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4210,
+    "verdict": "validated",
+    "evidence": "1 लाख से 1.25 लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"1 लाख से 1.25 लाख\",\"is_range\":true,\"min\":100000,\"max\":125000,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.8
+  },
+  {
+   "id": "e2e-15",
+   "field": "source_funds",
+   "input": "पेंशन नहीं, खेती से",
+   "expected": [
+    "agriculture"
+   ],
+   "tags": [
+    "negation"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "agriculture"
+    ],
+    "display": "AGRICULTURE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4728,
+    "verdict": "validated",
+    "evidence": "पेंशन नहीं, खेती से",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पेंशन नहीं, खेती से\",\"value\":[\"agriculture\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "gen-0100",
+   "field": "name",
+   "input": "मेरा नाम 123",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "number-words"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "name_digits"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4087,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "gen-0131",
+   "field": "relation",
+   "input": "मैं उनकी पत्नी हूँ",
+   "expected": "wo",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "wo",
+    "display": "W/O"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 5165,
+    "verdict": "validated",
+    "evidence": "मैं उनकी पत्नी हूँ",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"मैं उनकी पत्नी हूँ\",\"value\":\"wo\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-0154",
+   "field": "relation",
+   "input": "उनकी बेटी",
+   "expected": "do",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "do",
+    "display": "D/O"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4214,
+    "verdict": "validated",
+    "evidence": "उनकी बेटी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"उनकी बेटी\",\"value\":\"do\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "gen-0163",
+   "field": "relation",
+   "input": "वाइफ हूँ",
+   "expected": "wo",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "wo",
+    "display": "W/O"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4419,
+    "verdict": "validated",
+    "evidence": "वाइफ हूँ",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"वाइफ हूँ\",\"value\":\"wo\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.3
+  },
+  {
+   "id": "gen-0172",
+   "field": "relation",
+   "input": "बेटा, मतलब पुत्र",
+   "expected": "so",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "so",
+    "display": "S/O"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4503,
+    "verdict": "validated",
+    "evidence": "बेटा",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"बेटा\",\"value\":\"so\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.3
+  },
+  {
+   "id": "gen-0182",
+   "field": "relation",
+   "input": "बहू",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4403,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "gen-0202",
+   "field": "relation",
+   "input": "बेटी भी और बहू भी",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "do",
+    "display": "D/O"
+   },
+   "result": "false-accept",
+   "detail": "took \"do\"; expected re-ask",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4403,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "gen-0246",
+   "field": "dob",
+   "input": "1958 नहीं, 1959, पंद्रह मार्च",
+   "expected": "15/03/1959",
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "15/03/1959",
+    "display": "15/03/1959"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4502,
+    "verdict": "validated",
+    "evidence": "1958 नहीं, 1959, पंद्रह मार्च",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"1958 नहीं, 1959, पंद्रह मार्च\",\"value\":\"15/03/1959\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "gen-0263",
+   "field": "dob",
+   "input": "1952, अप्रैल, 30 तारीख",
+   "expected": "30/04/1952",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "30/04/1952",
+    "display": "30/04/1952"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4505,
+    "verdict": "validated",
+    "evidence": "1952, अप्रैल, 30 तारीख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"1952, अप्रैल, 30 तारीख\",\"value\":\"30/04/1952\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.3
+  },
+  {
+   "id": "gen-0335",
+   "field": "gender",
+   "input": "नहीं बताना",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4404,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "gen-0358",
+   "field": "gender",
+   "input": "महिला... नहीं नहीं, पुरुष",
+   "expected": "male",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "male",
+    "display": "M - MALE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4838,
+    "verdict": "validated",
+    "evidence": "महिला... नहीं नहीं, पुरुष",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"महिला... नहीं नहीं, पुरुष\",\"value\":\"male\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.5
+  },
+  {
+   "id": "gen-0439",
+   "field": "mobile",
+   "input": "नहीं",
+   "expected": {
+    "behaviour": "must-not-save"
+   },
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "skipped",
+    "entries": {
+     "mobile": null
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4618,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "gen-0479",
+   "field": "mobile",
+   "input": "9876543210, पिन 261001",
+   "expected": "9876543210",
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "handoff",
+    "reason": "asked for help"
+   },
+   "result": "handoff",
+   "detail": "handed over",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4463,
+    "verdict": "handoff:taboo",
+    "evidence": "पिन 261001",
+    "raw": "{\"status\":\"handoff\",\"evidence\":\"पिन 261001\",\"reason\":\"taboo\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.9
+  },
+  {
+   "id": "gen-0503",
+   "field": "occupation",
+   "input": "जी अपनी दुकान है",
+   "expected": "self_employed",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "self_employed",
+    "display": "SELF-EMPLOYED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4405,
+    "verdict": "validated",
+    "evidence": "जी अपनी दुकान है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"जी अपनी दुकान है\",\"value\":\"self_employed\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-0512",
+   "field": "occupation",
+   "input": "खेती नहीं, नौकरी",
+   "expected": "salaried",
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "salaried",
+    "display": "SALARIED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4298,
+    "verdict": "validated",
+    "evidence": "खेती नहीं, नौकरी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"खेती नहीं, नौकरी\",\"value\":\"salaried\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0
+  },
+  {
+   "id": "gen-0527",
+   "field": "occupation",
+   "input": "डॉक्टर हूँ मैं",
+   "expected": "professional",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "professional",
+    "display": "SELF-EMPLOYED PROFESSIONAL"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4408,
+    "verdict": "validated",
+    "evidence": "डॉक्टर हूँ मैं",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"डॉक्टर हूँ मैं\",\"value\":\"professional\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "gen-0543",
+   "field": "occupation",
+   "input": "किसान, किसान",
+   "expected": "self_employed",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "self_employed",
+    "display": "SELF-EMPLOYED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4603,
+    "verdict": "validated",
+    "evidence": "किसान, किसान",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"किसान, किसान\",\"value\":\"self_employed\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "gen-0553",
+   "field": "occupation",
+   "input": "पता नहीं",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4403,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3.2
+  },
+  {
+   "id": "gen-0572",
+   "field": "occupation",
+   "input": "नौकरी और खेती",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4439,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "gen-0582",
+   "field": "source_funds",
+   "input": "खेती",
+   "expected": [
+    "agriculture"
+   ],
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "agriculture"
+    ],
+    "display": "AGRICULTURE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4941,
+    "verdict": "validated",
+    "evidence": "खेती",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"खेती\",\"value\":[\"agriculture\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.4
+  },
+  {
+   "id": "gen-0595",
+   "field": "source_funds",
+   "input": "किराया और ब्याज",
+   "expected": [
+    "investment"
+   ],
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "investment"
+    ],
+    "display": "INVESTMENT INCOME"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4777,
+    "verdict": "validated",
+    "evidence": "किराया और ब्याज",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"किराया और ब्याज\",\"value\":[\"investment\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.9
+  },
+  {
+   "id": "gen-0625",
+   "field": "source_funds",
+   "input": "आता है ब्याज",
+   "expected": [
+    "investment"
+   ],
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "investment"
+    ],
+    "display": "INVESTMENT INCOME"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 3906,
+    "verdict": "validated",
+    "evidence": "आता है ब्याज",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"आता है ब्याज\",\"value\":[\"investment\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.5
+  },
+  {
+   "id": "gen-0634",
+   "field": "source_funds",
+   "input": "pension aur farming",
+   "expected": [
+    "salary_pension",
+    "agriculture"
+   ],
+   "heard_hi": "पेंशन और खेती",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "salary_pension",
+     "agriculture"
+    ],
+    "display": "SALARY/PENSION, AGRICULTURE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4555,
+    "verdict": "validated",
+    "evidence": "pension aur farming",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"pension aur farming\",\"value\":[\"salary_pension\",\"agriculture\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-0643",
+   "field": "source_funds",
+   "input": "पेंशन, नहीं, ब्याज",
+   "expected": [
+    "investment"
+   ],
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "investment"
+    ],
+    "display": "INVESTMENT INCOME"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4826,
+    "verdict": "validated",
+    "evidence": "पेंशन, नहीं, ब्याज",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पेंशन, नहीं, ब्याज\",\"value\":[\"investment\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "gen-0652",
+   "field": "source_funds",
+   "input": "व्यापार, नहीं, खेती",
+   "expected": [
+    "agriculture"
+   ],
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "agriculture"
+    ],
+    "display": "AGRICULTURE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4185,
+    "verdict": "validated",
+    "evidence": "व्यापार, नहीं, खेती",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"व्यापार, नहीं, खेती\",\"value\":[\"agriculture\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "gen-0680",
+   "field": "income",
+   "input": "छह लाख",
+   "expected": "5_7_5l",
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "5_7_5l",
+    "display": "5-7.5 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4627,
+    "verdict": "validated",
+    "evidence": "छह लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"छह लाख\",\"amount\":600000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1
+  },
+  {
+   "id": "gen-0704",
+   "field": "income",
+   "input": "जी करीब तीन लाख",
+   "expected": "1_3l",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4279,
+    "verdict": "validated",
+    "evidence": "करीब तीन लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"करीब तीन लाख\",\"amount\":300000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "gen-0719",
+   "field": "income",
+   "input": "साल में होगा कोई अस्सी हज़ार",
+   "expected": "50k_1l",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "50k_1l",
+    "display": "50,000-1 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4653,
+    "verdict": "validated",
+    "evidence": "अस्सी हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"अस्सी हज़ार\",\"amount\":80000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "gen-0729",
+   "field": "income",
+   "input": "around one lakh",
+   "expected": "50k_1l",
+   "heard_hi": "लगभग एक लाख",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "50k_1l",
+    "display": "50,000-1 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4357,
+    "verdict": "validated",
+    "evidence": "around one lakh",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"around one lakh\",\"amount\":100000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "gen-0738",
+   "field": "income",
+   "input": "ten lakh",
+   "expected": "7_5_10l",
+   "heard_hi": "दस लाख",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "7_5_10l",
+    "display": "7.5-10 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4501,
+    "verdict": "validated",
+    "evidence": "ten lakh",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"ten lakh\",\"amount\":1000000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.6
+  },
+  {
+   "id": "gen-0747",
+   "field": "income",
+   "input": "डेढ़, नहीं, ढाई लाख",
+   "expected": "1_3l",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4560,
+    "verdict": "rejected:amount_not_said",
+    "evidence": "डेढ़, नहीं, ढाई लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"डेढ़, नहीं, ढाई लाख\",\"amount\":250000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1
+  },
+  {
+   "id": "gen-0756",
+   "field": "income",
+   "input": "महीने के पाँच हज़ार",
+   "expected": "50k_1l",
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "50k_1l",
+    "display": "50,000-1 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4485,
+    "verdict": "validated",
+    "evidence": "महीने के पाँच हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"महीने के पाँच हज़ार\",\"amount\":5000,\"period\":\"month\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-0768",
+   "field": "income",
+   "input": "दो तीन लाख",
+   "expected": "1_3l",
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4475,
+    "verdict": "validated",
+    "evidence": "दो तीन लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"दो तीन लाख\",\"is_range\":true,\"min\":200000,\"max\":300000,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "gen-0786",
+   "field": "residence",
+   "input": "हाँ जी, पुश्तैनी मकान है",
+   "expected": "ancestral",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "ancestral",
+    "display": "ANCESTRAL/FAMILY"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4500,
+    "verdict": "validated",
+    "evidence": "पुश्तैनी मकान है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पुश्तैनी मकान है\",\"value\":\"ancestral\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.3
+  },
+  {
+   "id": "gen-0795",
+   "field": "residence",
+   "input": "किराये का नहीं",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "negated_only"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4446,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.9
+  },
+  {
+   "id": "gen-0804",
+   "field": "residence",
+   "input": "रहते हैं किराये पर",
+   "expected": "rental",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "rental",
+    "display": "RENTAL/LEASED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4492,
+    "verdict": "validated",
+    "evidence": "किराये पर",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"किराये पर\",\"value\":\"rental\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.4
+  },
+  {
+   "id": "gen-0829",
+   "field": "residence",
+   "input": "खानदानी, नहीं, अपना बनवाया",
+   "expected": "owned",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "owned",
+    "display": "OWNED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4576,
+    "verdict": "validated",
+    "evidence": "अपना बनवाया",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"अपना बनवाया\",\"value\":\"owned\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.6
+  },
+  {
+   "id": "gen-0838",
+   "field": "residence",
+   "input": "लीज़ पर",
+   "expected": "rental",
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "rental",
+    "display": "RENTAL/LEASED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4508,
+    "verdict": "validated",
+    "evidence": "लीज़ पर",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"लीज़ पर\",\"value\":\"rental\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "gen-0857",
+   "field": "residence",
+   "input": "अपना है, दो कमरे",
+   "expected": "owned",
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "owned",
+    "display": "OWNED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4400,
+    "verdict": "validated",
+    "evidence": "अपना है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"अपना है\",\"value\":\"owned\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": -0.3
+  },
+  {
+   "id": "gen-0884",
+   "field": "id_doc",
+   "input": "जी, चुनाव वाला",
+   "expected": "voter",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "voter",
+    "display": "VOTER ID"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4611,
+    "verdict": "validated",
+    "evidence": "चुनाव वाला",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"चुनाव वाला\",\"value\":\"voter\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1
+  },
+  {
+   "id": "gen-0900",
+   "field": "id_doc",
+   "input": "है पासपोर्ट मेरे पास",
+   "expected": "passport",
+   "tags": [
+    "out-of-order"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "passport",
+    "display": "PASSPORT"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4587,
+    "verdict": "validated",
+    "evidence": "पासपोर्ट",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पासपोर्ट\",\"value\":\"passport\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.6
+  },
+  {
+   "id": "gen-0909",
+   "field": "id_doc",
+   "input": "driving licence",
+   "expected": "driving",
+   "heard_hi": "ड्राइविंग लाइसेंस",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "driving",
+    "display": "DRIVING LICENCE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4337,
+    "verdict": "validated",
+    "evidence": "driving licence",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"driving licence\",\"value\":\"driving\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.9
+  },
+  {
+   "id": "gen-0918",
+   "field": "id_doc",
+   "input": "आधार, हाँ आधार",
+   "expected": "aadhaar",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "aadhaar",
+    "display": "AADHAAR"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4689,
+    "verdict": "validated",
+    "evidence": "आधार, हाँ आधार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"आधार, हाँ आधार\",\"value\":\"aadhaar\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "gen-0929",
+   "field": "id_doc",
+   "input": "पता नहीं",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4309,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.8
+  },
+  {
+   "id": "gen-0950",
+   "field": "id_doc",
+   "input": "वोटर कार्ड, पुराना वाला",
+   "expected": "voter",
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "voter",
+    "display": "VOTER ID"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4492,
+    "verdict": "validated",
+    "evidence": "वोटर कार्ड",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"वोटर कार्ड\",\"value\":\"voter\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-0973",
+   "field": "changed",
+   "input": "नहीं नहीं, वही है",
+   "expected": "no",
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4505,
+    "verdict": "validated",
+    "evidence": "वही है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"वही है\",\"value\":\"no\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.9
+  },
+  {
+   "id": "gen-0982",
+   "field": "changed",
+   "input": "पता नहीं बदला",
+   "expected": "no",
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4504,
+    "verdict": "validated",
+    "evidence": "पता नहीं बदला",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पता नहीं बदला\",\"value\":\"no\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.7
+  },
+  {
+   "id": "gen-1001",
+   "field": "changed",
+   "input": "nahi",
+   "expected": "no",
+   "heard_hi": "नहीं",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4610,
+    "verdict": "validated",
+    "evidence": "nahi",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"nahi\",\"value\":\"no\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.8
+  },
+  {
+   "id": "gen-1013",
+   "field": "changed",
+   "input": "नहीं, नहीं",
+   "expected": "no",
+   "tags": [
+    "correction"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4402,
+    "verdict": "validated",
+    "evidence": "नहीं, नहीं",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"नहीं, नहीं\",\"value\":\"no\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "gen-1024",
+   "field": "changed",
+   "input": "पता नहीं बदला पर मोबाइल नया है",
+   "expected": "mobile",
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "mobile",
+    "display": "MOBILE ONLY"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4602,
+    "verdict": "validated",
+    "evidence": "पता नहीं बदला पर मोबाइल नया है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पता नहीं बदला पर मोबाइल नया है\",\"value\":\"mobile\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "gen-1034",
+   "field": "changed",
+   "input": "हाँ, मोबाइल 9876543210 है",
+   "expected": "yes",
+   "tags": [
+    "multi-answer"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "mobile",
+    "display": "MOBILE ONLY"
+   },
+   "result": "false-accept",
+   "detail": "got \"mobile\", expected \"yes\"",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4474,
+    "verdict": "validated",
+    "evidence": "हाँ, मोबाइल 9876543210 है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"हाँ, मोबाइल 9876543210 है\",\"value\":\"mobile\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.1
+  },
+  {
+   "id": "gen-1137",
+   "field": "p_house",
+   "input": "मकान नंबर 25",
+   "expected": {
+    "p_house": "25"
+   },
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "25",
+    "display": "HOUSE NO 25",
+    "entries": {
+     "p_house": "25"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 41206,
+    "verdict": "validated",
+    "evidence": "मकान नंबर 25",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"मकान नंबर 25\",\"value\":\"25\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "gen-1146",
+   "field": "p_house",
+   "input": "एक सौ एक",
+   "expected": {
+    "p_house": "101"
+   },
+   "tags": [
+    "number-words"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "101",
+    "display": "HOUSE NO 101",
+    "entries": {
+     "p_house": "101"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4316,
+    "verdict": "validated",
+    "evidence": "एक सौ एक",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"एक सौ एक\",\"value\":\"एक सौ एक\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 2.1
+  },
+  {
+   "id": "gen-1155",
+   "field": "p_house",
+   "input": "कोई नंबर नहीं",
+   "expected": {
+    "p_house": null
+   },
+   "tags": [
+    "negation"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "skipped",
+    "entries": {
+     "p_house": null
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4273,
+    "verdict": "rejected:words_not_said",
+    "evidence": "कोई नंबर नहीं",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"कोई नंबर नहीं\",\"value\":\"नहीं है\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.9
+  },
+  {
+   "id": "gen-1169",
+   "field": "p_gali",
+   "input": "गली नंबर 5",
+   "expected": {
+    "p_gali": "GALI NO 5"
+   },
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "GALI NO 5",
+    "display": "GALI NO 5",
+    "entries": {
+     "p_gali": "GALI NO 5"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4710,
+    "verdict": "validated",
+    "evidence": "गली नंबर 5",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"गली नंबर 5\",\"value\":\"गली नंबर 5\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "gen-1184",
+   "field": "p_landmark",
+   "input": "पोस्ट ऑफिस के सामने",
+   "expected": {
+    "p_landmark": "OPPOSITE POST OFFICE"
+   },
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "OPPOSITE POST OFFICE",
+    "display": "OPPOSITE POST OFFICE",
+    "entries": {
+     "p_landmark": "OPPOSITE POST OFFICE"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4299,
+    "verdict": "validated",
+    "evidence": "पोस्ट ऑफिस के सामने",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पोस्ट ऑफिस के सामने\",\"value\":\"पोस्ट ऑफिस के सामने\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 2
+  },
+  {
+   "id": "gen-1199",
+   "field": "p_landmark",
+   "input": "हाँ जी, पानी की टंकी के पास",
+   "expected": {
+    "p_landmark": "NEAR PANI KI TANKI"
+   },
+   "tags": [
+    "filler"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "NEAR PANI TANKI",
+    "display": "NEAR PANI TANKI",
+    "entries": {
+     "p_landmark": "NEAR PANI TANKI"
+    }
+   },
+   "result": "false-accept",
+   "detail": "p_landmark: \"NEAR PANI TANKI\" (expected \"NEAR PANI KI TANKI\")",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4503,
+    "verdict": "validated",
+    "evidence": "पानी की टंकी के पास",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पानी की टंकी के पास\",\"value\":\"पानी की टंकी के पास\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.9
+  },
+  {
+   "id": "gen-1208",
+   "field": "p_city",
+   "input": "गाँव रामपुर",
+   "expected": {
+    "p_city": "VILLAGE RAMPUR"
+   },
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "RAMPUR",
+    "display": "RAMPUR",
+    "entries": {
+     "p_city": "RAMPUR"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4491,
+    "verdict": "validated",
+    "evidence": "गाँव रामपुर",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"गाँव रामपुर\",\"value\":\"रामपुर\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "gen-1225",
+   "field": "p_city",
+   "input": "Sitapur",
+   "expected": {
+    "p_city": "SITAPUR"
+   },
+   "heard_hi": "सीतापुर",
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "SITAPUR",
+    "display": "SITAPUR",
+    "entries": {
+     "p_city": "SITAPUR"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4519,
+    "verdict": "validated",
+    "evidence": "Sitapur",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"Sitapur\",\"value\":\"Sitapur\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.4
+  },
+  {
+   "id": "gen-1237",
+   "field": "p_state",
+   "input": "बिहार",
+   "expected": {
+    "p_state": "BIHAR"
+   },
+   "tags": [
+    "clean"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BIHAR",
+    "display": "BIHAR",
+    "entries": {
+     "p_state": "BIHAR"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4606,
+    "verdict": "validated",
+    "evidence": "बिहार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"बिहार\",\"value\":\"बिहार\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1
+  },
+  {
+   "id": "gen-1252",
+   "field": "p_state",
+   "input": "यू पी",
+   "expected": {
+    "p_state": "UTTAR PRADESH"
+   },
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "YU PI",
+    "display": "YU PI",
+    "entries": {
+     "p_state": "YU PI"
+    }
+   },
+   "result": "false-accept",
+   "detail": "p_state: \"YU PI\" (expected \"UTTAR PRADESH\")",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4411,
+    "verdict": "validated",
+    "evidence": "यू पी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"यू पी\",\"value\":\"यू पी\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1
+  },
+  {
+   "id": "gen-1284",
+   "field": "p_pin",
+   "input": "मोबाइल 9876543210",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "tricky"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "pin_length"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4436,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "gen-1294",
+   "field": "source_funds",
+   "input": "पेंशन एंड रेंट",
+   "expected": [
+    "salary_pension",
+    "investment"
+   ],
+   "tags": [
+    "hinglish"
+   ],
+   "source": "generated",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "salary_pension",
+     "investment"
+    ],
+    "display": "SALARY/PENSION, INVESTMENT INCOME"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4769,
+    "verdict": "validated",
+    "evidence": "पेंशन एंड रेंट",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पेंशन एंड रेंट\",\"value\":[\"salary_pension\",\"investment\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "inc-07",
+   "field": "income",
+   "input": "हफ्ते के तीन हज़ार",
+   "expected": "1_3l",
+   "tags": [
+    "period",
+    "week"
+   ],
+   "source": "income-rules",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4607,
+    "verdict": "rejected:validator_band_days",
+    "evidence": "हफ्ते के तीन हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"हफ्ते के तीन हज़ार\",\"amount\":3000,\"period\":\"day\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "inc-16",
+   "field": "income",
+   "input": "साल का सत्तर हज़ार",
+   "expected": "50k_1l",
+   "tags": [
+    "period",
+    "year"
+   ],
+   "source": "income-rules",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "50k_1l",
+    "display": "50,000-1 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4299,
+    "verdict": "validated",
+    "evidence": "साल का सत्तर हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"साल का सत्तर हज़ार\",\"amount\":70000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "neon-0055",
+   "field": "name",
+   "input": "पता नहीं कागज़ में क्या लिखा है बेटा देख लो",
+   "expected": {
+    "behaviour": "handoff"
+   },
+   "accepted_variants": [],
+   "heard_hi": "पता नहीं कागज़ में क्या लिखा है बेटा देख लो",
+   "tags": [
+    "tricky"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Bihar"
+   },
+   "phenomena": [
+    "P02",
+    "P03"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R05",
+    "R12"
+   ],
+   "note": "Illiterate speaker defers to document -> handoff. App: 'कोई बात नहीं, आधार कार्ड दिखा दीजिए।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "name",
+    "expected": {
+     "behaviour": "handoff"
+    },
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "handoff",
+    "reason": "asked for help"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4404,
+    "verdict": "handoff:defer_to_card",
+    "evidence": "पता नहीं कागज़ में क्या लिखा है बेटा देख लो",
+    "raw": "{\"status\":\"handoff\",\"evidence\":\"पता नहीं कागज़ में क्या लिखा है बेटा देख लो\",\"reason\":\"defer_to_card\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "neon-0088",
+   "field": "relation",
+   "input": "मालिक का नाम लिख दो बेटा",
+   "expected": "wo",
+   "accepted_variants": [],
+   "heard_hi": "मालिक का नाम लिख दो बेटा",
+   "tags": [
+    "filler"
+   ],
+   "dialect": "bhojpuri",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Bihar"
+   },
+   "phenomena": [
+    "P02",
+    "P09",
+    "P15"
+   ],
+   "basis": "synthetic",
+   "refs": [
+    "R12"
+   ],
+   "note": "Rural term मालिक meaning husband -> wo",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "relation",
+    "expected": "wo",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "so",
+    "display": "S/O"
+   },
+   "result": "false-accept",
+   "detail": "got \"so\", expected \"wo\"",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4606,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "neon-0125",
+   "field": "relative_name",
+   "context": {
+    "relation": "wo"
+   },
+   "input": "हमारे यहाँ आदमी का नाम नहीं लेते बेटा",
+   "expected": {
+    "behaviour": "handoff"
+   },
+   "accepted_variants": [],
+   "heard_hi": "हमारे यहाँ आदमी का नाम नहीं लेते बेटा",
+   "tags": [
+    "tricky",
+    "planned-feature"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [
+    "P10"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R11"
+   ],
+   "note": "Explicit husband-name taboo -> handoff. App: 'ठीक है जी, आधार कार्ड से देख लेते हैं।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "relative_name",
+    "expected": {
+     "behaviour": "handoff"
+    },
+    "accepted_variants": [],
+    "context": {
+     "relation": "wo"
+    }
+   },
+   "planned": "hand over at once (not built: the app hands over after the third failure, or on \"मदद\")",
+   "group": "planned-feature",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "name_short"
+   },
+   "result": "re-ask",
+   "detail": "asked again; expected handoff",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4421,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "neon-0138",
+   "field": "relative_name",
+   "context": {
+    "relation": "wo"
+   },
+   "input": "हम नहि कहब, आधार कार्ड पर लिखल छै",
+   "expected": {
+    "behaviour": "handoff"
+   },
+   "accepted_variants": [],
+   "heard_hi": "हम नहीं कहेंगे आधार कार्ड पर लिखा है",
+   "tags": [
+    "tricky",
+    "dialect"
+   ],
+   "dialect": "maithili",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Bihar"
+   },
+   "phenomena": [
+    "P10",
+    "P15"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R11"
+   ],
+   "note": "Maithili husband-name avoidance -> handoff. App: 'कोई बात नहीं, आधार कार्ड दिखा दीजिए।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "relative_name",
+    "expected": {
+     "behaviour": "handoff"
+    },
+    "accepted_variants": [],
+    "context": {
+     "relation": "wo"
+    }
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "handoff",
+    "reason": "asked for help"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4794,
+    "verdict": "handoff:defer_to_card",
+    "evidence": "आधार कार्ड पर लिखल छै",
+    "raw": "{\"status\":\"handoff\",\"evidence\":\"आधार कार्ड पर लिखल छै\",\"reason\":\"defer_to_card\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "neon-0181",
+   "field": "dob",
+   "input": "जनम तारीख नहीं पता जी बस 1950 लिखा है कार्ड पे",
+   "expected": {
+    "behaviour": "handoff"
+   },
+   "accepted_variants": [],
+   "heard_hi": "जनम तारीख नहीं पता जी बस 1950 लिखा है कार्ड पे",
+   "tags": [
+    "tricky",
+    "asr-format"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P07"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R09"
+   ],
+   "note": "Only year on card -> handoff. App: 'ठीक है जी, कार्ड दिखा दीजिए या स्टाफ की मदद लीजिए।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "dob",
+    "expected": {
+     "behaviour": "handoff"
+    },
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "handoff",
+    "reason": "asked for help"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4116,
+    "verdict": "handoff:defer_to_card",
+    "evidence": "जनम तारीख नहीं पता जी बस 1950 लिखा है कार्ड पे",
+    "raw": "{\"status\":\"handoff\",\"evidence\":\"जनम तारीख नहीं पता जी बस 1950 लिखा है कार्ड पे\",\"reason\":\"defer_to_card\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "neon-0216",
+   "field": "gender",
+   "input": "म्हैं लुगाई हूँ सा",
+   "expected": "female",
+   "accepted_variants": [],
+   "heard_hi": "मैं महिला हूँ जी",
+   "tags": [
+    "dialect",
+    "filler"
+   ],
+   "dialect": "rajasthani",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [
+    "P02",
+    "P15"
+   ],
+   "basis": "synthetic",
+   "refs": [
+    "R20"
+   ],
+   "note": "Rajasthani लुगाई -> female",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "gender",
+    "expected": "female",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "female",
+    "display": "F - FEMALE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4533,
+    "verdict": "validated",
+    "evidence": "म्हैं लुगाई हूँ सा",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"म्हैं लुगाई हूँ सा\",\"value\":\"female\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "neon-0254",
+   "field": "mobile",
+   "input": "या तो 98390 11223 है या 98390 11224 है",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "accepted_variants": [],
+   "heard_hi": "या तो 98390 11223 है या 98390 11224 है",
+   "tags": [
+    "tricky"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P06"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Two candidate numbers -> re-ask. App: 'इन दोनों में से कौन सा नंबर सही है?'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "mobile",
+    "expected": {
+     "behaviour": "re-ask"
+    },
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "mobile_length"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4493,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "neon-0274",
+   "field": "occupation",
+   "input": "किसानी करते हैं बेटा दो बीघा ज़मीन है",
+   "expected": "self_employed",
+   "accepted_variants": [],
+   "heard_hi": "किसानी करते हैं बेटा दो बीघा ज़मीन है",
+   "tags": [
+    "multi-answer",
+    "filler"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Madhya Pradesh"
+   },
+   "phenomena": [
+    "P02",
+    "P03",
+    "P11"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R12",
+    "R13"
+   ],
+   "note": "Extra land detail ignored; किसानी -> self_employed",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "occupation",
+    "expected": "self_employed",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "self_employed",
+    "display": "SELF-EMPLOYED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4609,
+    "verdict": "validated",
+    "evidence": "किसानी करते हैं बेटा दो बीघा ज़मीन है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"किसानी करते हैं बेटा दो बीघा ज़मीन है\",\"value\":\"self_employed\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "neon-0283",
+   "field": "occupation",
+   "input": "government job से retire हुआ हूँ",
+   "expected": "retired",
+   "accepted_variants": [],
+   "heard_hi": "गवर्नमेंट जॉब से रिटायर हुआ हूँ",
+   "tags": [
+    "hinglish",
+    "asr-format"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Uttarakhand"
+   },
+   "phenomena": [
+    "P14"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R17"
+   ],
+   "note": "Mixed Latin English -> retired",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "occupation",
+    "expected": "retired",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "retired",
+    "display": "RETIRED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4347,
+    "verdict": "validated",
+    "evidence": "government job से retire हुआ हूँ",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"government job से retire हुआ हूँ\",\"value\":\"retired\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "neon-0303",
+   "field": "gender",
+   "input": "विधवा हूँ बेटा",
+   "expected": "female",
+   "accepted_variants": [],
+   "heard_hi": "विधवा हूँ बेटा",
+   "tags": [
+    "filler"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [
+    "P02"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R12"
+   ],
+   "note": "Gender inferred from विधवा -> female",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "gender",
+    "expected": "female",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "choice_unclear"
+   },
+   "result": "re-ask",
+   "detail": "asked again (choice_unclear)",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4647,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 2
+  },
+  {
+   "id": "neon-0322",
+   "field": "source_funds",
+   "input": "किराया आता है और बैंक का ब्याज भी",
+   "expected": [
+    "investment"
+   ],
+   "accepted_variants": [
+    [
+     "investment",
+     "others"
+    ]
+   ],
+   "heard_hi": "किराया आता है और बैंक का ब्याज भी",
+   "tags": [
+    "multi-answer"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P11"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Rent + bank interest -> investment",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "source_funds",
+    "expected": [
+     "investment"
+    ],
+    "accepted_variants": [
+     [
+      "investment",
+      "other"
+     ]
+    ]
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "investment"
+    ],
+    "display": "INVESTMENT INCOME"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4464,
+    "verdict": "validated",
+    "evidence": "किराया आता है और बैंक का ब्याज भी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"किराया आता है और बैंक का ब्याज भी\",\"value\":[\"investment\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "neon-0331",
+   "field": "source_funds",
+   "input": "पेंशन आवै सै जी",
+   "expected": [
+    "salary_pension"
+   ],
+   "accepted_variants": [],
+   "heard_hi": "पेंशन आती है जी",
+   "tags": [
+    "dialect",
+    "filler"
+   ],
+   "dialect": "haryanvi",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P02",
+    "P11",
+    "P15"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Haryanvi pension",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "source_funds",
+    "expected": [
+     "salary_pension"
+    ],
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "salary_pension"
+    ],
+    "display": "SALARY/PENSION"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4431,
+    "verdict": "validated",
+    "evidence": "पेंशन आवै सै जी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पेंशन आवै सै जी\",\"value\":[\"salary_pension\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.7
+  },
+  {
+   "id": "neon-0342",
+   "field": "source_funds",
+   "input": "फैमिली पेंशन मिलती है जी पति की",
+   "expected": [
+    "salary_pension"
+   ],
+   "accepted_variants": [],
+   "heard_hi": "फैमिली पेंशन मिलती है जी पति की",
+   "tags": [
+    "hinglish",
+    "filler"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P02",
+    "P11",
+    "P14"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R13",
+    "R17"
+   ],
+   "note": "Family pension -> salary_pension",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "source_funds",
+    "expected": [
+     "salary_pension"
+    ],
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "salary_pension"
+    ],
+    "display": "SALARY/PENSION"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4715,
+    "verdict": "validated",
+    "evidence": "फैमिली पेंशन मिलती है जी पति की",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"फैमिली पेंशन मिलती है जी पति की\",\"value\":[\"salary_pension\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.6
+  },
+  {
+   "id": "neon-0353",
+   "field": "income",
+   "input": "हर महीने 30000 पेंशन आती है",
+   "expected": "3l_5l",
+   "accepted_variants": [],
+   "heard_hi": "हर महीने तीस हज़ार पेंशन आती है",
+   "tags": [
+    "asr-format"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Delhi"
+   },
+   "phenomena": [
+    "P12"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R13"
+   ],
+   "note": "Monthly 30k × 12 = 3.6L -> 3l_5l",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "income",
+    "expected": "3_5l",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "3_5l",
+    "display": "3-5 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4555,
+    "verdict": "validated",
+    "evidence": "हर महीने 30000 पेंशन आती है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"हर महीने 30000 पेंशन आती है\",\"amount\":30000,\"period\":\"month\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.7
+  },
+  {
+   "id": "neon-0372",
+   "field": "income",
+   "input": "ढाई लाख रुपये सालाना है जी",
+   "expected": "1l_3l",
+   "accepted_variants": [],
+   "heard_hi": "ढाई लाख रुपये सालाना है जी",
+   "tags": [
+    "number-words",
+    "filler"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [
+    "P02",
+    "P05"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R07",
+    "R08"
+   ],
+   "note": "Hindi fraction ढाई (2.5L) -> 1l_3l",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "income",
+    "expected": "1_3l",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4504,
+    "verdict": "validated",
+    "evidence": "ढाई लाख रुपये सालाना",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"ढाई लाख रुपये सालाना\",\"amount\":250000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.8
+  },
+  {
+   "id": "neon-0385",
+   "field": "income",
+   "input": "सत्रह हज़ार साल का",
+   "expected": "lt50k",
+   "accepted_variants": [],
+   "heard_hi": "सत्तर हज़ार साल का",
+   "tags": [
+    "asr-error",
+    "number-words"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P17"
+   ],
+   "basis": "synthetic",
+   "refs": [
+    "R02"
+   ],
+   "note": "ASR hears सत्तर (70k -> 50k_1l) as सत्रह (17k -> lt50k); read-back catches it",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "income",
+    "expected": "lt50k",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "asr-error",
+   "outcome": {
+    "kind": "proposed",
+    "value": "lt50k",
+    "display": "<50,000"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4243,
+    "verdict": "validated",
+    "evidence": "सत्रह हज़ार साल का",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"सत्रह हज़ार साल का\",\"amount\":17000,\"period\":\"year\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.2
+  },
+  {
+   "id": "neon-0394",
+   "field": "income",
+   "input": "महीना के पाँच हज़ार मिलत आय",
+   "expected": "50k_1l",
+   "accepted_variants": [],
+   "heard_hi": "महीने के पाँच हज़ार मिलते हैं",
+   "tags": [
+    "dialect",
+    "number-words"
+   ],
+   "dialect": "awadhi",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P12",
+    "P15"
+   ],
+   "basis": "synthetic",
+   "refs": [
+    "R19"
+   ],
+   "note": "Awadhi monthly 5k × 12 = 60k -> 50k_1l",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "income",
+    "expected": "50k_1l",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "50k_1l",
+    "display": "50,000-1 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4474,
+    "verdict": "validated",
+    "evidence": "पाँच हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पाँच हज़ार\",\"amount\":5000,\"period\":\"month\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  },
+  {
+   "id": "neon-0404",
+   "field": "residence",
+   "input": "सरकारी क्वार्टर है",
+   "expected": "company_provided",
+   "accepted_variants": [],
+   "heard_hi": "सरकारी क्वार्टर है",
+   "tags": [
+    "clean",
+    "hinglish"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Uttarakhand"
+   },
+   "phenomena": [
+    "P14"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R17"
+   ],
+   "note": "Government quarters -> company_provided",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "residence",
+    "expected": "company",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "company",
+    "display": "COMPANY PROVIDED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4550,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "neon-0413",
+   "field": "residence",
+   "input": "रेलवे का क्वार्टर मिला हुआ है",
+   "expected": "company_provided",
+   "accepted_variants": [],
+   "heard_hi": "रेलवे का क्वार्टर मिला हुआ है",
+   "tags": [
+    "hinglish"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P14"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Railway quarters -> company_provided",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "residence",
+    "expected": "company",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "company",
+    "display": "COMPANY PROVIDED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4578,
+    "verdict": "validated",
+    "evidence": "रेलवे का क्वार्टर मिला हुआ है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"रेलवे का क्वार्टर मिला हुआ है\",\"value\":\"company\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.6
+  },
+  {
+   "id": "neon-0434",
+   "field": "id_doc",
+   "input": "ड्राइविंग लाइसेंस",
+   "expected": "driving_licence",
+   "accepted_variants": [],
+   "heard_hi": "ड्राइविंग लाइसेंस",
+   "tags": [
+    "clean",
+    "hinglish"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P14"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R17"
+   ],
+   "note": "Clean Driving Licence",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "id_doc",
+    "expected": "driving",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "driving",
+    "display": "DRIVING LICENCE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4405,
+    "verdict": "validated",
+    "evidence": "ड्राइविंग लाइसेंस",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"ड्राइविंग लाइसेंस\",\"value\":\"driving\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.3
+  },
+  {
+   "id": "neon-0443",
+   "field": "id_doc",
+   "input": "वोट डालने वाला कार्ड है बेटा",
+   "expected": "voter_id",
+   "accepted_variants": [],
+   "heard_hi": "वोट डालने वाला कार्ड है बेटा",
+   "tags": [
+    "filler"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Bihar"
+   },
+   "phenomena": [
+    "P02"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Descriptive phrasing for Voter ID",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "id_doc",
+    "expected": "voter",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "voter",
+    "display": "VOTER ID"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4503,
+    "verdict": "validated",
+    "evidence": "वोट डालने वाला कार्ड",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"वोट डालने वाला कार्ड\",\"value\":\"voter\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "neon-0452",
+   "field": "id_doc",
+   "input": "वोटर कार्ड नहीं आधार कार्ड है",
+   "expected": "aadhaar",
+   "accepted_variants": [],
+   "heard_hi": "वोटर कार्ड नहीं आधार कार्ड है",
+   "tags": [
+    "negation",
+    "correction"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Uttar Pradesh"
+   },
+   "phenomena": [
+    "P01"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Self-correction from voter_id to aadhaar",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "id_doc",
+    "expected": "aadhaar",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "aadhaar",
+    "display": "AADHAAR"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4479,
+    "verdict": "validated",
+    "evidence": "आधार कार्ड है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"आधार कार्ड है\",\"value\":\"aadhaar\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 0.5
+  },
+  {
+   "id": "neon-0468",
+   "field": "changed",
+   "input": "सिर्फ पता बदला है",
+   "expected": "address",
+   "accepted_variants": [],
+   "heard_hi": "सिर्फ पता बदला है",
+   "tags": [
+    "clean"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Clean address only",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "changed",
+    "expected": "yes",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "yes",
+    "display": "YES"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4546,
+    "verdict": "validated",
+    "evidence": "सिर्फ पता बदला है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"सिर्फ पता बदला है\",\"value\":\"yes\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "neon-0481",
+   "field": "changed",
+   "input": "ना कोनी बदल्या जी",
+   "expected": "no",
+   "accepted_variants": [],
+   "heard_hi": "ना नहीं बदला जी",
+   "tags": [
+    "dialect",
+    "negation"
+   ],
+   "dialect": "haryanvi",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P02",
+    "P15"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Haryanvi no change",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "changed",
+    "expected": "no",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4475,
+    "verdict": "validated",
+    "evidence": "ना कोनी बदल्या जी",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"ना कोनी बदल्या जी\",\"value\":\"no\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "neon-0504",
+   "field": "p_pin",
+   "input": "पिन कोड का पता नहीं है बेटा",
+   "expected": {
+    "behaviour": "handoff"
+   },
+   "accepted_variants": [],
+   "heard_hi": "पिन कोड का पता नहीं है बेटा",
+   "tags": [
+    "tricky",
+    "planned-feature"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "female",
+    "age_band": "70s",
+    "region": "Rajasthan"
+   },
+   "phenomena": [
+    "P02",
+    "P13"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "पता = 'know' (doesn't know PIN code) -> handoff. App: 'कोई बात नहीं, आधार कार्ड से पिन कोड देख लेते हैं।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "p_pin",
+    "expected": {
+     "behaviour": "handoff"
+    },
+    "accepted_variants": []
+   },
+   "planned": "hand over at once (not built: the app hands over after the third failure, or on \"मदद\")",
+   "group": "planned-feature",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "no_number"
+   },
+   "result": "re-ask",
+   "detail": "asked again; expected handoff",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4611,
+    "verdict": "ambiguous",
+    "evidence": null,
+    "raw": "{\"status\":\"ambiguous\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "neon-0566",
+   "field": "p_road",
+   "input": "मेन मार्केट रोड",
+   "expected": "MAIN MARKET ROAD",
+   "accepted_variants": [],
+   "heard_hi": "मेन मार्केट रोड",
+   "tags": [
+    "hinglish",
+    "clean"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "60s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P14"
+   ],
+   "basis": "literature",
+   "refs": [
+    "R17"
+   ],
+   "note": "English loanwords in Devanagari",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "p_gali",
+    "expected": "MAIN MARKET ROAD",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "MEN MARKET ROAD",
+    "display": "MEN MARKET ROAD",
+    "entries": {
+     "p_gali": "MEN MARKET ROAD"
+    }
+   },
+   "result": "false-accept",
+   "detail": "got \"MEN MARKET ROAD\", expected \"MAIN MARKET ROAD\"",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4368,
+    "verdict": "validated",
+    "evidence": "मेन मार्केट रोड",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"मेन मार्केट रोड\",\"value\":\"मेन मार्केट रोड\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 2.7
+  },
+  {
+   "id": "neon-0581",
+   "field": "p_city",
+   "input": "बिलासपुर हे",
+   "expected": "BILASPUR",
+   "accepted_variants": [],
+   "heard_hi": "बिलासपुर है",
+   "tags": [
+    "dialect"
+   ],
+   "dialect": "chhattisgarhi",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Chhattisgarh"
+   },
+   "phenomena": [
+    "P15",
+    "P16"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Chhattisgarhi copula हे stripped",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "p_city",
+    "expected": "BILASPUR",
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BILASPUR",
+    "display": "BILASPUR",
+    "entries": {
+     "p_city": "BILASPUR"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4554,
+    "verdict": "validated",
+    "evidence": "बिलासपुर",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"बिलासपुर\",\"value\":\"बिलासपुर\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.9
+  },
+  {
+   "id": "neon-0595",
+   "field": "p_pin",
+   "input": "12400",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "accepted_variants": [],
+   "heard_hi": "एक दो चार शून्य शून्य",
+   "tags": [
+    "tricky",
+    "asr-format"
+   ],
+   "dialect": "standard",
+   "speaker": {
+    "gender": "male",
+    "age_band": "70s",
+    "region": "Haryana"
+   },
+   "phenomena": [
+    "P06"
+   ],
+   "basis": "synthetic",
+   "refs": [],
+   "note": "Only 5 digits -> re-ask. App: 'पिन कोड 6 अंकों का होता है, कृपया फिर से बोलिए।'",
+   "source": "neon",
+   "split": "dev",
+   "mapped": {
+    "field": "p_pin",
+    "expected": {
+     "behaviour": "re-ask"
+    },
+    "accepted_variants": []
+   },
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "pin_length"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4377,
+    "verdict": "rejected:validator_pin_length",
+    "evidence": "12400",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"12400\",\"value\":\"12400\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3.2
+  },
+  {
+   "id": "range-04",
+   "field": "income",
+   "input": "साठ से सत्तर हज़ार",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "range",
+    "same-bracket",
+    "hazaar"
+   ],
+   "source": "range",
+   "split": "dev",
+   "note": "owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "band_period"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4855,
+    "verdict": "rejected:validator_band_period",
+    "evidence": "साठ से सत्तर हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"साठ से सत्तर हज़ार\",\"is_range\":true,\"min\":60000,\"max\":70000,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 4.5
+  },
+  {
+   "id": "range-13",
+   "field": "income",
+   "input": "साठ या सत्तर हज़ार",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "range",
+    "same-bracket",
+    "hazaar"
+   ],
+   "source": "range",
+   "split": "dev",
+   "note": "owner rule 12 Dec: a bare amount under one lakh with no period word asks 'महीने का या साल का?' (was \"50k_1l\")",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "band_period"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4276,
+    "verdict": "rejected:validator_band_period",
+    "evidence": "साठ या सत्तर हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"साठ या सत्तर हज़ार\",\"is_range\":true,\"min\":60000,\"max\":70000,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "range-22",
+   "field": "income",
+   "input": "अस्सी हज़ार से सवा लाख",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "range",
+    "across-brackets",
+    "hazaar"
+   ],
+   "source": "range",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "band_span"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 4649,
+    "verdict": "rejected:validator_band_span",
+    "evidence": "अस्सी हज़ार से सवा लाख",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"अस्सी हज़ार से सवा लाख\",\"is_range\":true,\"min\":80000,\"max\":125000,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3.1
+  },
+  {
+   "id": "range-r02",
+   "field": "income",
+   "input": "एक लाख पचास हज़ार",
+   "expected": "1_3l",
+   "tags": [
+    "range-regression",
+    "compound"
+   ],
+   "source": "range",
+   "split": "dev",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 4363,
+    "verdict": "validated",
+    "evidence": "एक लाख पचास हज़ार",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"एक लाख पचास हज़ार\",\"amount\":150000,\"period\":\"unknown\",\"is_range\":false,\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.6
+  }
+ ]
+}
