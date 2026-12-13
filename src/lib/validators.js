@@ -541,7 +541,7 @@ const MESSAGES = {
   digits_length: { hi: (e) => `यह नंबर ${numberToWordsHI(e.min)} से ${numberToWordsHI(e.max)} अंकों का होता है।`, en: (e) => `This number has ${e.min} to ${e.max} digits.` },
   pan_format: { hi: () => 'पैन में पहले पाँच अक्षर, फिर चार अंक, फिर एक अक्षर होता है।', en: () => 'A PAN has five letters, four digits and one letter.' },
   yesno_unclear: { hi: () => 'कृपया हाँ या नहीं बोलिए।', en: () => 'Please say yes or no.' },
-  band_unclear: { hi: () => 'साल भर की कमाई बताइए, जैसे पचास हज़ार, या नीचे बटन दबाइए।', en: () => 'Say the yearly income, like fifty thousand, or press a button below.' },
+  band_unclear: { hi: () => 'साल भर की कमाई बताइए, जैसे दो लाख, या नीचे बटन दबाइए।', en: () => 'Say the yearly income, like two lakh, or press a button below.' },
   account_length: { hi: () => 'खाता संख्या में नौ से अठारह अंक होते हैं।', en: () => 'An account number has nine to eighteen digits.' },
   band_period: { hi: () => 'महीने का या साल का?', en: () => 'Per month or per year?' },
   band_days: { hi: () => 'महीने में लगभग कितने दिन काम मिलता है?', en: () => 'About how many days a month do you get work?' },

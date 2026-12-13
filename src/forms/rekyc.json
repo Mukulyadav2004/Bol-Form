@@ -209,8 +209,8 @@
       ],
       "label_en": "Gross annual income",
       "label_hi": "साल की कुल कमाई",
-      "question_hi": "साल भर में कुल कितनी कमाई होती है? जैसे पचास हज़ार, या दो लाख।",
-      "question_en": "What is your total income in a year? For example fifty thousand, or two lakh.",
+      "question_hi": "साल भर में कुल कितनी कमाई होती है? जैसे दो लाख, या आठ लाख।",
+      "question_en": "What is your total income in a year? For example two lakh, or eight lakh.",
       "help_hi": "अंदाज़े से बोलिए, जैसे चालीस हज़ार, या एक लाख से कम।",
       "help_en": "A rough figure is fine, like forty thousand, or less than one lakh.",
       "aliases": ["कमाई", "आमदनी", "income", "annual income"]
@@ -220,7 +220,7 @@
       "type": "choice",
       "required": true,
       "choices": [
-        { "id": "owned", "label_hi": "अपना", "label_en": "Owned", "keywords": ["अपना घर", "खुद का", "ख़ुद का", "own", "owned", "अपना मकान", "खुद", "अपन", "अपनै", "हमारा अपना"] },
+        { "id": "owned", "label_hi": "अपना", "label_en": "Owned", "keywords": ["अपना घर", "खुद का", "ख़ुद का", "own", "owned", "अपना मकान", "खुद", "अपन", "अपनै", "हमारा अपना", "मेरा घर", "मेरा मकान", "हमारा घर", "हमारा मकान", "घर मेरा", "मकान मेरा", "मेरे नाम"] },
         { "id": "rental", "label_hi": "किराए का", "label_en": "Rental/Leased", "keywords": ["किराया", "किराये", "किराए", "rent", "rented", "लीज़", "lease", "भाड़ा", "भाड़े", "भाड़े का", "भाड़े पर"] },
         { "id": "ancestral", "label_hi": "पुश्तैनी", "label_en": "Ancestral/Family", "keywords": ["खानदानी", "परिवार का", "पुरखों", "ancestral", "family", "पिताजी का", "पैतृक", "बाप दादा", "बाप-दादा", "दादा का", "पूर्वजों"] },
         { "id": "company", "label_hi": "कंपनी का", "label_en": "Company Provided", "keywords": ["कंपनी", "क्वार्टर", "सरकारी क्वार्टर", "company", "quarter", "सरकारी मकान", "सरकारी घर", "सरकारी आवास", "क्वाटर"] }

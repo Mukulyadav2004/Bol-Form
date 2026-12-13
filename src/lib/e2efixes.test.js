@@ -1,6 +1,7 @@
 // Unit tests for the fixes from the owner's end-to-end test (12 Dec): spoken decimals, negation in choices,
 // the address-change answer, the state from a PIN, and place names.
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { joinSpokenDecimals, parseAmount, parseAmountRange } from './numbers.js';
 import { negatedOptions, changeAnswer } from './commands.js';
 import { stateOfPin, placeName } from './address.js';
@@ -94,5 +95,18 @@ describe('place names', () => {
   it('BALEWA and GURUGRAM are spelt the usual way', () => {
     expect(toBlockCapitals('बलेवा')).toBe('BALEWA');
     expect(toBlockCapitals('गुरुग्राम')).toBe('GURUGRAM');
+  });
+});
+
+describe('residence: "मेरा घर है" means owned (owner test, 13 Dec)', () => {
+  const rekyc = JSON.parse(readFileSync(new URL('../forms/rekyc.json', import.meta.url), 'utf8'));
+  const choices = rekyc.fields.find((f) => f.id === 'residence').choices;
+  it.each([
+    ['जी मेरा घर है', 'owned'],
+    ['घर मेरा है', 'owned'],
+    ['मेरा मकान है', 'owned'],
+    ['मेरा घर किराए का है', 'rental'],
+  ])('%s -> %s', (said, id) => {
+    expect(validateChoice(said, choices)).toMatchObject({ ok: true, value: id });
   });
 });
