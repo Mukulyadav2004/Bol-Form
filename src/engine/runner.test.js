@@ -25,6 +25,54 @@ function scriptedSpeech(outcomes = []) {
 const turn = (extra) => ({ id: 1, say: { hi: 'नमस्ते।', en: 'Hello.' }, listen: true, recogLang: 'hi-IN', print: false, ...extra });
 
 describe('runner with a scripted speech object', () => {
+  it('LLM step: says the filler, shows "thinking", keeps the mic off, then dispatches the checked action', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['वोटर आईडी है'] }]);
+    const dispatch = vi.fn();
+    const statuses = [];
+    let release;
+    const beforeAnswer = vi.fn(() => ({ promise: new Promise((r) => (release = r)), cancel: vi.fn() }));
+    const runner = createRunner({ speech, dispatch, beforeAnswer, onStatus: (s) => statuses.push(s.mode) });
+    const done = runner.run(turn());
+    await vi.waitFor(() => expect(statuses).toContain('thinking'));
+    expect(speech.log).toContainEqual(['speak', 'जी, एक पल…', 'hi']);
+    expect(speech.listen).toHaveBeenCalledTimes(1); // only the answer itself: no listening while thinking
+    expect(dispatch).not.toHaveBeenCalled();
+    release({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
+    await done;
+    expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
+  });
+
+  it('LLM step: no step for this answer -> dispatched at once, tagged tier 1, no filler', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['हाँ'] }]);
+    const dispatch = vi.fn();
+    await createRunner({ speech, dispatch, beforeAnswer: () => null }).run(turn());
+    expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['हाँ'], via: 'voice', tier: 1 });
+    expect(speech.log.filter(([k]) => k === 'speak')).toHaveLength(1);
+  });
+
+  it('LLM step: a newer turn cancels it and its late result is dropped', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['वोटर'] }]);
+    const dispatch = vi.fn();
+    let release;
+    const cancel = vi.fn();
+    const runner = createRunner({ speech, dispatch, beforeAnswer: () => ({ promise: new Promise((r) => (release = r)), cancel }) });
+    const first = runner.run(turn());
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    await runner.run(turn({ id: 2, listen: false }));
+    expect(cancel).toHaveBeenCalled();
+    release({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
+    await first;
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('LLM step: typed answers go through the same step (answer())', async () => {
+    const dispatch = vi.fn();
+    const beforeAnswer = vi.fn(() => null);
+    await createRunner({ speech: scriptedSpeech(), dispatch, beforeAnswer }).answer({ type: 'ANSWER', alternatives: ['खेती'], via: 'voice' });
+    expect(beforeAnswer).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['खेती'], via: 'voice' });
+    expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['खेती'], via: 'voice', tier: 1 });
+  });
+
   it('push-to-talk: speaks, then waits for the button; press listens (continuous), release ends it', async () => {
     const speech = scriptedSpeech([{ type: 'result', alternatives: ['रमेश कुमार'] }]);
     speech.finishListening = vi.fn();

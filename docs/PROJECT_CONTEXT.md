@@ -214,7 +214,7 @@ Each form is a JSON file in `src/forms/`. Each field has:
 ---
 
 ## 9. Tech stack and repo
-- **React + Vite** (JavaScript), no backend, and **no API keys anywhere**.
+- **React + Vite** (JavaScript), no backend, and **no API keys anywhere**. *(Owner decision 13 Dec, branch feat/llm-interpret only: an optional `/api/llm` serverless function with a server-side Gemini key; the app must still run rules-only without it. See PROGRESS.md.)*
 - `src/lib/speech.js`: a wrapper around `SpeechRecognition`/`webkitSpeechRecognition` and `speechSynthesis`, with half-duplex control, watchdogs and error mapping.
 - `src/lib/translit.js` (already written and tested), `src/lib/numbers.js`, `src/lib/validators.js`, `src/lib/commands.js`.
 - `src/engine/flow.js`: a hand-written state machine (reducer), with the same interface for real voice, typed input and demo mode.

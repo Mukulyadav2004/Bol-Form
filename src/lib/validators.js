@@ -338,11 +338,20 @@ const chosenMany = (options) => ({
   speech: { hi: options.map((o) => o.label_hi).join(' और '), en: options.map((o) => o.label_en).join(' and ') },
 });
 
+// Several at once, for a multiple-choice field: "options:salary_pension,agriculture" (the LLM's list, checked).
+const OPTIONS = /^options:([A-Za-z0-9_-]+(?:,[A-Za-z0-9_-]+)*)$/;
+
 export function validateChoice(text, choices, { freeOther = false, multiple = false } = {}) {
   const tapped = OPTION.exec(String(text ?? '').trim());
   if (tapped && choices.some((c) => c.id === tapped[1])) {
     const option = choices.find((c) => c.id === tapped[1]);
     return multiple ? chosenMany([option]) : chosen(option);
+  }
+  const listed = multiple ? OPTIONS.exec(String(text ?? '').trim()) : null;
+  if (listed) {
+    const ids = [...new Set(listed[1].split(','))];
+    const picked = choices.filter((c) => ids.includes(c.id));
+    if (picked.length === ids.length) return chosenMany(picked);
   }
   const unclear = () => fail('choice_unclear', { options: { hi: choices.map((c) => c.label_hi), en: choices.map((c) => c.label_en) } });
   // "आधार तो ना है, हाँ वोटर आईडी है": an option said with a negation is never chosen (commands.negatedOptions).

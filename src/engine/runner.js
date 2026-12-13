@@ -9,25 +9,57 @@ import { listenSummary } from '../lib/session.js';
 import { scrubSensitive } from '../lib/privacy.js';
 
 export const PUSH_TO_TALK_MAX_MS = 60_000; // held this long, the answer ends anyway
+// Said while the LLM reads an answer, so the silence isn't taken for a hang. The mic stays off until the next question.
+export const LLM_FILLER = { hi: 'जी, एक पल…', en: 'One moment…' };
 
 /**
  * @param {object} deps
  * @param {ReturnType<import('../lib/speech.js').createSpeech>} deps.speech
  * @param {(action: object) => void} deps.dispatch
  * @param {() => void} [deps.print] window.print in the app; it blocks until the print dialog closes
- * @param {(status: { mode: 'idle' | 'speaking' | 'hold' | 'preparing' | 'listening', interim: string }) => void} [deps.onStatus]
+ * @param {(status: { mode: 'idle' | 'speaking' | 'hold' | 'preparing' | 'listening' | 'thinking', interim: string }) => void} [deps.onStatus]
  *   'preparing': the mic is opening; 'listening' (the "अब बोलिए" cue) only once it really captures (onaudiostart);
  *   'hold': push-to-talk is on and the question is over: the mic opens only while the button is held
  * @param {() => boolean} [deps.pushToTalk] read at the end of each question
+ * @param {(action: object) => (null | { promise: Promise<object>, cancel: () => void })} [deps.beforeAnswer]
+ *   the LLM step (src/engine/llmRoute.js, wired in App): null to dispatch the answer as it is, or a promise of
+ *   the action to dispatch instead. While it runs: a short filler is said, the status is 'thinking', the mic is off.
  */
-export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {}, pushToTalk = () => false, earlyMic = false, onTiming = null }) {
+export function createRunner({ speech, dispatch, print = () => {}, onStatus = () => {}, pushToTalk = () => false, earlyMic = false, onTiming = null, beforeAnswer = null }) {
   let current = 0;
   let held = null; // push-to-talk: the turn waiting for the button ({ id, options, questionEnd, text })
+  let lang = 'hi';
+  let thinking = null; // the LLM call in progress, cancelled by a newer turn
 
-  async function run(turn, lang = 'hi') {
+  /** Dispatch an answer, through the LLM step when it applies. Anything newer (a turn, a tap, stop) wins. */
+  async function deliver(id, action) {
+    const pending = action.type === 'ANSWER' && beforeAnswer ? beforeAnswer(action) : null;
+    if (!pending) {
+      // Tagged tier 1 (rules) when an LLM step is wired in, so the Inspector and the session log can tell.
+      dispatch(beforeAnswer && action.type === 'ANSWER' && action.tier === undefined ? { ...action, tier: 1 } : action);
+      return;
+    }
+    thinking = pending;
+    onStatus({ mode: 'thinking', interim: '' });
+    const filler = Promise.resolve(speech.speak(LLM_FILLER[lang] ?? LLM_FILLER.hi, { lang })).catch(() => {});
+    const [next] = await Promise.all([pending.promise.catch(() => ({ ...action, tier: 1, llmVerdict: 'error:exception' })), filler]);
+    if (thinking === pending) thinking = null;
+    if (id !== current) return;
+    onStatus({ mode: 'idle', interim: '' });
+    dispatch(next);
+  }
+
+  function cancelThinking() {
+    thinking?.cancel();
+    thinking = null;
+  }
+
+  async function run(turn, turnLang = 'hi') {
     const id = ++current;
     const live = () => id === current;
+    lang = turnLang;
     held = null;
+    cancelThinking();
     speech.cancelAll();
     onStatus({ mode: 'idle', interim: '' });
     if (!turn) return;
@@ -94,7 +126,7 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
     const report = questionEnd !== null && speech.voiceReport ? speech.voiceReport() : null;
     const listen = report?.listenStartedAt != null ? { listen: listenSummary(report.timeline, report.listenStartedAt - questionEnd) } : {};
     if (onTiming && listen.listen) onTiming({ question: text || '', early: Boolean(early), ...listen.listen });
-    if (heard.type === 'result') dispatch({ type: 'ANSWER', alternatives: heard.alternatives, via: 'voice', ...listen });
+    if (heard.type === 'result') await deliver(id, { type: 'ANSWER', alternatives: heard.alternatives, via: 'voice', ...listen });
     else dispatch({ type: 'RECOG_ERROR', error: heard.error, ...listen });
   }
 
@@ -114,12 +146,25 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
     speech.finishListening?.();
   }
 
+  /**
+   * An answer that didn't come from the mic (the Inspector's typed transcript): the open mic is closed and the
+   * answer goes the same way as a spoken one, LLM step included.
+   */
+  function answer(action) {
+    const id = ++current;
+    held = null;
+    cancelThinking();
+    speech.cancelAll();
+    return deliver(id, action);
+  }
+
   function stop() {
     current += 1;
     held = null;
+    cancelThinking();
     speech.cancelAll();
     onStatus({ mode: 'idle', interim: '' });
   }
 
-  return { run, stop, press, release };
+  return { run, stop, press, release, answer };
 }

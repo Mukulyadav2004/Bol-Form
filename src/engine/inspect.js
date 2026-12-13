@@ -72,6 +72,11 @@ export function inspectAction(state, action, { now = () => Date.now() } = {}) {
   if (action.type === 'RECOG_ERROR') {
     return { at, kind: 'error', phase: state.phase, fieldId: state.fieldId, error: action.error?.code ?? 'unknown', verdict: action.error?.retry ? 'RE-ASK' : 'HANDOFF' };
   }
+  const llm = llmTags(action);
+  // The LLM said to hand over to the staff ("कार्ड में देख लो", a taboo number): no answer row, a handoff row.
+  if (action.type === 'COMMAND' && action.tier === 2) {
+    return { at, kind: 'answer', via: 'llm', phase: state.phase, step: state.step, fieldId: state.fieldId, fieldType: null, raw: '', alternatives: [], blocked: false, command: 'help', validator: null, printed: null, verdict: 'HANDOFF', ms: 0, ...llm };
+  }
   if (action.type !== 'ANSWER') return null;
 
   const t0 = now();
@@ -84,6 +89,8 @@ export function inspectAction(state, action, { now = () => Date.now() } = {}) {
   const alternatives = scrubbed.map((s) => s.text);
   const usable = scrubbed.map((s) => withoutScrubbed(s.text)).filter(Boolean);
   const first = usable[0] ?? '';
+  // What was really heard, when the LLM's reading replaced it ("option:voter" for "…हाँ वोटर आईडी है").
+  const heard = action.heardAs ? scrubSensitive(action.heardAs).text : null;
   const fields = state.phase === 'field' ? askableFields(currentForm(state), state.values) : [];
   const command = action.via === 'keypad' ? null : matchCommand(first, { fields })?.type ?? null;
 
@@ -107,14 +114,22 @@ export function inspectAction(state, action, { now = () => Date.now() } = {}) {
     step: state.step,
     fieldId: field?.id ?? null,
     fieldType: field?.type ?? null,
-    raw: alternatives[0] ?? '',
-    alternatives,
+    raw: heard ?? alternatives[0] ?? '',
+    alternatives: heard ? [heard] : alternatives,
+    llmReading: heard ? alternatives[0] : null,
     blocked,
     command,
-    ...detections(state.step === 'confirm' ? null : field, first),
+    ...detections(state.step === 'confirm' ? null : field, heard ?? first),
     validator,
     printed: validator?.ok ? validator.display : null,
     verdict: verdictOf(state, after, { blocked, command }),
     ms: Math.round(ms * 100) / 100,
+    ...llm,
   };
+}
+
+/** The LLM step's tags on an action (src/engine/llmRoute.js): tier 1 rules, tier 2 the LLM's reading was used. */
+function llmTags(action) {
+  if (!action.llmVerdict) return { tier: action.tier ?? 1, llm: null };
+  return { tier: action.tier ?? 1, llm: { ms: action.llmMs ?? 0, verdict: action.llmVerdict, evidence: action.llmEvidence ?? null, raw: action.llmRaw ? scrubSensitive(action.llmRaw).text : null } };
 }

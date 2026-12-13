@@ -28,6 +28,8 @@ import { putSessionDb } from './lib/sessionDb.js';
 import Inspector from './components/Inspector.jsx';
 import { inspectAction } from './engine/inspect.js';
 import TimingPanel from './components/TimingPanel.jsx';
+import { llmStep } from './engine/llmRoute.js';
+import { llmAvailable, warmUp } from './lib/llmInterpret.js';
 
 // The flow reducer, plus the research session log (?session=S1; off unless asked for, never in a demo).
 const sessionReduce = withSessionLog(reduce);
@@ -57,6 +59,9 @@ const PTT_URL = urlFlag('ptt'); // push-to-talk on from the start (the toggle in
 // starts the mic during the last sentence of the question.
 const SHOW_TIMING = urlFlag('timing');
 const EARLY_MIC = urlFlag('earlymic');
+// The LLM step (/api/llm): on by default when the server answers; ?llm=0 turns it off (no request at all),
+// ?llm=1 turns it on without waiting for the check. Without /api (Docker/nginx), the app is rules-only.
+const LLM_PARAM = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('llm');
 
 export default function App() {
   // The real speech, which demo mode can feed with scripted answers (src/demo).
@@ -98,11 +103,35 @@ export default function App() {
     if (SHOW_TIMING) console.info('[mic timing]', t); // eslint-disable-line no-console
     setTimings((list) => [t, ...list].slice(0, 8));
   }, []);
+  // AI toggle: is /api/llm there (checked once on load, then one warm-up request), and is it switched on?
+  const [llmReady, setLlmReady] = useState(LLM_PARAM === '1');
+  const [llmOn, setLlmOn] = useState(LLM_PARAM === '1');
+  useEffect(() => {
+    if (LLM_PARAM === '0') return undefined;
+    let gone = false;
+    llmAvailable().then((ok) => {
+      if (gone || !ok) return;
+      setLlmReady(true);
+      setLlmOn(true);
+      warmUp();
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
+  const llmOnRef = useRef(llmOn);
+  llmOnRef.current = llmOn;
+  // The LLM step for one answer (src/engine/llmRoute.js): null when the rules handle it alone. Never in a demo.
+  const beforeAnswer = useCallback((action) => {
+    if (!llmOnRef.current || demoSession.current) return null;
+    return llmStep(stateRef.current, action);
+  }, []);
   const status = useFlowRunner(state, dispatch, speech, {
     print: () => !demoSession.current && window.print(),
     pushToTalk: pushToTalk && !demoSession.current,
     earlyMic: EARLY_MIC,
     onTiming,
+    beforeAnswer,
   });
   const browser = useBrowserCheck();
 
@@ -285,6 +314,12 @@ export default function App() {
           <span className="topbar__app">
             Bol-Form · <span lang="hi">बोल-फ़ॉर्म</span>
           </span>
+          {llmReady && (
+            <label className="topbar__ai" title="AI reads hard answers; the rules still check every one">
+              <input type="checkbox" checked={llmOn} onChange={(event) => setLlmOn(event.target.checked)} />
+              <span lang="en">AI</span>
+            </label>
+          )}
           <label className="topbar__ptt">
             <input type="checkbox" checked={pushToTalk} onChange={(event) => setPushToTalk(event.target.checked)} />
             <span lang="hi">दबाकर बोलें</span> · <span lang="en">Push to talk</span>
@@ -314,7 +349,7 @@ export default function App() {
           rows={inspectRows}
           onClose={() => setInspectOpen(false)}
           canSend={state.phase !== 'idle'}
-          onTranscript={(text) => dispatch({ type: 'ANSWER', alternatives: [text], via: 'voice' })}
+          onTranscript={(text) => status.answer({ type: 'ANSWER', alternatives: [text], via: 'voice' })}
         />
       ) : (
         <button type="button" className="inspector-toggle" onClick={() => setInspectOpen(true)}>

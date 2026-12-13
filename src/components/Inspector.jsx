@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { percentiles } from '../lib/llmInterpret.js';
 
 // Pipeline Inspector drawer (?inspect=1, Ctrl+I, or the 🔍 button). Read-only: it shows what src/engine/inspect.js
 // found for each answer. The typed transcript at the top goes in exactly like a Chrome result (via 'voice').
@@ -38,7 +39,18 @@ function Row({ row }) {
         <span className={`inspector__verdict inspector__verdict--${VERDICT_CLASS[row.verdict]}`}>{row.verdict}</span>
         <span className="inspector__ms">{row.ms} ms</span>
       </div>
+      <Line label="Tier">
+        {row.llm ? (
+          <span>
+            <span className={`inspector__tier inspector__tier--${row.tier === 2 ? 'llm' : 'rules'}`}>{row.tier === 2 ? 'LLM' : 'Rules'}</span>
+            {` LLM · ${row.llm.ms} ms${row.llm.evidence ? ` · evidence: "${row.llm.evidence}"` : ''} → ${row.llm.verdict === 'validated' ? 'validated' : row.llm.verdict.startsWith('handoff') ? row.llm.verdict : `rejected (${row.llm.verdict})`}`}
+          </span>
+        ) : (
+          <span className="inspector__tier inspector__tier--rules">Rules</span>
+        )}
+      </Line>
       <Line label="Heard">{row.raw}</Line>
+      <Line label="LLM read">{row.llmReading}</Line>
       {row.alternatives.length > 1 && (
         <Line label="N-best">
           <ol className="inspector__alts">
@@ -93,6 +105,10 @@ export default function Inspector({ rows, onClose, onTranscript, canSend }) {
           Send
         </button>
       </form>
+      {(() => {
+        const stats = percentiles(rows.filter((r) => r.llm).map((r) => r.llm.ms));
+        return stats ? <p className="inspector__stats">LLM calls: {stats.n} · p50 {stats.p50} ms · p95 {stats.p95} ms</p> : null;
+      })()}
       {!rows.length && <p className="inspector__empty">Each answer shows up here: what Chrome heard, what was removed, what was understood, and the verdict.</p>}
       <ol className="inspector__rows" reversed>
         {[...rows].reverse().map((row, i) => (

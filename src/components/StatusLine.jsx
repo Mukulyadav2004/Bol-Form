@@ -8,6 +8,8 @@ const LABELS = {
   listening: { icon: '🎤', hi: 'अब बोलिए…', en: 'Speak now…' },
   // Push-to-talk: the question is over, the mic opens while the button is held.
   hold: { icon: '✋', hi: 'बटन दबाकर रखें और बोलिए', en: 'Hold the button and speak' },
+  // The LLM is reading the answer (mic off).
+  thinking: { icon: '💭', hi: 'सोच रहा हूँ…', en: 'Thinking…' },
 };
 
 export default function StatusLine({ status, lang = 'hi' }) {

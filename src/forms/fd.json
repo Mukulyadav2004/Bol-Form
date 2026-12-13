@@ -42,6 +42,7 @@
     },
     {
       "id": "gender",
+      "llm": "fallback",
       "type": "choice",
       "required": true,
       "choices": [

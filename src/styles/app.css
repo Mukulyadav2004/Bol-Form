@@ -1225,3 +1225,16 @@ body {
     font-size: 40px;
   }
 }
+
+/* The LLM is reading the answer: calm, not the red "speak now" (the mic is off). */
+.status--thinking .status__pill {
+  border-color: #6b4fa0;
+  background: #f1ecfa;
+  color: #3f2a66;
+}
+
+.topbar__ai { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.inspector__tier { padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.inspector__tier--llm { background: #efe7ff; color: #3f2a66; }
+.inspector__tier--rules { background: #e8eef7; color: #23344d; }
+.inspector__stats { margin: 0; padding: 4px 10px; font-size: 13px; color: #3c4350; }

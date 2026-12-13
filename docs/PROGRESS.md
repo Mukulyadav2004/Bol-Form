@@ -601,6 +601,38 @@ The owner's real run through the whole Re-KYC form failed in five places. All fi
   -> BALEWA, two "गाँव X जिला Y" cases -> "X, Y", and neon-0485/0486 ("हाँ बदल गया है") -> yes, by id in run.js.
 - Limitation: held-out cases still say BALEVA (not touched), so they will show as "near" there.
 
+## LLM interpretation, branch feat/llm-interpret (13 Dec, not merged)
+
+Owner decision (13 Dec): an optional server-side LLM interprets free answers; our rules still validate and decide.
+This overrides PROJECT_CONTEXT §10 ("no backend", "no API keys anywhere") **for this branch only**. CLAUDE.md
+rule 1 still holds: without `/api/llm` (Docker/nginx, no key) the app runs rules-only, silently.
+
+- `demo-safe` tag on 662dee1 (pushed). main untouched.
+- `/api/llm` (api/llm.js on Vercel, the same handler in the Vite dev/preview server): key from the server env var
+  `GEMINI_API_KEY` only (.env.local, gitignored; `.env.example` lists the variables). The server builds the prompt
+  from a structured request (field kind, transcript ≤400 chars, option ids), so it is not an open proxy. Gemini
+  `generateContent`, temperature 0, `responseMimeType: application/json` + `responseJsonSchema`, thinking at the
+  model's lowest (`MINIMAL` on 3.x Flash/Flash-Lite, off on 2.5 Flash-Lite). Default model `gemini-3.5-flash-lite`,
+  provisional until `node scripts/gemini-models.mjs` is run with the key. `LLM_PROVIDER=local` + `LOCAL_LLM_URL`
+  calls an OpenAI-compatible server instead.
+- `src/lib/llmPrompt.js` (prompt, schemas, ~550 tokens), `src/lib/llmInterpret.js` (3 s timeout, reply checks),
+  `src/engine/llmRoute.js` (when to call, and turning a checked reply into a normal answer). flow.js unchanged.
+- Never called for: spoken ID numbers (scrubbed), universal commands, keypad fields, read-backs, clarifying
+  follow-ups, non-field phases, button taps. LLM first for choices, places, address parts, income and the
+  address-change question; LLM only when rules fail for name, dates, mobile, PIN, gender.
+- A reply is used only if its evidence is in the transcript, every word/digit was said, the option exists, and the
+  field's own validator passes. Income: the LLM gives amount + period, our rules give the bracket; an amount our
+  number reader disagrees with is rejected. Anything else -> the rules, with no error shown. handoff -> staff.
+- While it runs: "जी, एक पल…", status "सोच रहा हूँ…", mic off. A warm-up request on load. Top-bar "AI" toggle
+  (shown only when /api/llm answers; `?llm=0` / `?llm=1`). Inspector: Rules/LLM · ms · evidence · verdict, and LLM
+  p50/p95.
+- Tests: 1125 pass (37 new, all with a mocked fetch). Build works. Dev eval unchanged: 154 false accepts of 1442.
+- `node evals/run.js --split dev --limit 100 [--llm]`: the same 100 cases where the LLM step would run, rules
+  only or with the LLM (4.5 s between calls), with p50/p95 latency. Rules only: 77 correct, 10 re-ask, 7 false
+  accepts of 94 scored.
+- **Not done yet (needs the owner):** no `GEMINI_API_KEY` and no Vercel CLI login on this machine, so the model
+  listing, the live e2e with the LLM, the 100-case LLM eval and the Vercel preview have not been run.
+
 ## Next
 
 No new features (M5 was the last milestone). Only the owner's items in the submission checklist above, and fixes for

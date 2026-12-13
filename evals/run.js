@@ -30,6 +30,13 @@ const arg = (name, fallback) => {
 const SPLIT = arg('split', 'dev');
 if (!['dev', 'heldout', 'all'].includes(SPLIT)) throw new Error(`--split must be dev, heldout or all (got ${SPLIT})`);
 const SOURCE = arg('source', null);
+// --llm: the LLM step (Gemini via src/server/llmCore.js, key from GEMINI_API_KEY in the environment or .env.local)
+// runs before each answer, exactly as in the app. --limit N: an evenly spaced sample of N cases where the LLM step
+// would run (the same sample with or without --llm, so rules and LLM compare). --delay ms between live calls.
+const LLM = process.argv.includes('--llm');
+const LIMIT = Number(arg('limit', 0)) || 0;
+const DELAY_MS = Number(arg('delay', 4500));
+if (LLM && SPLIT !== 'dev') throw new Error('--llm runs on the dev split only');
 
 // A fixed "today", so age checks never drift: 8 Dec 2026, 10:00 IST.
 const NOW = Date.parse('2026-12-08T10:00:00+05:30');
@@ -44,6 +51,25 @@ const { pickValid } = await load('/src/lib/validators.js');
 const { matchCommand } = await load('/src/lib/commands.js');
 const { toBlockCapitals } = await load('/src/lib/translit.js');
 const { isNumberWord, numberWordsToDigits, parseDate, parseDigitString, formatDate } = await load('/src/lib/numbers.js');
+const { planLlm, llmStep } = await load('/src/engine/llmRoute.js');
+const { percentiles } = await load('/src/lib/llmInterpret.js');
+
+// The LLM, called in-process (no HTTP server): the same handler /api/llm runs, with the key from the environment.
+const { loadEnv } = await import('vite');
+const llmEnv = { ...loadEnv('development', new URL('..', import.meta.url).pathname, ''), ...process.env };
+const { handleLlm, llmConfig } = LLM ? await load('/src/server/llmCore.js') : {};
+if (LLM && !llmConfig(llmEnv).ready) throw new Error('--llm needs GEMINI_API_KEY (or LLM_PROVIDER=local) in the environment or .env.local');
+let lastCall = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function llmFetch(url, init) {
+  const wait = lastCall + DELAY_MS - Date.now(); // free-tier rate limits: space the calls out
+  if (wait > 0) await sleep(wait);
+  lastCall = Date.now();
+  const call = handleLlm({ method: init.method, body: init.body ? JSON.parse(init.body) : null }, llmEnv);
+  const aborted = new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
+  const out = await Promise.race([call, aborted]);
+  return { ok: out.status === 200, status: out.status, json: async () => out.json };
+}
 
 // The reducer the app uses, with the research session log on: must_not_save also checks the log.
 const appReduce = withSessionLog(reduce);
@@ -62,6 +88,10 @@ const formStart = Object.fromEntries(FORMS.map((f) => [f.id, appReduce(opening, 
 const stored = (value, display = String(value).toUpperCase()) => ({ value, display, speech: null, text: '', via: 'eval' });
 
 /** Answers that make a field's askIf hold ("पता बदला? हाँ" before the address parts). */
+function tally(list) {
+  return list.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {});
+}
+
 function satisfy(cond, values = {}) {
   if (!cond) return values;
   if (cond.all) cond.all.forEach((c) => satisfy(c, values));
@@ -137,10 +167,32 @@ function outcomeAt(form, field, before, after, alternatives) {
   return { kind: 're-ask', reason: reasonFor(form, field, alternatives) };
 }
 
-function runField(form, field, alternatives, context) {
+async function runField(form, field, alternatives, context) {
   const before = atQuestion(form, field, context);
-  const after = answer(before, alternatives);
-  return { outcome: outcomeAt(form, field, before, after, alternatives), after };
+  const action = { type: 'ANSWER', alternatives, via: 'voice', at: NOW };
+  const t0 = performance.now();
+  let sent = action;
+  let llm = null;
+  const step = LLM ? llmStep(before, action, { fetchImpl: llmFetch }) : null;
+  if (step) {
+    sent = await step.promise;
+    llm = { tier: sent.tier, ms: sent.llmMs, verdict: sent.llmVerdict, evidence: sent.llmEvidence, raw: sent.llmRaw };
+  }
+  const after = appReduce(before, sent);
+  const ms = performance.now() - t0 - (llm?.ms ?? 0); // the rules' own time
+  return { outcome: outcomeAt(form, field, before, after, alternatives), after, llm, rulesMs: ms };
+}
+
+/** Would the LLM step run for this case (an LLM-first field, or rules failing at a rules-first one)? Pure: no call. */
+function llmWouldRun(raw) {
+  const c = raw.source === 'neon' ? fromNeon(raw) : raw;
+  if (['readback', 'form', 'correction'].includes(c.field)) return false;
+  const form = getForm(FORMS, c.form || 'rekyc');
+  const field = form.fields.find((f) => f.id === (c.field === 'address_sentence' ? 'p_house' : c.field));
+  if (!field) return false;
+  const context = c.context && !c.context.field ? Object.fromEntries(Object.entries(c.context).filter(([k]) => k !== 'confirming')) : {};
+  const alternatives = Array.isArray(c.input) ? c.input : [c.input];
+  return planLlm(atQuestion(form, field, context), { type: 'ANSWER', alternatives, via: 'voice' }) !== null;
 }
 
 /** A value as the read-back holds it ({ value, display }), from a case's "current" (a correction's context). */
@@ -229,7 +281,7 @@ function plannedFeature(c, field, outcome) {
 
 // ---------------------------------------------------------------------------------------------------------
 
-function runCase(raw) {
+async function runCase(raw) {
   let c = raw.source === 'neon' ? fromNeon(raw) : { ...raw };
   // Owner rule (8 Dec): a bare "जी" answering a read-back is not a yes: ask again.
   const first = Array.isArray(c.input) ? c.input[0] : c.input;
@@ -258,7 +310,7 @@ function runCase(raw) {
     const fieldId = c.field === 'address_sentence' ? 'p_house' : c.field;
     field = byId(fieldId);
     if (!field) throw new Error(`${c.id}: no field "${fieldId}" in form ${form.id}`);
-    run = runField(form, field, alternatives, context);
+    run = await runField(form, field, alternatives, context);
     spellingFor = (id) => spellingOf(byId(id === 'address_sentence' ? 'p_house' : id));
   }
   const { outcome, after } = run;
@@ -295,22 +347,38 @@ function runCase(raw) {
     result,
     detail,
     matched,
+    ...(run.llm ? { llm: run.llm } : {}),
+    ...(run.rulesMs !== undefined ? { rulesMs: Math.round(run.rulesMs * 10) / 10 } : {}),
   };
 }
 
 const unlabelled = readAllCases().filter((c) => c.needs_label).length; // real-user cases waiting for a hand label
-const cases = readAllCases().filter((c) => !c.needs_label && (SPLIT === 'all' || c.split === SPLIT) && (!SOURCE || c.source === SOURCE));
-const results = cases.map(runCase);
+let cases = readAllCases().filter((c) => !c.needs_label && (SPLIT === 'all' || c.split === SPLIT) && (!SOURCE || c.source === SOURCE));
+if (LIMIT) {
+  const eligible = cases.filter(llmWouldRun);
+  const every = Math.max(1, eligible.length / LIMIT);
+  cases = Array.from({ length: Math.min(LIMIT, eligible.length) }, (_, i) => eligible[Math.floor(i * every)]);
+}
+const results = [];
+for (const [i, c] of cases.entries()) {
+  results.push(await runCase(c));
+  if (LLM && (i + 1) % 10 === 0) console.log(`  ${i + 1}/${cases.length}`);
+}
 await server.close();
 
 const commit = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
 const dirty = execSync('git status --porcelain -- src evals/run.js evals/lib', { cwd: root }).toString().trim() !== '';
 const date = new Date().toISOString().slice(0, 10);
-const meta = { date, commit: dirty ? `${commit}+uncommitted` : commit, split: SPLIT, source: SOURCE, cases: results.length };
-const report = renderReport(results, meta);
+const llmCalls = results.filter((x) => x.llm && x.llm.ms !== undefined);
+const llmStats = LLM ? { model: llmConfig(llmEnv).model, calls: llmCalls.length, ms: percentiles(llmCalls.map((x) => x.llm.ms)), verdicts: tally(llmCalls.map((x) => x.llm.verdict.split(':')[0])) } : null;
+const rulesStats = percentiles(results.filter((x) => x.rulesMs !== undefined).map((x) => x.rulesMs));
+const meta = { date, commit: dirty ? `${commit}+uncommitted` : commit, split: SPLIT, source: SOURCE, cases: results.length, ...(LIMIT ? { limit: LIMIT } : {}), ...(llmStats ? { llm: llmStats } : {}), rulesMs: rulesStats };
+let report = renderReport(results, meta);
+report += `\n## Latency\n\n- Rules: p50 ${rulesStats?.p50 ?? '–'} ms, p95 ${rulesStats?.p95 ?? '–'} ms (${rulesStats?.n ?? 0} answers)\n`;
+if (llmStats) report += `- LLM (${llmStats.model}): ${llmStats.calls} calls, p50 ${llmStats.ms?.p50 ?? '–'} ms, p95 ${llmStats.ms?.p95 ?? '–'} ms; verdicts ${JSON.stringify(llmStats.verdicts)}\n`;
 
 mkdirSync(new URL('results/', import.meta.url), { recursive: true });
-const stem = `${date}-${commit}${dirty ? '-dirty' : ''}-${SPLIT}${SOURCE ? `-${SOURCE}` : ''}`;
+const stem = `${date}-${commit}${dirty ? '-dirty' : ''}-${SPLIT}${SOURCE ? `-${SOURCE}` : ''}${LIMIT ? `-n${LIMIT}` : ''}${LLM ? '-llm' : ''}`;
 writeFileSync(new URL(`results/${stem}.json`, import.meta.url), JSON.stringify({ meta, results }, null, 1) + '\n');
 writeFileSync(new URL(`results/${stem}.md`, import.meta.url), report);
 writeFileSync(new URL('report.md', import.meta.url), report);
@@ -322,4 +390,5 @@ console.log(
 );
 console.log(`apart: ${results.filter((x) => x.group === 'planned-feature').length} planned-feature, ${results.filter((x) => x.group === 'asr-error').length} asr-error`);
 if (unlabelled) console.log(`${unlabelled} real-user cases skipped: they need a hand label (needs_label)`);
+console.log(`latency: rules p50 ${rulesStats?.p50} ms, p95 ${rulesStats?.p95} ms${llmStats ? `; LLM ${llmStats.model} ${llmStats.calls} calls p50 ${llmStats.ms?.p50} ms, p95 ${llmStats.ms?.p95} ms, verdicts ${JSON.stringify(llmStats.verdicts)}` : ''}`);
 console.log(`-> evals/report.md, evals/results/${stem}.json`);
