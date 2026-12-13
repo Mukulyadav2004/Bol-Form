@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   createSpeech, pickVoice, pickHindiVoice, pickEnglishVoice, textLang, estimateSpeechMs, splitSentences, cleanForSpeech,
   mapRecognitionError, minSpeechMs, START_TIMEOUT_MS, STUCK_MS,
-  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS, END_SILENCE_MS,
+  MAX_UTTERANCE_MS, VOICE_WAIT_MS, LISTEN_MS, STOP_GRACE_MS, GAP_MS, END_SILENCE_MS, LISTEN_WAIT_CAP_MS, STALE_POLL_MS,
 } from './speech.js';
 import { FakeSynth, FakeUtterance, FakeRecognition, VOICES } from './speech.fakes.js';
 
@@ -648,6 +648,39 @@ describe('quiet and short answers', () => {
 });
 
 describe('half-duplex (T5): never listen while speaking', () => {
+  // Reviewer's tab freeze: an older speak() still running while the latest speech has already settled.
+  // listen() used to re-await the settled tail forever (microtasks only), so no timer could fire.
+  it('listen() while an old speak() is still running: finishes, cancels the old speech after the cap', async () => {
+    const { synth, speech } = setup({ now: () => Date.now() });
+    speech.speak('यह एक पुराना लंबा सवाल है।'); // old speech: keeps running (the fake never ends it by itself)
+    await flush();
+    expect(synth.queue).toHaveLength(1);
+    speech.speak(''); // newer speech that settles at once: the latest tail is already resolved
+    const heard = speech.listen();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(FakeRecognition.instances).toHaveLength(0); // still half-duplex: no mic over the old speech
+    const cancels = synth.cancelCount;
+    await vi.advanceTimersByTimeAsync(LISTEN_WAIT_CAP_MS);
+    expect(synth.cancelCount).toBeGreaterThan(cancels); // the old speech was cancelled
+    expect(FakeRecognition.instances).toHaveLength(1); // and the mic opened
+    FakeRecognition.last().hear(['हाँ']);
+    FakeRecognition.last().end();
+    await expect(heard).resolves.toEqual({ type: 'result', alternatives: ['हाँ'] });
+  });
+
+  it('listen() while an old speak() is still running: if it ends before the cap, the mic opens then', async () => {
+    const { synth, speech } = setup({ now: () => Date.now() });
+    speech.speak('पुराना सवाल।');
+    await flush();
+    speech.speak('');
+    speech.listen();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(FakeRecognition.instances).toHaveLength(0);
+    synth.finishCurrent();
+    await vi.advanceTimersByTimeAsync(STALE_POLL_MS * 2);
+    expect(FakeRecognition.instances).toHaveLength(1);
+  });
+
   const TEST_GAP = 300; // the gap as it was on main (GAP_MS is 0 on exp/mic-timing)
   it('listen() opens the mic as soon as speech ends (no gap by default)', async () => {
     const { synth, speech } = setup();

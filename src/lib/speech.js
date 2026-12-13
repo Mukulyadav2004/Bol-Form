@@ -29,7 +29,11 @@ export const VOICE_WAIT_MS = 2000;
 export const MAX_UTTERANCE_MS = 12000;
 export const DEFAULT_RATE = 0.9;
 export const LISTEN_MS = 12000; // the whole listening window, silent restarts included
-export const END_SILENCE_MS = 1800; // continuous mode: the answer is over this long after the last words
+export const END_SILENCE_MS = 1800;
+// listen() waiting on an older speak() that is still running: poll this often (a real macrotask), and after
+// LISTEN_WAIT_CAP_MS cancel that speech and listen anyway.
+export const STALE_POLL_MS = 50;
+export const LISTEN_WAIT_CAP_MS = 3000; // continuous mode: the answer is over this long after the last words
 export const STOP_GRACE_MS = 1500; // after stop(), how long Chrome gets to end the session before abort()
 // T5: quiet gap between the end of speech and opening the mic. Branch exp/mic-timing: 0 (was 300 ms), to measure
 // how long Chrome itself takes; env.gapMs overrides it.
@@ -667,11 +671,25 @@ export function createSpeech(env) {
     if (options.early) return startSession({ ...options, questionDone: speechTail });
     const ticket = { cancelled: false };
     pendingListen = ticket;
+    let staleSince = null; // when we started waiting on an older speak() whose tail had already settled
     for (let tail = speechTail; ; tail = speechTail) {
       await tail;
       if (ticket.cancelled) return { type: 'cancelled' };
-      if (tail === speechTail && speaking === 0) break;
+      if (tail !== speechTail) {
+        staleSince = null; // new speech started: wait for its tail
+        continue;
+      }
+      if (speaking === 0) break;
+      // The latest tail has settled but an older speak() is still running. Re-awaiting a settled promise only
+      // queues microtasks, so the old speech's timers (its end, its watchdog) could never fire and the tab froze.
+      // Yield a real macrotask instead, and give up on the old speech after LISTEN_WAIT_CAP_MS.
+      staleSince ??= now();
+      if (now() - staleSince >= (env.listenWaitCapMs ?? LISTEN_WAIT_CAP_MS)) break;
+      await wait(STALE_POLL_MS);
+      if (ticket.cancelled) return { type: 'cancelled' };
     }
+    // Never listen over old speech (T5): anything still speaking now is stale. Cancel it, clearing its watchdog.
+    if (speaking > 0 || synth?.speaking || synth?.pending) cancelSpeech();
     pendingListen = null;
     const session = startSession(options);
     if (ticket.finish) activeRecognition?.finish?.(); // released before the mic even opened
