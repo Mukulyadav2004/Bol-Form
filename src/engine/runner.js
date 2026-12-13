@@ -10,6 +10,8 @@ import { scrubSensitive } from '../lib/privacy.js';
 
 export const PUSH_TO_TALK_MAX_MS = 60_000; // held this long, the answer ends anyway
 // Said while the LLM reads an answer, so the silence isn't taken for a hang. The mic stays off until the next question.
+// "जी, एक पल…" is said only if the LLM call is still running after this long (a fast reply needs no filler).
+export const LLM_FILLER_DELAY_MS = 800;
 export const LLM_FILLER = { hi: 'जी, एक पल…', en: 'One moment…' };
 
 /**
@@ -41,8 +43,14 @@ export function createRunner({ speech, dispatch, print = () => {}, onStatus = ()
     }
     thinking = pending;
     onStatus({ mode: 'thinking', interim: '' });
-    const filler = Promise.resolve(speech.speak(LLM_FILLER[lang] ?? LLM_FILLER.hi, { lang })).catch(() => {});
-    const [next] = await Promise.all([pending.promise.catch(() => ({ ...action, tier: 1, llmVerdict: 'error:exception' })), filler]);
+    // The filler only if the call is still running after LLM_FILLER_DELAY_MS; then it is finished before going on.
+    let filler = Promise.resolve();
+    const timer = setTimeout(() => {
+      filler = Promise.resolve(speech.speak(LLM_FILLER[lang] ?? LLM_FILLER.hi, { lang })).catch(() => {});
+    }, LLM_FILLER_DELAY_MS);
+    const next = await pending.promise.catch(() => ({ ...action, tier: 1, llmVerdict: 'error:exception' }));
+    clearTimeout(timer);
+    await filler;
     if (thinking === pending) thinking = null;
     if (id !== current) return;
     onStatus({ mode: 'idle', interim: '' });

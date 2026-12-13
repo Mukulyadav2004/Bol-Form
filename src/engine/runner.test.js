@@ -25,7 +25,7 @@ function scriptedSpeech(outcomes = []) {
 const turn = (extra) => ({ id: 1, say: { hi: 'नमस्ते।', en: 'Hello.' }, listen: true, recogLang: 'hi-IN', print: false, ...extra });
 
 describe('runner with a scripted speech object', () => {
-  it('LLM step: says the filler, shows "thinking", keeps the mic off, then dispatches the checked action', async () => {
+  it('LLM step: a slow call (over 800 ms) gets the filler and the "thinking" status; the mic stays off', async () => {
     const speech = scriptedSpeech([{ type: 'result', alternatives: ['वोटर आईडी है'] }]);
     const dispatch = vi.fn();
     const statuses = [];
@@ -34,11 +34,22 @@ describe('runner with a scripted speech object', () => {
     const runner = createRunner({ speech, dispatch, beforeAnswer, onStatus: (s) => statuses.push(s.mode) });
     const done = runner.run(turn());
     await vi.waitFor(() => expect(statuses).toContain('thinking'));
-    expect(speech.log).toContainEqual(['speak', 'जी, एक पल…', 'hi']);
+    expect(speech.log.filter(([k]) => k === 'speak')).toHaveLength(1); // no filler yet
+    await vi.waitFor(() => expect(speech.log).toContainEqual(['speak', 'जी, एक पल…', 'hi']), { timeout: 2000 });
     expect(speech.listen).toHaveBeenCalledTimes(1); // only the answer itself: no listening while thinking
     expect(dispatch).not.toHaveBeenCalled();
     release({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
     await done;
+    expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
+  });
+
+  it('LLM step: a fast reply (under 800 ms) gets no filler at all', async () => {
+    const speech = scriptedSpeech([{ type: 'result', alternatives: ['वोटर आईडी है'] }]);
+    const dispatch = vi.fn();
+    const beforeAnswer = () => ({ promise: Promise.resolve({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 }), cancel: vi.fn() });
+    await createRunner({ speech, dispatch, beforeAnswer }).run(turn());
+    await new Promise((r) => setTimeout(r, 900));
+    expect(speech.log.filter(([k]) => k === 'speak')).toHaveLength(1);
     expect(dispatch).toHaveBeenCalledWith({ type: 'ANSWER', alternatives: ['option:voter'], tier: 2 });
   });
 

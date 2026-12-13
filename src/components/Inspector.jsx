@@ -42,8 +42,8 @@ function Row({ row }) {
       <Line label="Tier">
         {row.llm ? (
           <span>
-            <span className={`inspector__tier inspector__tier--${row.tier === 2 ? 'llm' : 'rules'}`}>{row.tier === 2 ? 'LLM' : 'Rules'}</span>
-            {` LLM · ${row.llm.ms} ms${row.llm.evidence ? ` · evidence: "${row.llm.evidence}"` : ''} → ${row.llm.verdict === 'validated' ? 'validated' : row.llm.verdict.startsWith('handoff') ? row.llm.verdict : `rejected (${row.llm.verdict})`}`}
+            <span className={`inspector__tier inspector__tier--${row.tier === 2 ? 'llm' : 'rules'}`}>Rules unsure</span>
+            {` (${row.llm.reason ?? '?'}) → LLM · ${row.llm.ms} ms${row.llm.evidence ? ` · evidence: "${row.llm.evidence}"` : ''} → ${row.llm.verdict === 'validated' ? 'validated' : row.llm.verdict.startsWith('handoff') ? row.llm.verdict : `rejected (${row.llm.verdict})`}`}
           </span>
         ) : (
           <span className="inspector__tier inspector__tier--rules">Rules</span>

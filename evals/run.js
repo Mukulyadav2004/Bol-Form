@@ -16,7 +16,7 @@
 // (a partial correction, handing over at once) are marked "planned-feature" and reported apart.
 
 import { execSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { readAllCases } from './lib/cases.js';
 import { scoreCase, sensitiveSequences, leaks, soundAlike } from './lib/score.js';
@@ -62,9 +62,6 @@ if (LLM && !llmConfig(llmEnv).ready) throw new Error('--llm needs GEMINI_API_KEY
 let lastCall = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function llmFetch(url, init) {
-  const wait = lastCall + DELAY_MS - Date.now(); // free-tier rate limits: space the calls out
-  if (wait > 0) await sleep(wait);
-  lastCall = Date.now();
   const call = handleLlm({ method: init.method, body: init.body ? JSON.parse(init.body) : null }, llmEnv);
   const aborted = new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
   const out = await Promise.race([call, aborted]);
@@ -170,9 +167,16 @@ function outcomeAt(form, field, before, after, alternatives) {
 async function runField(form, field, alternatives, context) {
   const before = atQuestion(form, field, context);
   const action = { type: 'ANSWER', alternatives, via: 'voice', at: NOW };
-  const t0 = performance.now();
+  let t0;
   let sent = action;
   let llm = null;
+  if (LLM && planLlm(before, action)) {
+    // free-tier rate limit: space the calls out, OUTSIDE the timed call, so llmMs is the real latency
+    const wait = lastCall + DELAY_MS - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastCall = Date.now();
+  }
+  t0 = performance.now();
   const step = LLM ? llmStep(before, action, { fetchImpl: llmFetch }) : null;
   if (step) {
     sent = await step.promise;
@@ -354,6 +358,11 @@ async function runCase(raw) {
 
 const unlabelled = readAllCases().filter((c) => c.needs_label).length; // real-user cases waiting for a hand label
 let cases = readAllCases().filter((c) => !c.needs_label && (SPLIT === 'all' || c.split === SPLIT) && (!SOURCE || c.source === SOURCE));
+const IDS = arg('ids', null); // --ids results.json: exactly the cases of an earlier run (to compare the same sample)
+if (IDS) {
+  const wanted = new Set(JSON.parse(readFileSync(IDS, 'utf8')).results.map((r) => r.id));
+  cases = cases.filter((c) => wanted.has(c.id));
+}
 if (LIMIT) {
   const eligible = cases.filter(llmWouldRun);
   const every = Math.max(1, eligible.length / LIMIT);
@@ -378,7 +387,7 @@ report += `\n## Latency\n\n- Rules: p50 ${rulesStats?.p50 ?? '–'} ms, p95 ${ru
 if (llmStats) report += `- LLM (${llmStats.model}): ${llmStats.calls} calls, p50 ${llmStats.ms?.p50 ?? '–'} ms, p95 ${llmStats.ms?.p95 ?? '–'} ms; verdicts ${JSON.stringify(llmStats.verdicts)}\n`;
 
 mkdirSync(new URL('results/', import.meta.url), { recursive: true });
-const stem = `${date}-${commit}${dirty ? '-dirty' : ''}-${SPLIT}${SOURCE ? `-${SOURCE}` : ''}${LIMIT ? `-n${LIMIT}` : ''}${LLM ? '-llm' : ''}`;
+const stem = `${date}-${commit}${dirty ? '-dirty' : ''}-${SPLIT}${SOURCE ? `-${SOURCE}` : ''}${LIMIT ? `-n${LIMIT}` : ''}${IDS ? '-ids' : ''}${LLM ? '-llm' : ''}`;
 writeFileSync(new URL(`results/${stem}.json`, import.meta.url), JSON.stringify({ meta, results }, null, 1) + '\n');
 writeFileSync(new URL(`results/${stem}.md`, import.meta.url), report);
 writeFileSync(new URL('report.md', import.meta.url), report);

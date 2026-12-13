@@ -1,0 +1,579 @@
+{
+ "meta": {
+  "date": "2026-12-13",
+  "commit": "ad8c3f2+uncommitted",
+  "split": "dev",
+  "source": "owner-e2e",
+  "cases": 19,
+  "llm": {
+   "model": "gemini-3.5-flash-lite",
+   "calls": 9,
+   "ms": {
+    "n": 9,
+    "p50": 1079,
+    "p95": 1502
+   },
+   "verdicts": {
+    "validated": 7,
+    "error": 1,
+    "ambiguous": 1
+   }
+  },
+  "rulesMs": {
+   "n": 19,
+   "p50": 1,
+   "p95": 3
+  }
+ },
+ "results": [
+  {
+   "id": "e2e-01",
+   "field": "place",
+   "input": "मेरा गांव बलेवा है",
+   "expected": "BALEWA",
+   "tags": [
+    "place",
+    "lead-in"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BALEWA",
+    "display": "BALEWA"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.6
+  },
+  {
+   "id": "e2e-02",
+   "field": "place",
+   "input": "हम गुरुग्राम में भर रहे हैं",
+   "expected": "GURUGRAM",
+   "tags": [
+    "place",
+    "lead-in"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "GURUGRAM",
+    "display": "GURUGRAM"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 1464,
+    "verdict": "validated",
+    "evidence": "गुरुग्राम",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"गुरुग्राम\",\"value\":\"गुरुग्राम\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.4
+  },
+  {
+   "id": "e2e-03",
+   "field": "p_city",
+   "input": "मेरा गांव बलेवा है और शहर गुरुग्राम है",
+   "expected": {
+    "p_city": "BALEWA, GURUGRAM"
+   },
+   "tags": [
+    "place",
+    "village-city"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BALEWA, GURUGRAM",
+    "display": "BALEWA, GURUGRAM",
+    "entries": {
+     "p_city": "BALEWA, GURUGRAM"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 814,
+    "verdict": "validated",
+    "evidence": "मेरा गांव बलेवा है और शहर गुरुग्राम है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"मेरा गांव बलेवा है और शहर गुरुग्राम है\",\"value\":\"बलेवा, गुरुग्राम\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3
+  },
+  {
+   "id": "e2e-04",
+   "field": "p_city",
+   "input": "मेरा गांव बलेवा है",
+   "expected": {
+    "p_city": "BALEWA"
+   },
+   "tags": [
+    "place",
+    "lead-in"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BALEWA",
+    "display": "VILLAGE BALEWA",
+    "entries": {
+     "p_city": "BALEWA"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.3
+  },
+  {
+   "id": "e2e-05",
+   "field": "p_city",
+   "input": "गांव बलेवा, जिला गुरुग्राम",
+   "expected": {
+    "p_city": "BALEWA, GURUGRAM"
+   },
+   "tags": [
+    "place",
+    "village-district"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "BALEWA, GURUGRAM",
+    "display": "BALEWA, GURUGRAM",
+    "entries": {
+     "p_city": "BALEWA, GURUGRAM"
+    }
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.4
+  },
+  {
+   "id": "e2e-06",
+   "field": "income",
+   "input": "1 लाख से 1.25 लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal",
+    "range"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 1502,
+    "verdict": "error:timeout",
+    "evidence": null,
+    "raw": "{\"status\":\"error\",\"error\":\"timeout\"}"
+   },
+   "rulesMs": 2.1
+  },
+  {
+   "id": "e2e-07",
+   "field": "income",
+   "input": "1.25 लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.4
+  },
+  {
+   "id": "e2e-08",
+   "field": "income",
+   "input": "एक पॉइंट दो पांच लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal",
+    "spoken-point"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.4
+  },
+  {
+   "id": "e2e-09",
+   "field": "income",
+   "input": "सवा लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.2
+  },
+  {
+   "id": "e2e-10",
+   "field": "income",
+   "input": "एक दशमलव पांच लाख",
+   "expected": "1_3l",
+   "tags": [
+    "decimal",
+    "spoken-point"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "1_3l",
+    "display": "1-3 LAC"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.3
+  },
+  {
+   "id": "e2e-11",
+   "field": "id_doc",
+   "input": "भाई मेरे पास आधार कार्ड तो ना है, पैन कार्ड भी ना है, हाँ वोटर आईडी है",
+   "expected": "voter",
+   "tags": [
+    "negation"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "voter",
+    "display": "VOTER ID"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 1050,
+    "verdict": "validated",
+    "evidence": "हाँ वोटर आईडी है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"हाँ वोटर आईडी है\",\"value\":\"voter\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3.2
+  },
+  {
+   "id": "e2e-12",
+   "field": "id_doc",
+   "input": "आधार कार्ड ना है",
+   "expected": {
+    "behaviour": "re-ask"
+   },
+   "tags": [
+    "negation",
+    "negated-only"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "re-ask",
+    "reason": "negated_only"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 1,
+    "ms": 1079,
+    "verdict": "ambiguous",
+    "evidence": "आधार कार्ड ना है",
+    "raw": "{\"status\":\"ambiguous\",\"evidence\":\"आधार कार्ड ना है\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 3.3
+  },
+  {
+   "id": "e2e-13",
+   "field": "id_doc",
+   "input": "आधार कोनी, पासपोर्ट है",
+   "expected": "passport",
+   "tags": [
+    "negation",
+    "dialect"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "passport",
+    "display": "PASSPORT"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 1075,
+    "verdict": "validated",
+    "evidence": "पासपोर्ट है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पासपोर्ट है\",\"value\":\"passport\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "e2e-14",
+   "field": "occupation",
+   "input": "नौकरी नहीं करता, खेती करता हूँ",
+   "expected": "self_employed",
+   "tags": [
+    "negation"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": "self_employed",
+    "display": "SELF-EMPLOYED"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 925,
+    "verdict": "validated",
+    "evidence": "खेती करता हूँ",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"खेती करता हूँ\",\"value\":\"self_employed\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.2
+  },
+  {
+   "id": "e2e-15",
+   "field": "source_funds",
+   "input": "पेंशन नहीं, खेती से",
+   "expected": [
+    "agriculture"
+   ],
+   "tags": [
+    "negation"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "proposed",
+    "value": [
+     "agriculture"
+    ],
+    "display": "AGRICULTURE"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 1120,
+    "verdict": "validated",
+    "evidence": "पेंशन नहीं, खेती से",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पेंशन नहीं, खेती से\",\"value\":[\"agriculture\"],\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.3
+  },
+  {
+   "id": "e2e-16",
+   "field": "changed",
+   "input": "पता बदला है",
+   "expected": "yes",
+   "tags": [
+    "address-change"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "yes",
+    "display": "YES"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "llm": {
+    "tier": 2,
+    "ms": 1313,
+    "verdict": "validated",
+    "evidence": "पता बदला है",
+    "raw": "{\"status\":\"ok\",\"evidence\":\"पता बदला है\",\"value\":\"yes\",\"model\":\"gemini-3.5-flash-lite\"}"
+   },
+   "rulesMs": 1.1
+  },
+  {
+   "id": "e2e-17",
+   "field": "changed",
+   "input": "घर बदल लिया",
+   "expected": "yes",
+   "tags": [
+    "address-change"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "yes",
+    "display": "YES"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 1
+  },
+  {
+   "id": "e2e-18",
+   "field": "changed",
+   "input": "हाँ बदला",
+   "expected": "yes",
+   "tags": [
+    "address-change"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "yes",
+    "display": "YES"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.1
+  },
+  {
+   "id": "e2e-19",
+   "field": "changed",
+   "input": "नहीं बदला",
+   "expected": "no",
+   "tags": [
+    "address-change"
+   ],
+   "source": "owner-e2e",
+   "split": "dev",
+   "note": "owner's real end-to-end test, 12 Dec",
+   "dialect": "standard",
+   "planned": null,
+   "group": "scored",
+   "outcome": {
+    "kind": "saved",
+    "value": "no",
+    "display": "NO"
+   },
+   "result": "correct",
+   "detail": "",
+   "matched": "expected",
+   "rulesMs": 0.1
+  }
+ ]
+}

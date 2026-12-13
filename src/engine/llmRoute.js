@@ -3,29 +3,79 @@
 //
 // Never the LLM: a spoken ID number (scrubbed), a universal command, the keypad, the read-back (yes/no to
 // "सही है?"), a clarifying follow-up ("महीने का या साल का?"), and every phase that isn't a form question.
-// LLM first: free text that is hard to read by rule (places, address parts, landmark), the address-change
-// question, every choice (ID document, occupation, source of funds, residence, relation) and income.
-// Rules first, the LLM only when the rules fail: names, dates, mobile, PIN, amounts, gender ("llm": "fallback"
-// in the form) and plain yes/no questions.
-// A field can say "llm": "first" | "fallback" | "off" in its form JSON to change this.
+// RULES FIRST on every field (latency: an LLM call costs 1-3 s). The LLM is asked only when the rules FAIL, or
+// when they are UNSURE because the answer is the kind rules read worst (owner, 13 Dec):
+//   free text (place, village/city, landmark, house/street): lead-in or filler words are left after cleanup, or
+//     the answer (or the value) is longer than 4 words
+//   a choice: 2+ options are mentioned, or there is a negation word (ना, नहीं, कोनी, नी)
+//   income: 2+ numbers, a range word, a correction word (नहीं, सॉरी, मतलब) or a period word
+//   the address-change question: anything but a plain yes or no
+// A field can say "llm": "off" in its form JSON to never use the LLM.
 
 import { currentField, currentForm, validateOptions } from './flow.js';
 import { askableFields, usesKeypad } from '../forms/index.js';
 import { scrubSensitive } from '../lib/privacy.js';
-import { matchCommand } from '../lib/commands.js';
-import { pickValid } from '../lib/validators.js';
+import { matchCommand, answerTokens, negatedOptions, classifyYesNo } from '../lib/commands.js';
+import { amountRuns } from '../lib/numbers.js';
+import { pickValid, periodOf } from '../lib/validators.js';
 import { llmKind } from '../lib/llmPrompt.js';
 import { checkReply, optionsOf, interpret } from '../lib/llmInterpret.js';
 
-const FIRST_KINDS = new Set(['choice', 'multi', 'income', 'change', 'place', 'address', 'text']);
+const NEGATION_WORDS = new Set(['ना', 'नहीं', 'नही', 'कोनी', 'नी', 'na', 'nahi', 'nahin', 'koni', 'ni']);
+const CORRECTION_WORDS = new Set(['नहीं', 'नही', 'सॉरी', 'सारी', 'मतलब', 'sorry', 'matlab', 'nahi']);
+const RANGE_WORDS = new Set(['से', 'या', 'to', 'or', 'se', 'ya', 'बीच', 'between']);
+const FILLER_WORDS = new Set(['मेरा', 'मेरी', 'मेरे', 'गांव', 'गाँव', 'शहर', 'है', 'हैं', 'जी', 'नाम', 'mera', 'gaon', 'gav', 'shahar', 'sheher', 'hai', 'ji', 'naam', 'nam']);
+const MAX_FREE_WORDS = 4;
 
-/** 'first' | 'fallback' | null: when this field may use the LLM at all. */
+/** 'first' | 'fallback' | null: kept for the forms' "llm" key and the tests; null = never the LLM for this field. */
 export function llmModeOf(field) {
   if (!field || usesKeypad(field) || !llmKind(field)) return null;
   if (field.llm === 'off') return null;
-  if (field.llm === 'first' || field.llm === 'fallback') return field.llm;
-  return FIRST_KINDS.has(llmKind(field)) ? 'first' : 'fallback';
+  return field.llm === 'fallback' ? 'fallback' : 'first';
 }
+
+const wordsOf = (text) => String(text ?? '').split(/[\s,।.;!?]+/).filter(Boolean).map((w) => w.toLowerCase());
+
+/** The text the rules made of a free-text answer (all parts, for an address part). */
+function ruleTexts(result) {
+  const parts = [result.display, ...Object.values(result.entries || {}).map((e) => (typeof e === 'string' ? e : e?.display ?? e?.value))];
+  return parts.filter((p) => typeof p === 'string' && p);
+}
+
+/**
+ * Why the rules are unsure about an answer they did understand, or null when they are sure.
+ * Pure. `rules` is pickValid's result (ok), `text` the first alternative.
+ */
+export function unsureReason(field, rules, text) {
+  const kind = llmKind(field);
+  const words = wordsOf(text);
+  if (kind === 'place' || kind === 'address' || kind === 'text') {
+    const shown = ruleTexts(rules).flatMap(wordsOf);
+    if (shown.some((w) => FILLER_WORDS.has(w))) return 'filler words left after cleanup';
+    if (shown.length > MAX_FREE_WORDS || words.length > MAX_FREE_WORDS) return `longer than ${MAX_FREE_WORDS} words`;
+    return null;
+  }
+  if (kind === 'choice' || kind === 'multi') {
+    if (words.some((w) => NEGATION_WORDS.has(w))) return 'a negation word';
+    const { mentioned } = negatedOptions(text, optionsForRules(field));
+    if (mentioned.size >= 2) return '2+ options mentioned';
+    return null;
+  }
+  if (kind === 'income') {
+    if (amountRuns(text).length >= 2) return '2+ numbers';
+    if (words.some((w) => RANGE_WORDS.has(w))) return 'a range word';
+    if (words.some((w) => CORRECTION_WORDS.has(w))) return 'a correction word';
+    if (periodOf(text)) return 'a period word';
+    return null;
+  }
+  if (kind === 'change') {
+    const plain = answerTokens(text).length <= 3 && classifyYesNo(text) !== null && (rules.value === 'yes' || rules.value === 'no');
+    return plain ? null : 'not a plain yes or no';
+  }
+  return null;
+}
+
+const optionsForRules = (field) => field.choices || [];
 
 /**
  * Should this action go to the LLM? null (dispatch it as it is) or { mode, field, question, transcript, options }.
@@ -43,14 +93,16 @@ export function planLlm(state, action) {
   if (alternatives.some((a) => scrubSensitive(a).found)) return null; // a spoken ID number never leaves the device
   const fields = askableFields(currentForm(state), state.values);
   if (matchCommand(alternatives[0], { fields })) return null; // दोहराओ, पीछे, मदद, रुको…
-  // Rules first: if they already understand the answer, the LLM isn't asked.
-  const rules = mode === 'fallback' || field.type === 'address_part' ? pickValid(field, alternatives, validateOptions(state)) : null;
-  if (mode === 'fallback' && rules.ok) return null;
+  // Rules first, on every field: the LLM is asked only if they fail or are unsure.
+  const rules = pickValid(field, alternatives, validateOptions(state));
   // A whole address said at one address question ("मकान 12, गांव बलेवा"): the rules fill every part from it;
   // the LLM would give only the part asked, so it isn't asked.
-  if (rules?.ok && rules.entries && Object.keys(rules.entries).length > 1) return null;
+  if (rules.ok && rules.entries && Object.keys(rules.entries).length > 1) return null;
+  const reason = rules.ok ? unsureReason(field, rules, alternatives[rules.index] ?? alternatives[0]) : 'rules failed';
+  if (!reason) return null;
   return {
     mode,
+    reason,
     field,
     question: state.lang === 'en' ? field.question_en : field.question_hi,
     transcript: alternatives[0],
@@ -68,7 +120,7 @@ export function planLlm(state, action) {
 export function applyLlmReply(state, action, plan, reply) {
   const llmMs = Math.round(reply?.ms ?? 0);
   const llmRaw = reply ? JSON.stringify(withoutMs(reply)) : null;
-  const tags = (verdict, tier) => ({ tier, llmMs, llmRaw, llmVerdict: verdict, llmEvidence: typeof reply?.evidence === 'string' ? reply.evidence : null });
+  const tags = (verdict, tier) => ({ tier, llmReason: plan.reason ?? null, llmMs, llmRaw, llmVerdict: verdict, llmEvidence: typeof reply?.evidence === 'string' ? reply.evidence : null });
   const rules = (verdict) => ({ action: { ...action, ...tags(verdict, 1) }, verdict });
 
   if (!reply || reply.status === 'error') return rules(`error:${reply?.error ?? 'none'}`);

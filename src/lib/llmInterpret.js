@@ -8,7 +8,7 @@ import { llmKind, HANDOFF_REASONS, PERIODS } from './llmPrompt.js';
 import { wordKeys } from './text.js';
 import { numberWordsToDigits, parseAmountRange } from './numbers.js';
 
-export const LLM_TIMEOUT_MS = 3000;
+export const LLM_TIMEOUT_MS = 1500;
 export const LLM_ENDPOINT = '/api/llm';
 
 /** The options of a choice field, as sent to the LLM: { id, label } with both languages in the label. */

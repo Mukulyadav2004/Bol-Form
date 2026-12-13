@@ -78,6 +78,27 @@ describe('the LLM is never called', () => {
   });
 });
 
+describe('rules first: the LLM is asked only when the rules fail or are unsure', () => {
+  const asked = (id, said) => planLlm(stateAt(id), answer(said));
+  it('sure -> no call', () => {
+    expect(asked('place', 'मेरा गांव बलेवा है')).toBeNull();
+    expect(asked('occupation', 'रिटायर हो गया जी')).toBeNull();
+    expect(asked('id_doc', 'वोटर आईडी')).toBeNull();
+    expect(asked('income', 'दो लाख')).toBeNull();
+    expect(asked('changed', 'हाँ')).toBeNull();
+    expect(asked('changed', 'नहीं')).toBeNull();
+  });
+  it('unsure -> a call, with the reason', () => {
+    expect(asked('id_doc', 'भाई मेरे पास आधार कार्ड तो ना है, पैन कार्ड भी ना है, हाँ वोटर आईडी है')?.reason).toBe('a negation word');
+    expect(asked('id_doc', 'आधार और वोटर आईडी')?.reason).toBe('rules failed');
+    expect(asked('income', '1 लाख से 1.25 लाख')?.reason).toMatch(/2\+ numbers|range/);
+    expect(asked('income', 'महीने का दस हज़ार')?.reason).toBe('a period word');
+    expect(asked('income', 'तीन लाख नहीं, चार लाख')?.reason).toBeTruthy();
+    expect(asked('changed', 'पता तो बदला है पर मोबाइल वही रहेगा जी')?.reason).toBe('not a plain yes or no');
+    expect(asked('place', 'वो जो पुराना मंदिर वाला गांव है बलेवा')?.reason).toBeTruthy();
+  });
+});
+
 describe('an LLM reply is checked before it is used', () => {
   const VOTER = 'भाई मेरे पास आधार कार्ड तो ना है, पैन कार्ड भी ना है, हाँ वोटर आईडी है';
 
@@ -107,15 +128,15 @@ describe('an LLM reply is checked before it is used', () => {
   });
 
   it('a place with words the person never said: rejected', async () => {
-    const said = 'मेरा गांव बलेवा है';
-    const action = await step(stateAt('place'), said, mockFetch({ status: 'ok', value: 'बलेवा गुरुग्राम', evidence: 'गांव बलेवा' }));
+    const said = 'वो जो पुराना मंदिर वाला गांव है बलेवा';
+    const action = await step(stateAt('place'), said, mockFetch({ status: 'ok', value: 'बलेवा गुरुग्राम', evidence: 'गांव है बलेवा' }));
     expect(action).toMatchObject({ alternatives: [said], tier: 1, llmVerdict: 'rejected:words_not_said' });
   });
 
-  it('village and city: read back the way the address reader keeps both', async () => {
+  it('village and city: a long answer is "unsure", so the LLM reads it and the rules read it back', async () => {
     const said = 'मेरा गांव बलेवा है और शहर गुरुग्राम है';
     const action = await step(stateAt('p_city'), said, mockFetch({ status: 'ok', value: 'बलेवा, गुरुग्राम', evidence: 'गांव बलेवा है और शहर गुरुग्राम' }));
-    expect(action).toMatchObject({ tier: 2, llmVerdict: 'validated' });
+    expect(action).toMatchObject({ tier: 2, llmVerdict: 'validated', llmReason: 'longer than 4 words' });
     expect(reduce(stateAt('p_city'), action).pending).toMatchObject({ value: 'BALEWA, GURUGRAM' });
   });
 
@@ -125,16 +146,16 @@ describe('an LLM reply is checked before it is used', () => {
       [{ nonsense: true }, {}, 'error:invalid_json'],
       [{ status: 'error', error: 'gemini_500' }, { status: 502 }, 'error:http_502'],
     ]) {
-      const action = await step(stateAt('occupation'), 'रिटायर हो गया जी', mockFetch(reply, opts));
-      expect(action).toMatchObject({ alternatives: ['रिटायर हो गया जी'], tier: 1, llmVerdict: verdict });
+      const action = await step(stateAt('occupation'), 'खेती नहीं, रिटायर हो गया जी', mockFetch(reply, opts));
+      expect(action).toMatchObject({ alternatives: ['खेती नहीं, रिटायर हो गया जी'], tier: 1, llmVerdict: verdict, llmReason: 'a negation word' });
     }
   });
 
   it('a network error and a timeout fall back to the rules', async () => {
-    const offline = await step(stateAt('occupation'), 'रिटायर हो गया जी', mockFetch(null, { fail: 'offline' }));
-    expect(offline).toMatchObject({ alternatives: ['रिटायर हो गया जी'], tier: 1, llmVerdict: 'error:network' });
-    const slow = await step(stateAt('occupation'), 'रिटायर हो गया जी', mockFetch(null, { hang: true }), { timeoutMs: 30 });
-    expect(slow).toMatchObject({ alternatives: ['रिटायर हो गया जी'], tier: 1, llmVerdict: 'error:timeout' });
+    const offline = await step(stateAt('occupation'), 'खेती नहीं, रिटायर हो गया जी', mockFetch(null, { fail: 'offline' }));
+    expect(offline).toMatchObject({ alternatives: ['खेती नहीं, रिटायर हो गया जी'], tier: 1, llmVerdict: 'error:network' });
+    const slow = await step(stateAt('occupation'), 'खेती नहीं, रिटायर हो गया जी', mockFetch(null, { hang: true }), { timeoutMs: 30 });
+    expect(slow).toMatchObject({ alternatives: ['खेती नहीं, रिटायर हो गया जी'], tier: 1, llmVerdict: 'error:timeout' });
     // and the reducer then reads the original words as before
     expect(reduce(stateAt('occupation'), slow).pending).toMatchObject({ value: 'retired' });
   });
@@ -164,12 +185,12 @@ describe('income: the LLM reads the amount, our rules give the bracket', () => {
   });
 
   it('a bracket instead of an amount is never taken', async () => {
-    const action = await step(stateAt('income'), 'दो लाख के आसपास', mockFetch({ status: 'ok', value: '1_3l', evidence: 'दो लाख' }));
+    const action = await step(stateAt('income'), 'दो लाख साल का', mockFetch({ status: 'ok', value: '1_3l', evidence: 'दो लाख' }));
     expect(action).toMatchObject({ tier: 1, llmVerdict: 'rejected:bad_amount' });
   });
 
   it('an amount our reader disagrees with (invented digits) is rejected', async () => {
-    const action = await step(stateAt('income'), 'दो लाख के आसपास', mockFetch({ status: 'ok', amount: 900000, period: 'year', is_range: false, evidence: 'दो लाख' }));
+    const action = await step(stateAt('income'), 'दो लाख साल का', mockFetch({ status: 'ok', amount: 900000, period: 'year', is_range: false, evidence: 'दो लाख' }));
     expect(action).toMatchObject({ tier: 1, llmVerdict: 'rejected:amount_not_said' });
   });
 

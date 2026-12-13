@@ -131,5 +131,5 @@ export function inspectAction(state, action, { now = () => Date.now() } = {}) {
 /** The LLM step's tags on an action (src/engine/llmRoute.js): tier 1 rules, tier 2 the LLM's reading was used. */
 function llmTags(action) {
   if (!action.llmVerdict) return { tier: action.tier ?? 1, llm: null };
-  return { tier: action.tier ?? 1, llm: { ms: action.llmMs ?? 0, verdict: action.llmVerdict, evidence: action.llmEvidence ?? null, raw: action.llmRaw ? scrubSensitive(action.llmRaw).text : null } };
+  return { tier: action.tier ?? 1, llm: { ms: action.llmMs ?? 0, reason: action.llmReason ?? null, verdict: action.llmVerdict, evidence: action.llmEvidence ?? null, raw: action.llmRaw ? scrubSensitive(action.llmRaw).text : null } };
 }
